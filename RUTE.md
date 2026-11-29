@@ -858,10 +858,46 @@ The two summer-only ferries (Andenes–Gryllefjord and Botnhamn–Brensholmen) n
 - Stage 32: Mefjordvær and Husøy are worthwhile dead-end detours on Senja.
 - Stage 6: 38 km of gravel side roads up the Mandal valley. Fv455 and Fv42 are the paved alternative.
 
-**Getting home.** Bus from Nordkapp or Honningsvåg to Alta, or Hurtigruten south from Honningsvåg, or fly from Honningsvåg or Alta. Book the bike space early.
+**Getting home.** See [Getting home from Nordkapp](#getting-home-from-nordkapp) below.
+
+## Getting home from Nordkapp
+
+Plan two extra days after Nordkapp: one to get to the airport town, one to box the bikes and fly.
+
+**Recommended: bus to Alta, fly from Alta.**
+
+1. **Nordkapp to Honningsvåg.** Ride the 32 km back, or take the summer bus from the plateau.
+2. **Honningsvåg to Alta.** Snelandia bus with a change in Olderfjord, about 3.5 to 4 hours. A bike costs 76 kr on top of the ticket. Bike space is not guaranteed, so with more than one bike call Snelandia a few days ahead and take the first departure of the day. One source says there is no Saturday service.
+3. **Night in Alta.** Book a place with room to pack bikes, for example a cabin at a campsite.
+4. **Fly from Alta airport.** It is about 10 minutes from the centre. SAS, Norwegian and Widerøe fly there. Book the bike as sports equipment when you buy the ticket, since the number of bikes per flight is limited.
+
+**Bike boxes.** You ride through Alta on the way north, at the end of stage 36. That is the moment to fix the boxes.
+
+- **Call ahead.** Two to three weeks before, phone the shops in Alta and ask them to save one bike carton per bike with your name on it. Shops throw the cartons away within days of unpacking a bike, so do not count on finding one by walking in.
+- **Confirm in person.** When you pass through on stage 36, go by the shop and agree the pick-up day. That is about four days before you come back.
+- **Shops to call.** Utover AS, a bike and ski workshop at Markveien 37. Sport 1 Alta. XXL Alta at Bjørn Wirkolas vei 17.
+- **Bring or buy in Alta.** Wide packing tape, a few metres of pipe insulation or bubble wrap, zip ties, and a spacer for the fork and rear dropouts. The shop can usually give you the plastic spacers that new bikes come with.
+- **Packing.** Pedals off, handlebar turned or off, front wheel out, some air out of the tyres, rear derailleur unbolted from the hanger and wrapped. Bags go in a cheap duffel or in the box, up to the weight limit.
+- **Weight.** Norwegian and Widerøe state 23 kg per bike. A boxed bike with some gear in it gets there quickly, so weigh it.
+
+**Airline rules found so far.**
+
+| Airline | Rule |
+|---|---|
+| SAS | One bicycle packed in a protective bike bag or similar. Fee depends on ticket and route. |
+| Norwegian | Bike as sports equipment, max 23 kg, the bag may only hold bike equipment. |
+| Widerøe | Bike paid separately, max 23 kg, pedals off. Without proper packaging it only goes standby. |
+
+**Other ways out.**
+
+- **Coastal express to Tromsø.** The southbound ship leaves Honningsvåg early in the morning and reaches Tromsø late the same evening. A bike costs 250 kr and is booked by phone with Hurtigruten. Tromsø has more flights and more bike shops than Alta, so this is the fallback if the bus cannot take the bikes. The same boxes plan applies, with a Tromsø shop.
+- **Ride back to Alta.** 250 km, three days, on the same road as stages 37 to 39.
+- **Fly from Honningsvåg.** Small Widerøe propeller planes with a change in Tromsø. Not a good choice with several boxed bikes, since space in the hold is small.
+- **Lakselv airport.** 190 km from Nordkapp, closer than Alta, but a small town where bike boxes are unlikely to be found.
 
 ## Not verified
 
 - Ferry timetables and the old-road opening dates for 2027.
 - Whether the 0.5–2 km stretches the router sent over paths (Måbødalen old road, short links near Risør, Odda, Otta and Stjørdal) are all rideable. Måbødalen is a known cycle route. The others are worth a look on the map.
 - Accommodation. Stage ends are towns or mountain lodges with camping or rooms, but nothing is checked or booked.
+- Getting home: the 2027 bus timetable Honningsvåg–Alta and whether the bus takes several bikes, which airlines fly Alta–Oslo direct in August 2027 and their bike fees, the coastal express departure times, and whether the Alta shops will save boxes. The shop names and addresses come from business directories and are not confirmed.
