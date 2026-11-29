@@ -121,6 +121,15 @@ for v in VARIANTS:
 b_end=next(i for i,s in enumerate(st,1) if s["name"].endswith("Trondheim"))
 DATA={"main":main,"variants":variants,"gblock":{"first":ba,"last":bb,"stages":BE},"parts":[[1,5,"A · Oslo – Lindesnes","#c2410c"],[6,b_end,"B · Lindesnes – Trondheim","#15803d"],[b_end+1,len(main),"C · Trondheim – Nordkapp","#1d4ed8"]]}
 
+# ---------- getting home: bus line follows the last stages back to Alta ----------
+from home import HOME
+back=[c for s_ in reversed(st[-3:]) for c in reversed(track(s_))]
+hx=next(p_ for p_ in HOME["points"] if p_[1]=="Honningsvåg bus stop")
+i0=min(range(len(back)),key=lambda i:(back[i][1]-hx[2])**2+((back[i][0]-hx[3])*0.33)**2)
+ap=next(p_ for p_ in HOME["points"] if p_[1]=="Alta airport")
+DATA["home"]={"steps":HOME["steps"],"pts":[{"k":k,"n":n,"ll":[la,lo],"x":x,"t":t} for k,n,la,lo,x,t in HOME["points"]],
+  "bus":[[round(c[1],5),round(c[0],5)] for c in simp(back[i0:],0.0008)]+[[ap[2],ap[3]]],"ship":HOME["ship"]}
+
 # ---------- GPX ----------
 def gpx(stages,title):
     o=['<?xml version="1.0" encoding="UTF-8"?>','<gpx version="1.1" creator="rute/tools/build.py (BRouter, OpenStreetMap data)" xmlns="http://www.topografix.com/GPX/1/1">',f'<metadata><name>{esc(title)}</name></metadata>']

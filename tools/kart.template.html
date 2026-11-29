@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
- :root{--alt:#7c3aed;--hut:#1e40af;--ink:#1c2430;--mute:#5b6675;--line:#e3e7ec;--bg:#fafbfc;--hi:#e9f0fa;--on:#15803d;--det:#b45309}
+ :root{--alt:#7c3aed;--hut:#1e40af;--ink:#1c2430;--mute:#5b6675;--line:#e3e7ec;--bg:#fafbfc;--hi:#e9f0fa;--on:#15803d;--det:#b45309;--home:#be185d}
  html,body{margin:0;height:100%;font:14px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:var(--ink)}
  #wrap{display:flex;height:100%}
  #side{width:380px;overflow:auto;border-right:1px solid #d5dae0;background:var(--bg)}
@@ -44,6 +44,8 @@
  .lm .x.h{color:var(--hut)}
  .leaflet-popup-content .x.h{color:var(--hut)}
  .pin{background:none;border:0}
+ .mk.e{background:var(--home);border:0;box-shadow:none;width:14px;height:13px;clip-path:polygon(50% 0,100% 100%,0 100%)} .pin.e i{background:var(--home);border:0;box-shadow:none;width:16px;height:15px;clip-path:polygon(50% 0,100% 100%,0 100%)} .far .pin.e i{width:10px;height:9px;margin:3px}
+ .steps{margin:6px 14px 6px 34px;padding:0;font-size:12.5px;color:#3b4553} .steps li{margin:3px 0}
  .pin i{display:block;width:11px;height:11px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
  .pin.r i{background:var(--on);border-radius:50%} .pin.d i{background:var(--det);transform:rotate(45deg);border-radius:2px}
  .far .pin i{width:5px;height:5px;border-width:1px;margin:4px}
@@ -68,6 +70,7 @@
  <label><input type="checkbox" id="tR" checked><span class="mk r"></span>Landmarks</label>
  <label><input type="checkbox" id="tD" checked><span class="mk d"></span>Detours</label>
  <label><input type="checkbox" id="tH" checked><span class="mk h"></span>Cabins</label>
+ <label><input type="checkbox" id="tE" checked><span class="mk e"></span>Getting home</label>
 </div>
 <p class="key"><span><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="#15803d" stroke-width="4"/></svg>Paved</span>
  <span><svg width="34" height="10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="#1f2937" stroke-width="7"/><line x1="0" y1="5" x2="34" y2="5" stroke="#fbbf24" stroke-width="4" stroke-dasharray="7 5"/></svg>Gravel</span>
@@ -87,7 +90,7 @@ const base={'Topographic':kv('topo'),'Grey':kv('topograatone'),'Light':L.tileLay
 base['Topographic'].addTo(map);L.control.layers(base,null,{position:'topright'}).addTo(map);
 const list=document.getElementById('list'),vlist=document.getElementById('vlist');
 const all=L.featureGroup().addTo(map),ghost=L.featureGroup().addTo(map);
-const pins={r:L.layerGroup().addTo(map),d:L.layerGroup().addTo(map),h:L.layerGroup().addTo(map)},tid={r:'tR',d:'tD',h:'tH'};
+const pins={r:L.layerGroup().addTo(map),d:L.layerGroup().addTo(map),h:L.layerGroup().addTo(map),e:L.layerGroup().addTo(map)},tid={r:'tR',d:'tD',h:'tH',e:'tE'};
 const active=new Set();let gravel=false;
 try{const h=location.hash;(h.match(/v=([\w,]+)/)||[,''])[1].split(',').forEach(id=>{if(id==='gravel')gravel=true;else if(D.variants.some(v=>v.id===id))active.add(id)});if(/[#&]g=1/.test(h))gravel=true}catch(e){}
 const partOf=n=>D.parts.find(p=>n>=p[0]&&n<=p[1]);
@@ -141,6 +144,25 @@ function render(){
     g.on('click',()=>{if(btn.getAttribute('aria-expanded')!=='true')btn.click();btn.scrollIntoView({block:'start',behavior:'smooth'})});
     list.appendChild(btn);list.appendChild(panel)});
   // alternatives that are switched off: faint dashed line, click to switch on
+  // after Nordkapp: the trip home
+  {const H=D.home,HC='#be185d';
+    L.polyline(H.bus,{color:HC,weight:10,opacity:.3,interactive:false}).addTo(pins.e);
+    L.polyline(H.bus,{color:HC,weight:2.5,dashArray:'8 6'}).bindTooltip('Bus Honningsvåg – Alta, then Alta airport',{sticky:true}).addTo(pins.e);
+    L.polyline(H.ship,{color:HC,weight:2,opacity:.7,dashArray:'2 7'}).bindTooltip('Fallback: coastal express Honningsvåg – Tromsø',{sticky:true}).addTo(pins.e);
+    const ph=document.createElement('div');ph.className='part';ph.style.background=HC;ph.textContent='After Nordkapp';list.appendChild(ph);
+    const btn=document.createElement('button');btn.className='st';btn.type='button';btn.setAttribute('aria-expanded','false');
+    btn.innerHTML=`<b>+</b><span class="nm">Getting home<span class="cnt">Bus to Alta · bike boxes · flight</span></span><span class="num">2 days</span><span class="chev"></span>`;
+    const panel=document.createElement('div');panel.className='panel';panel.hidden=true;
+    const ol=document.createElement('ol');ol.className='steps';H.steps.forEach(t=>{const li=document.createElement('li');li.textContent=t;ol.appendChild(li)});panel.appendChild(ol);
+    H.pts.forEach((p,i)=>{if(i===H.pts.findIndex(q=>q.k==='alt')){const h=document.createElement('div');h.className='grp';h.textContent='Other ways out';panel.appendChild(h)}
+      const mk=pin('e',p.ll,p.n,`<b>${esc(p.n)}</b><br><span class="x">${esc(p.x)}</span><br>${esc(p.t)}<br><span class="s">Getting home</span>`);if(p.k==='alt')mk.setOpacity(.6);
+      const row=document.createElement('button');row.type='button';row.className='lm';
+      row.innerHTML=`<span class="mk e"></span><span><span class="t">${esc(p.n)}</span><span class="d">${esc(p.t)}</span><span class="x">${esc(p.x)}</span></span>`;
+      row.onclick=()=>showPin('e',p.ll,mk);panel.appendChild(row)});
+    const toggle=show=>{btn.setAttribute('aria-expanded',show);panel.hidden=!show};
+    btn.onclick=()=>{const was=btn.getAttribute('aria-expanded')==='true';if(open&&open!==toggle)open(false);toggle(!was);open=was?null:toggle;map.closePopup();
+      if(!was){if(!map.hasLayer(pins.e))document.getElementById('tE').click();map.fitBounds(L.latLngBounds(H.bus),{padding:[30,30]})}};
+    list.appendChild(btn);list.appendChild(panel)}
   const base=tot(sequence(new Set(),gravel));D.variants.forEach(v=>{const t=tot(sequence(new Set([v.id]),gravel));v._d={km:t.km-base.km,asc:t.asc-base.asc,unp:t.unp-base.unp,n:t.n-base.n};
     const repl=v.first===v.last?`stage ${v.first}`:`stages ${v.first}–${v.last}`;
     document.querySelector(`.vb[data-id=${v.id}] .vd`).textContent=`${sgn(v._d.km,'km')} · ${sgn(v._d.asc,'m')} · ${days(v._d.n)}${gravel?` · ${sgn(v._d.unp,'km')} gravel`:''} · replaces ${repl}`});
@@ -167,6 +189,7 @@ D.variants.forEach(v=>{const b=document.createElement('button');b.type='button';
 document.getElementById('tR').onchange=e=>e.target.checked?pins.r.addTo(map):pins.r.remove();
 document.getElementById('tD').onchange=e=>e.target.checked?pins.d.addTo(map):pins.d.remove();
 document.getElementById('tH').onchange=e=>e.target.checked?pins.h.addTo(map):pins.h.remove();
+document.getElementById('tE').onchange=e=>e.target.checked?pins.e.addTo(map):pins.e.remove();
 const far=()=>map.getContainer().classList.toggle('far',map.getZoom()<7);map.on('zoomend',far);
 render();
 const fit=()=>{map.invalidateSize();const b=all.getBounds();ghost.eachLayer(l=>b.extend(l.getBounds()));map.fitBounds(b)};fit();setTimeout(fit,300);window.addEventListener('load',fit);
