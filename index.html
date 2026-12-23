@@ -1,3 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Oslo – Lindesnes – Nordkapp</title>
-<meta http-equiv="refresh" content="0; url=kart.html"><link rel="canonical" href="kart.html"></head>
-<body><p><a href="kart.html">Open the map</a></p></body></html>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- The front page opens the app. A link's choices after the # are passed on. The earlier map is kart.html. -->
+<script>location.replace('app/' + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0; url=app/"></noscript>
+<link rel="canonical" href="app/"></head>
+<body><p><a href="app/">Open the app</a></p><p><a href="kart.html">Open the earlier map</a></p></body></html>
