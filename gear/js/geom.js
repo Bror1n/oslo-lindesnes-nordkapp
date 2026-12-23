@@ -101,6 +101,16 @@ export function gear(teeth, thick, inner, z, mat, { arms = 0, armIn = 0 } = {}) 
   return g;
 }
 export function place(obj, x, y, z, rz = 0) { obj.position.set(x, y, z); obj.rotation.z = rz; return obj; }
+// Many pieces of one material as a single mesh, so that a phone has less to draw. For pieces that always move together.
+export function merged(mat, ...objs) {
+  const pos = [], nor = [], idx = [], v = V(0, 0), turn = new THREE.Matrix3();
+  for (const o of objs.flat(5)) {
+    o.updateMatrix(); turn.getNormalMatrix(o.matrix); const { position: p, normal: q } = o.geometry.attributes, ix = o.geometry.index, from = pos.length / 3;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrix); pos.push(v.x, v.y, v.z); v.fromBufferAttribute(q, i).applyMatrix3(turn).normalize(); nor.push(v.x, v.y, v.z); }
+    for (let i = 0, n = ix ? ix.count : p.count; i < n; i++) idx.push(from + (ix ? ix.getX(i) : i));
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return mesh(g, mat);
+}
 
 // Volume of everything under an object, in litres. Used to check that a bag on the model is as big as it says.
 export function litres(obj) {

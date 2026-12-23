@@ -129,7 +129,7 @@ function fit(b, dir, animate = true, pad = 1.08) {
 export function setView(name, animate = true) { fit(cur.build && cur.build.all ? boxWhenDone([...bike.parts.values()]) : box, VIEWS[name] || VIEWS.angle, animate); }
 export function zoom(f) { tween = null; cur.fit = null; const v = camera.position.clone().sub(controls.target); v.setLength(Math.max(controls.minDistance, Math.min(controls.maxDistance, v.length() * f))); camera.position.copy(controls.target).add(v); controls.update(); draw(); }
 // Small things are looked at from where their face is.
-const FROM = { 'front-light': [1, 0.3, 0.6], 'rear-light': [-1, 0.25, 0.6], gps: [-0.55, 1, 0.5], bell: [-0.45, 0.5, -0.8], cassette: [-0.35, 0.2, 1], collar: [-0.5, 0.35, 0.8], 'fd': [-0.45, 0.35, 1] };
+const FROM = { aerobars: [0.75, 0.6, 1], 'front-light': [1, 0.3, 0.6], 'rear-light': [-1, 0.25, 0.6], gps: [-0.55, 1, 0.5], bell: [-0.45, 0.5, -0.8], cassette: [-0.35, 0.2, 1], collar: [-0.5, 0.35, 0.8], 'fd': [-0.45, 0.35, 1] };
 function focus(list, kind) {
   const b = boxWhenDone(list), s = b.getSize(new THREE.Vector3()), big = s.x > 8, more = big ? 0.06 : 0.35;
   b.expandByVector(new THREE.Vector3(Math.max(big ? 0 : 1.4, s.x * more), Math.max(big ? 0 : 1.2, s.y * more), 0.4));

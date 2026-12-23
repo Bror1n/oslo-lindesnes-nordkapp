@@ -2,7 +2,7 @@
 // see gear/README.md for what is exact and what is only a likeness.
 // Millimetres, bottom bracket at the origin, x forward, y up, z to the right (the drive side).
 import * as THREE from 'three';
-import { V, rad, mesh, tube, ball, sweep, turned, plate, extrude, rounded, gear, pitchR, place } from './geom.js';
+import { V, rad, mesh, tube, ball, sweep, turned, plate, extrude, rounded, gear, pitchR, place, merged } from './geom.js';
 
 const HTA = 70.5, STA = 74, STACK = 604.1, REACH = 390, HT = 178, BBD = 72, CS = 440, ST = 495;   // XACD sheet
 const CUP = 4, AC = 395, OFF = 52;                                                                // lower cup, Speeder fork
@@ -116,7 +116,7 @@ export function buildBike() {
 
   // ----- handlebar, tape, levers -----
   const drop = s => [[0, 0, 60], [-1, 0, 80], [-5, 0, 146], [-5, 0, 171], [10, -1, 190.5], [42, -4, 195.5], [63, -16, 196], [70, -38, 197.5], [63, -68, 199.5], [41, -100, 202], [10, -119, 204], [-34, -128, 204.5]].map(([x, y, z]) => V(bar.x + x, bar.y + y, s * z));
-  part('bar', tube(Z(bar, -48), Z(bar, 48), 15.9, m.black), both(s => tube(Z(bar, s * 48), Z(bar, s * 62), 15.9, m.black, { r2: 12 })), both(s => sweep(drop(s), [12], m.black, { div: 70 })));
+  part('bar', tube(Z(bar, -45), Z(bar, 45), 15.9, m.black), both(s => tube(Z(bar, s * 45), Z(bar, s * 62), 15.9, m.black, { r2: 12 })), both(s => sweep(drop(s), [12], m.black, { div: 70 })));
   part('tape', both(s => sweep(drop(s).slice(1), [14.6], m.tape, { div: 70 })), both(s => { const e = drop(s)[11]; return tube(e, at(e, V(-1, -0.12), 5), 13, m.black); }));
   const P = (x, y, z, s) => V(bar.x + x, bar.y + y, s * z);
   part('levers', both(s => [
@@ -124,6 +124,25 @@ export function buildBike() {
     sweep([P(136, 12, 197.5, s), P(148, -14, 200.5, s), P(145, -56, 204.5, s), P(126, -98, 209.5, s)], [[10, 9], [8, 10.5], [5.5, 9.5], [4, 6.5]], m.black, { ref: V(0, 0, 1), div: 36, seg: 20 }),
     sweep([P(126, 4, 193.5, s), P(134, -20, 194.5, s), P(130, -50, 197.5, s)], [[7, 6], [7, 8], [4.5, 6]], m.black, { ref: V(0, 0, 1), div: 20, seg: 16 }),
   ]));
+
+  // ----- aero bars -----
+  // Not chosen yet, so a common shape: extensions of 22.2 mm that rise 5 cm, with pads 36 cm behind the ends. The clamps are 17 mm wide and
+  // sit on the round part of the bar, between the stem (25 mm out) and where the bar gets thinner (45 mm out).
+  const EXT = [[-60, 36, 41], [-20, 39, 41], [20, 41.5, 41], [90, 46, 40.5], [150, 51, 39.5], [195, 64, 37.5], [235, 86, 35], [272, 100, 33.5], [312, 106, 32.5], [348, 109, 32]], ext = s => EXT.map(p => P(...p, s));
+  const onExt = (s, x) => {                  // the point x mm in front of the bar, and which way the extension runs there
+    const c = new THREE.CatmullRomCurve3(ext(s), false, 'catmullrom', 0.5); let a = 0, b = 1; for (let i = 0; i < 24; i++) { const t = (a + b) / 2; if (c.getPoint(t).x < bar.x + x) a = t; else b = t; } return { p: c.getPoint(a), d: c.getTangent(a).normalize() };
+  };
+  const ringOn = (s, x, half, r) => { const { p, d } = onExt(s, x); return turned([[-half, 11], [-half, r], [half, r], [half, 11]], p, d, m.black, 28); };
+  const shape = (pts, z) => plate(pts.map(([x, y]) => [bar.x + x, bar.y + y]), 17, z, m.black, { bevel: 2 });
+  const cap = (s, x, q, r) => { const { p, d } = onExt(s, x); return turned([[-4, r - 1], [-4, r], [1, r], [4.5, r - 1.8], [7, r - 6], [7.6, 0.1]], p, d.multiplyScalar(q), m.pad, 28); };
+  const grip = s => sweep([250, 266, 282, 298, 314, 330, 344].map(x => onExt(s, x).p), [12.6], m.pad, { div: 36, seg: 24 });
+  const cup = (s, h, half, thick, mat) => sweep([62, 70, 86, 114, 142, 158, 166].map(z => P(-12, h + 17 * ((z - 114) / 52) ** 2, z, s)), [[half * 0.42, thick * 0.4], [half * 0.8, thick * 0.8], [half, thick], [half, thick], [half, thick], [half * 0.8, thick * 0.8], [half * 0.42, thick * 0.4]], mat, { ref: V(0, 1), div: 40, seg: 28 });
+  part('aerobars',
+    merged(m.black, both(s => [sweep(ext(s), [11.1], m.black, { div: 90, seg: 20 }), ringOn(s, 0, 17, 15.8),
+      shape([[-27.5, -4], [-27.5, 6], [-22, 22], [-17, 34], [17, 36], [22, 24], [27.5, 6], [27.5, -4]], s * 35.5), shape([[-27.5, -6], [27.5, -6], [27.5, -12], [19, -13.5], [12, -19.5], [0, -21.5], [-12, -19.5], [-19, -13.5], [-27.5, -12]], s * 35.5),
+      place(rounded(34, 6, 92, 2, m.black), bar.x - 10, bar.y + 57.5, s * 76), cup(s, 61, 41, 2.6, m.black)])),
+    merged(m.pad, both(s => [cup(s, 68, 44, 7, m.pad), grip(s), cap(s, 344, 1, 12.6), cap(s, -59, -1, 11.7)])),
+    merged(m.steel, both(s => [[-22.5, 22.5].map(x => tube(P(x, -11, 35.5, s), P(x, -15.5, 35.5, s), 4.4, m.steel, { seg: 14 })), [-21, 1].map(x => tube(P(x, 60, 41, s), P(x, 62, 41, s), 3.8, m.steel, { seg: 14 }))])));
 
   // ----- seatpost and saddle -----
   const SP = (d, f) => at(st.clone().multiplyScalar(d), stF, f);
@@ -190,13 +209,16 @@ export function buildBike() {
 
   // ----- extras -----
   const fl = new THREE.Group();
-  fl.add(rounded(52, 24, 26, 6, m.black), tube(V(24, 0, 0), V(30, 0, 0), 11, m.lens), turned([[-8, 15], [-8, 17.5], [8, 17.5], [8, 15]], V(-6, -27, 0), V(0, 0, 1), m.black));
-  part('front-light', place(fl, bar.x + 6, bar.y + 27, 52));
+  // the clamps of the aero bars take the room beside the stem: a bridge between the extensions carries the GPS, the light hangs under it, and the bell sits on the left one
+  const MX = 152, my = onExt(1, MX).p.y;
+  fl.add(rounded(52, 24, 26, 6, m.black), tube(V(24, 0, 0), V(30, 0, 0), 11, m.lens), tube(V(-16, 11, 0), V(-16, 26, 0), 5.5, m.black));
+  part('front-light', place(fl, bar.x + MX + 16, my - 26, 0));
   const rl = new THREE.Group(); rl.add(rounded(16, 34, 28, 5, m.black)); const lens = rounded(8, 30, 24, 4, m.red); lens.position.x = -7; rl.add(lens);
   part('rear-light', place(rl, rAx.x - 257, rAx.y + 374, 0));
-  const g = new THREE.Group(); g.add(rounded(80, 14, 50, 6, m.black)); const scr = rounded(66, 3, 40, 1.5, m.screen); scr.position.set(2, 7, 0); g.add(scr, tube(V(-30, -5, 0), V(-62, -14, 0), 5, m.black));
-  part('gps', place(g, bar.x + 66, bar.y + 20, 0, rad(6)));
-  part('bell', turned([[0, 11], [0, 14], [4, 14], [9, 11], [12, 6], [13, 0]], V(bar.x, bar.y + 14, -58), V(0, 1), m.copper), turned([[-4, 15], [-4, 17], [4, 17], [4, 15]], Z(bar, -58), V(0, 0, 1), m.black));
+  const g = new THREE.Group(); g.add(rounded(80, 14, 50, 6, m.black)); const scr = rounded(66, 3, 40, 1.5, m.screen); scr.position.set(2, 7, 0); g.add(scr, tube(V(-4, -6, 0), V(-7, -19, 0), 6, m.black));
+  part('gps', place(g, bar.x + MX + 6, my + 18, 0, rad(9)), tube(V(bar.x + MX, my, -30), V(bar.x + MX, my, 30), 5.5, m.black), both(s => ringOn(s, MX, 7, 14.2)));
+  const bl = onExt(-1, 66).p;
+  part('bell', turned([[0, 11], [0, 14], [4, 14], [9, 11], [12, 6], [13, 0]], V(bl.x, bl.y + 12.5, bl.z), V(0, 1), m.copper), ringOn(-1, 66, 4, 13.6));
   part('mudguards', guard(m, rAx, rad(40), rad(118)), guard(m, fAx, rad(80), rad(150)));
 
   // ---------- bags ----------
@@ -233,7 +255,7 @@ export function buildBike() {
   const F = up_(-240), S = up_(150), H = plus(S, stemDir.clone().multiplyScalar(140)), R = V(-90, 230), WF = V(520, 0), WR = V(-470, 0), front = c => c.x > 100;
   const WAY = {
     fork: () => F, headset: (c, i) => (i ? up_(45) : up_(-110)), stem: () => S, collar: () => st.clone().multiplyScalar(85), spacers: (c, i) => up_(104 + 12 * i),
-    bar: () => H, tape: c => plus(H, V(-70, 0), lr(c, 70)), levers: c => plus(H, V(130, 10), lr(c, 40)), gps: () => plus(H, V(40, 150)), bell: () => plus(H, V(-60, 120, -60)), 'front-light': () => plus(H, V(170, 80, 60)),
+    bar: () => H, tape: c => plus(H, V(-70, 0), lr(c, 70)), levers: c => plus(H, V(130, 10), lr(c, 40)), aerobars: () => plus(H, V(50, 110)), gps: () => plus(H, V(90, 200)), bell: () => plus(H, V(-30, 210, -60)), 'front-light': () => plus(H, V(260, 70)),
     seatpost: () => st.clone().multiplyScalar(190), saddle: () => st.clone().multiplyScalar(330),
     crank: c => V(0, 0, c.z < -20 ? -190 : 190), bb: c => lr(c, 100), pedals: c => lr(c, 300), chain: () => V(0, -20, 105), rd: () => V(-30, -100, 120), fd: () => V(30, 60, 120),
     wheels: c => (front(c) ? WF : WR), tyres: c => plus(front(c) ? WF : WR, V(0, 0, 210)), rotors: c => plus(front(c) ? WF : WR, V(0, 0, -130)), cassette: () => plus(WR, V(0, 0, 110)),
