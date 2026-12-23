@@ -199,13 +199,13 @@ VLANDMARKS={
    (R,"Erfjord and Sandsfjorden",None,59.400,6.230,"","Fv13 climbs between small fjords and crosses Sandsfjorden on a high bridge."),
    (D,"Sandsfossen","Sandsfossen",59.485,6.260,"+10 km return","Salmon waterfall at the mouth of the Suldalslågen river, with an underwater viewing window."),
    (R,"Vindafjorden",None,59.500,5.900,"","Fv46 follows the fjord shore through Vikedal and Sandeid.")],
-"Ølen – Leirvik (Skånevik, Stord)":[
-   (D,"Langfoss","Langfoss",59.846,6.340,"+70 km return from Etne on E134","612 m waterfall running straight into Åkrafjorden."),
-   (R,"Skånevik",None,59.733,5.936,"","White wooden village on the fjord. The ferry to Utåker gives the first view of the Folgefonna glacier."),
-   (D,"Rosendal and Baroniet","Baroniet Rosendal",59.989,6.030,"+50 km return from Husnes","Norway's only barony, a 1665 manor with a rose garden under 1,400 m peaks and the Folgefonna glacier."),
-   (R,"Hardangerfjord mouth",None,59.780,5.560,"","The Ranavik–Skjersholmane ferry crosses the outer end of Hardangerfjorden to Stord.")],
-"Leirvik – Bergen (Tysnes)":[
-   (R,"Tysnes",None,59.980,5.550,"","Quiet island roads between Hardangerfjorden and Bjørnafjorden."),
+"Ølen – Våge (Halsnøy, Stord, Tysnes)":[
+   (D,"Langfoss","Langfoss",59.846,6.340,"+95 km return from Ølen on E134","612 m waterfall running straight into Åkrafjorden."),
+   (R,"Fjelberg islands",None,59.733,5.737,"","The free ferry from Utbjoa calls at the small islands Borgundøy and Fjelbergøy on its way to Halsnøy."),
+   (D,"Halsnøy Abbey","Halsnøy kloster",59.797,5.655,"+2 km return","Ruins of an Augustinian monastery founded in 1163, by the shore just before the Ranavik ferry."),
+   (R,"Hardangerfjord mouth",None,59.780,5.560,"","The Ranavik–Skjersholmane ferry crosses the outer end of Hardangerfjorden to Stord."),
+   (R,"Tysnes",None,59.980,5.550,"","Quiet island roads between Hardangerfjorden and Bjørnafjorden.")],
+"Våge – Bergen":[
    (R,"Bjørnafjorden",None,60.100,5.470,"","Open fjord crossed on the Våge–Halhjem ferry."),
    (R,"Bryggen, Bergen","Bryggen, Bergen",60.397,5.324,"","The Hanseatic wharf, UNESCO World Heritage, at the end of the stage."),
    (D,"Fløyen","Fløyen",60.395,5.343,"Funicular or a 1 h walk","View over the city, the seven mountains and the islands to the west.")],

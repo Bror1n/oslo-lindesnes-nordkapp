@@ -11864,17 +11864,27 @@
 <trk><name>04 Lysebotn – Valle (Lysevegen, Suleskarvegen)</name>
 <trkseg>
 <trkpt lat="58.89425" lon="6.05552"></trkpt>
-<trkpt lat="59.05514" lon="6.64674"></trkpt>
+<trkpt lat="59.05476" lon="6.64533"></trkpt>
 </trkseg>
 <trkseg>
-<trkpt lat="59.05523" lon="6.64671"><ele>4</ele></trkpt>
-<trkpt lat="59.05528" lon="6.64728"><ele>4</ele></trkpt>
-<trkpt lat="59.05539" lon="6.64856"><ele>7</ele></trkpt>
-<trkpt lat="59.05555" lon="6.65036"><ele>6</ele></trkpt>
-<trkpt lat="59.05556" lon="6.65043"><ele>6</ele></trkpt>
-<trkpt lat="59.05559" lon="6.65048"><ele>7</ele></trkpt>
-<trkpt lat="59.05562" lon="6.65050"><ele>7</ele></trkpt>
-<trkpt lat="59.05539" lon="6.65066"><ele>7</ele></trkpt>
+<trkpt lat="59.05469" lon="6.64524"><ele>0</ele></trkpt>
+<trkpt lat="59.05469" lon="6.64526"><ele>0</ele></trkpt>
+<trkpt lat="59.05457" lon="6.64561"><ele>2</ele></trkpt>
+<trkpt lat="59.05459" lon="6.64580"><ele>2</ele></trkpt>
+<trkpt lat="59.05454" lon="6.64597"><ele>3</ele></trkpt>
+<trkpt lat="59.05452" lon="6.64607"><ele>3</ele></trkpt>
+<trkpt lat="59.05450" lon="6.64660"><ele>4</ele></trkpt>
+<trkpt lat="59.05450" lon="6.64682"><ele>4</ele></trkpt>
+<trkpt lat="59.05453" lon="6.64729"><ele>5</ele></trkpt>
+<trkpt lat="59.05457" lon="6.64790"><ele>5</ele></trkpt>
+<trkpt lat="59.05459" lon="6.64806"><ele>5</ele></trkpt>
+<trkpt lat="59.05461" lon="6.64820"><ele>5</ele></trkpt>
+<trkpt lat="59.05478" lon="6.64878"><ele>6</ele></trkpt>
+<trkpt lat="59.05487" lon="6.64905"><ele>6</ele></trkpt>
+<trkpt lat="59.05498" lon="6.64936"><ele>6</ele></trkpt>
+<trkpt lat="59.05511" lon="6.64973"><ele>6</ele></trkpt>
+<trkpt lat="59.05520" lon="6.65005"><ele>6</ele></trkpt>
+<trkpt lat="59.05531" lon="6.65046"><ele>7</ele></trkpt>
 <trkpt lat="59.05537" lon="6.65068"><ele>7</ele></trkpt>
 <trkpt lat="59.05555" lon="6.65152"><ele>8</ele></trkpt>
 <trkpt lat="59.05658" lon="6.65628"><ele>12</ele></trkpt>

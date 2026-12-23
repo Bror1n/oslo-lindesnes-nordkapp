@@ -301,7 +301,9 @@
   "lon": 7.3363598,
   "display": "Mannheller, Sogndal, Vestland, Norge",
   "type": "locality",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58180",
+  "quay_name": "Mannheller ferjekai"
  },
  "Sogndal": {
   "lat": 61.2312231,
@@ -474,7 +476,9 @@
   "lon": 11.6126373,
   "display": "Hofles, Skagavegen, Hoflesja, Nærøysund, Trøndelag, 7970, Norge",
   "type": "ferry_terminal",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:60144",
+  "quay_name": "Hofles ferjekai"
  },
  "Foldereid": {
   "lat": 64.9628199,
@@ -484,18 +488,22 @@
   "fixed": true
  },
  "Holm, Bindal": {
-  "lat": 65.1833531,
-  "lon": 12.124369,
+  "lat": 65.18275,
+  "lon": 12.113355,
   "display": "Holm, Bindal, Nordland, Norge",
   "type": "village",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:61233",
+  "quay_name": "Holm ferjekai"
  },
  "Vennesund": {
-  "lat": 65.2167228,
-  "lon": 12.0448481,
+  "lat": 65.216138,
+  "lon": 12.041034,
   "display": "Vennesund, Sømna, Nordland, Norge",
   "type": "hamlet",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:61236",
+  "quay_name": "Vennesund ferjekai"
  },
  "Brønnøysund": {
   "lat": 65.4748755,
@@ -505,32 +513,40 @@
   "fixed": true
  },
  "Horn, Brønnøy": {
-  "lat": 65.5730566,
-  "lon": 12.3052028,
+  "lat": 65.583118,
+  "lon": 12.301783,
   "display": "Horn, Storhorn, Brønnøy, Nordland, Norge",
   "type": "primary",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58440",
+  "quay_name": "Horn ferjekai"
  },
  "Andalsvåg": {
   "lat": 65.578149,
   "lon": 12.391087,
   "display": "Andalsvåg, Forvikveien, Vevelstad, Nordland, Norge",
   "type": "bus_stop",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:47426",
+  "quay_name": "Andalsvåg ferjekai"
  },
  "Forvik": {
-  "lat": 65.7151921,
-  "lon": 12.4635236,
+  "lat": 65.712568,
+  "lon": 12.459118,
   "display": "Forvik, Vevelstad, Nordland, 8976, Norge",
   "type": "hamlet",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:59700",
+  "quay_name": "Forvik ferjekai"
  },
  "Tjøtta": {
-  "lat": 65.8377176,
-  "lon": 12.4590643,
+  "lat": 65.821977,
+  "lon": 12.430129,
   "display": "Tjøtta, Alstahaug, Nordland, 8860, Norge",
   "type": "island",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:63216",
+  "quay_name": "Tjøtta kai"
  },
  "Sandnessjøen": {
   "lat": 66.0215862,
@@ -540,18 +556,22 @@
   "fixed": true
  },
  "Levang, Leirfjord": {
-  "lat": 66.1562077,
-  "lon": 13.0904129,
+  "lat": 66.153175,
+  "lon": 13.078864,
   "display": "Levang, Indre Låvong, Leirfjord, Nordland, 8705, Norge",
   "type": "locality",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:47674",
+  "quay_name": "Levang ferjekai"
  },
  "Nesna": {
-  "lat": 66.1998916,
-  "lon": 13.0191454,
+  "lat": 66.200583,
+  "lon": 13.011715,
   "display": "Nesna, Nordland, 8700, Norge",
   "type": "village",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:59239",
+  "quay_name": "Nesna kai"
  },
  "Stokkvågen": {
   "lat": 66.3381628,
@@ -567,25 +587,31 @@
   "type": "village"
  },
  "Jektvik": {
-  "lat": 66.6258352,
-  "lon": 13.2918532,
+  "lat": 66.624313,
+  "lon": 13.285738,
   "display": "Jektvik, Rødøy, Nordland, 8187, Norge",
   "type": "village",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58673",
+  "quay_name": "Jektvik ferjekai"
  },
  "Ågskardet": {
-  "lat": 66.7182775,
-  "lon": 13.4712301,
+  "lat": 66.719877,
+  "lon": 13.476443,
   "display": "Ågskardet, Meløy, Nordland, 8184, Norge",
   "type": "quarter",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58678",
+  "quay_name": "Ågskardet ferjekai"
  },
  "Forøy, Meløy": {
-  "lat": 66.7395009,
-  "lon": 13.5071117,
+  "lat": 66.738688,
+  "lon": 13.514023,
   "display": "Forøy, Meløy, Nordland, 8170, Norge",
   "type": "hamlet",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:62320",
+  "quay_name": "Forøy ferjekai"
  },
  "Halsa, Meløy": {
   "lat": 66.7437179,
@@ -615,12 +641,18 @@
   "fixed": true
  },
  "Bodø": {
-  "lat": 67.288,
-  "lon": 14.396
+  "lat": 67.288332,
+  "lon": 14.394311,
+  "quay": "NSR:StopPlace:49735",
+  "quay_name": "Bodø ferjekai",
+  "fixed": true
  },
  "Moskenes": {
-  "lat": 67.9,
-  "lon": 13.0525
+  "lat": 67.89991,
+  "lon": 13.04465,
+  "quay": "NSR:StopPlace:59362",
+  "quay_name": "Moskenes ferjekai",
+  "fixed": true
  },
  "Å i Lofoten": {
   "lat": 67.8796157,
@@ -672,18 +704,22 @@
   "fixed": true
  },
  "Fiskebøl": {
-  "lat": 68.4291694,
-  "lon": 14.8197389,
+  "lat": 68.430834,
+  "lon": 14.823899,
   "display": "Fiskebøl, Hadsel, Nordland, 8317, Norge",
   "type": "quarter",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58674",
+  "quay_name": "Fiskebøl ferjekai"
  },
  "Melbu": {
-  "lat": 68.5012616,
-  "lon": 14.8009385,
+  "lat": 68.498587,
+  "lon": 14.800537,
   "display": "Melbu, Hadsel, Nordland, 8445, Norge",
   "type": "village",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58670",
+  "quay_name": "Melbu ferjekai"
  },
  "Stokmarknes": {
   "lat": 68.5670003,
@@ -714,18 +750,22 @@
   "fixed": true
  },
  "Andenes": {
-  "lat": 69.3122989,
-  "lon": 16.1057085,
+  "lat": 69.326799,
+  "lon": 16.133369,
   "display": "Andenes, Vestbyen, Merket, Andenes, Andøy, Nordland, Norge",
   "type": "residential",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:63911",
+  "quay_name": "Andenes ferjekai"
  },
  "Gryllefjord": {
-  "lat": 69.3626961,
-  "lon": 17.0550418,
+  "lat": 69.3633,
+  "lon": 17.052289,
   "display": "Gryllefjorden, Senja, Troms, 9380, Norge",
   "type": "village",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:60125",
+  "quay_name": "Gryllefjord ferjekai"
  },
  "Bergsbotn": {
   "lat": 69.4396444,
@@ -762,11 +802,13 @@
   "type": "village"
  },
  "Brensholmen": {
-  "lat": 69.5903593,
-  "lon": 18.0160868,
+  "lat": 69.607837,
+  "lon": 18.031359,
   "display": "Brensholmen, Austein, Tromsø, Troms, Norge",
   "type": "islet",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:63915",
+  "quay_name": "Brensholmen ferjekai"
  },
  "Kvaløysletta": {
   "lat": 69.6901726,
@@ -782,32 +824,40 @@
   "type": "administrative"
  },
  "Breivikeidet": {
-  "lat": 69.6561278,
-  "lon": 19.5675528,
+  "lat": 69.669887,
+  "lon": 19.650419,
   "display": "Breivikeidet - Guohcavuopmi, Tromsø, Troms, Norge",
   "type": "hamlet",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:60106",
+  "quay_name": "Breivikeidet ferjekai"
  },
  "Svensby": {
-  "lat": 69.6690882,
-  "lon": 19.8048465,
+  "lat": 69.663405,
+  "lon": 19.809471,
   "display": "Svensby - Bávttit, Lyngen, Troms, Norge",
   "type": "hamlet",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58679",
+  "quay_name": "Svensby ferjekai"
  },
  "Lyngseidet": {
-  "lat": 69.5762575,
-  "lon": 20.2190704,
+  "lat": 69.57724,
+  "lon": 20.223124,
   "display": "Lyngseidet, Lyngen, Troms, 9060, Norge",
   "type": "village",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58459",
+  "quay_name": "Lyngseidet ferjekai"
  },
  "Olderdalen": {
-  "lat": 69.6030929,
-  "lon": 20.537129,
+  "lat": 69.601548,
+  "lon": 20.532882,
   "display": "Dálusvággi - Olderdalen - Talosvankka, Kåfjord, Troms, 9146, Norge",
   "type": "village",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:60105",
+  "quay_name": "Olderdalen ferjekai"
  },
  "Storslett": {
   "lat": 69.7678521,
@@ -879,11 +929,15 @@
  },
  "Fodnes ferjekai": {
   "lat": 61.148701,
-  "lon": 7.384298
+  "lon": 7.384298,
+  "quay": "NSR:StopPlace:58179",
+  "quay_name": "Fodnes ferjekai"
  },
  "Lund ferjekai": {
   "lat": 64.768257,
-  "lon": 11.622629
+  "lon": 11.622629,
+  "quay": "NSR:StopPlace:59537",
+  "quay_name": "Lund ferjekai"
  },
  "Skjolden, Luster": {
   "lat": 61.490921,
@@ -911,11 +965,15 @@
  },
  "Kilboghamn ferjekai": {
   "lat": 66.489158,
-  "lon": 13.227665
+  "lon": 13.227665,
+  "quay": "NSR:StopPlace:47989",
+  "quay_name": "Kilboghamn ferjekai"
  },
  "Botnhamn ferjekai": {
   "lat": 69.506876,
-  "lon": 17.907827
+  "lon": 17.907827,
+  "quay": "NSR:StopPlace:63913",
+  "quay_name": "Botnhamn ferjekai"
  },
  "Dyranut": {
   "lat": 60.3722,
@@ -1039,13 +1097,17 @@
   "lat": 58.8942495,
   "lon": 6.0555175,
   "display": "Lauvvik ferjekai, 508, Lauvvika, Sandnes, Rogaland, Norge",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58487",
+  "quay_name": "Lauvvik kai"
  },
  "Lysebotn": {
-  "lat": 59.0551362,
-  "lon": 6.6467412,
+  "lat": 59.054757,
+  "lon": 6.645326,
   "display": "Lysebotn, Sandnes, Rogaland, 4127, Norge",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:62923",
+  "quay_name": "Lysebotn kai"
  },
  "Suleskard": {
   "lat": 59.0167427,
@@ -1075,13 +1137,17 @@
   "lat": 62.2624608,
   "lon": 7.1718041,
   "display": "Eidsdal, Fjord, Møre og Romsdal, 6215, Norge",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58773",
+  "quay_name": "Eidsdal ferjekai"
  },
  "Linge ferjekai": {
   "lat": 62.28457,
   "lon": 7.187513,
   "display": "Linge ferjekai, Lingestranda, Fjord, Møre og Romsdal, 6214, Norge",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58657",
+  "quay_name": "Linge ferjekai"
  },
  "Valldal": {
   "lat": 62.2980545,
@@ -1148,16 +1214,20 @@
   "fixed": true
  },
  "Kanestraum": {
-  "lat": 63.0521344,
-  "lon": 8.1142731,
+  "lat": 63.053078,
+  "lon": 8.124864,
   "display": "Kanestraum, Tingvoll, Møre og Romsdal, 6674, Norge",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58527",
+  "quay_name": "Kanestraum ferjekai"
  },
  "Halsa ferjekai": {
   "lat": 63.068358,
   "lon": 8.228569,
   "display": "Halsa ferjekai, Landvegen, Halsanaustan, Heim, Trøndelag, 6680, Norge",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58512",
+  "quay_name": "Halsa ferjekai"
  },
  "Vinjeøra": {
   "lat": 63.2061652,
@@ -1182,16 +1252,20 @@
   "lon": 5.648
  },
  "Vestnes ferjekai": {
-  "lat": 62.6524602,
-  "lon": 7.0840309,
+  "lat": 62.65151,
+  "lon": 7.084832,
   "display": "Vestnes ferjekai, E 39, Furneset, Vestnes, Møre og Romsdal, 6390, Norge",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58774",
+  "quay_name": "Furneset ferjekai"
  },
  "Molde ferjekai": {
-  "lat": 62.7370642,
-  "lon": 7.1675138,
+  "lat": 62.737087,
+  "lon": 7.169392,
   "display": "Molde ferjekai, 6240, Granlia, Røysan, Molde, Møre og Romsdal, 6413, Norge",
-  "fixed": true
+  "fixed": true,
+  "quay": "NSR:StopPlace:58735",
+  "quay_name": "Molde ferjekai"
  },
  "Surnadalsøra": {
   "lat": 62.9701424,
@@ -1666,5 +1740,41 @@
   "lon": 9.0709179,
   "display": "Lemonsjøen, Vågå, Innlandet, Norge",
   "type": "water"
+ },
+ "Ranavik ferjekai": {
+  "lat": 59.813224,
+  "lon": 5.655513,
+  "display": "Ranavik kai (Entur NSR:StopPlace:58472)",
+  "type": "ferry_terminal",
+  "quay": "NSR:StopPlace:58472",
+  "quay_name": "Ranavik kai",
+  "fixed": true
+ },
+ "Skjersholmane ferjekai": {
+  "lat": 59.749656,
+  "lon": 5.465446,
+  "display": "Skjersholmane ferjekai (Entur NSR:StopPlace:63215)",
+  "type": "ferry_terminal",
+  "quay": "NSR:StopPlace:63215",
+  "quay_name": "Skjersholmane ferjekai",
+  "fixed": true
+ },
+ "Utbjoa ferjekai": {
+  "lat": 59.678416,
+  "lon": 5.615443,
+  "display": "Utbjoa kai (Entur NSR:StopPlace:64291)",
+  "type": "ferry_terminal",
+  "quay": "NSR:StopPlace:64291",
+  "quay_name": "Utbjoa kai",
+  "fixed": true
+ },
+ "Sydnes ferjekai": {
+  "lat": 59.7334,
+  "lon": 5.737843,
+  "display": "Sydnes kai (Entur NSR:StopPlace:58473)",
+  "type": "ferry_terminal",
+  "quay": "NSR:StopPlace:58473",
+  "quay_name": "Sydnes kai",
+  "fixed": true
  }
 }

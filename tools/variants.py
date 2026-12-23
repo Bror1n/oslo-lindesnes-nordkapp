@@ -1,7 +1,7 @@
 # Alternative routes. Each replaces a run of main stages (by exact main stage name, first..last).
 # "start" = waypoint the variant leaves from (end of the stage before `first`).
 VARIANTS=[
- {"id":"coast","notes":['The longest variant: 18 riding days instead of 14, about 360 km more, and 15 ferries. Ferry waits make the days longer than the distances suggest.', 'Passengers travel free on the public road ferries in Vestland, Møre og Romsdal and Trøndelag, and only vehicles pay. Check that a bicycle counts as free on each one. The Lauvvik–Oanes ferry is privately run and sells tickets on board.', 'The outer coast north of Stavanger cannot be ridden: the Byfjord and Mastrafjord tunnels are closed to bikes and the Skudeneshavn ferry stopped in 2013. The track goes through Ryfylke instead. The coast bus from Stavanger to Haugesund is the shortcut if you accept a bus.', 'Kristiansund is left out because both roads into it use subsea tunnels closed to bikes.', 'Many tunnels on Fv57, Rv5, Fv614 and Fv61 are open to bikes. Carry strong front and rear lights and a reflective vest.', 'Bergen – Rutledal is 121 km. It can be cut at the Leirvåg–Sløvåg ferry.', 'The west coast is the wettest part of Norway. Expect rain on more than half the days.'],"title":"The coast to Trondheim",
+ {"id":"coast","notes":['The longest variant: 18 riding days instead of 14, about 330 km more, and 15 ferries. Ferry waits make the days longer than the distances suggest.', 'Passengers travel free on the public road ferries in Vestland, Møre og Romsdal and Trøndelag, and only vehicles pay. Check that a bicycle counts as free on each one. The Lauvvik–Oanes ferry is privately run and sells tickets on board.', 'The outer coast north of Stavanger cannot be ridden: the Byfjord and Mastrafjord tunnels are closed to bikes and the Skudeneshavn ferry stopped in 2013. The track goes through Ryfylke instead. The coast bus from Stavanger to Haugesund is the shortcut if you accept a bus.', 'Kristiansund is left out because both roads into it use subsea tunnels closed to bikes.', 'The road tunnel to Halsnøy is closed to bikes. The track reaches the island on the free Utbjoa–Sydnes ferry, which has about five departures a day, and leaves it on the Ranavik–Skjersholmane ferry to Stord. Plan that day around the first ferry.', 'Many tunnels on Fv57, Rv5, Fv614 and Fv61 are open to bikes. Carry strong front and rear lights and a reflective vest.', 'Bergen – Rutledal is 121 km. It can be cut at the Leirvåg–Sløvåg ferry.', 'The west coast is the wettest part of Norway. Expect rain on more than half the days.'],"title":"The coast to Trondheim",
   "blurb":"Stays on the west coast all the way from Lindesnes to Trondheim instead of crossing the mountains: Jæren, Ryfylke, the Sunnhordland islands, Bergen, the mouths of Sognefjord and Nordfjord, Ålesund, the Atlantic Road and the Nordmøre coast.",
   "first":"Lindesnes fyr – Evje","last":"Berkåk – Trondheim","start":"Lindesnes fyr",
   "stages":[
@@ -10,8 +10,8 @@ VARIANTS=[
    ("Egersund – Lauvvik (Jæren coast)", ["Brusand","Varhaug","Bryne","Sandnes","Lauvvik ferjekai"]),
    ("Lauvvik – Hjelmeland (Ryfylke)", ["Oanes","Jørpeland","Tau, Strand","Årdal, Hjelmeland","Hjelmelandsvågen"]),
    ("Hjelmeland – Ølen", ["Nesvik","Vikedal","Ølensjøen"]),
-   ("Ølen – Leirvik (Skånevik, Stord)", ["Etne","Skånevik","Utåker","Skjersholmane","Leirvik, Stord"]),
-   ("Leirvik – Bergen (Tysnes)", ["Jektevik, Stord","Hodnanes","Våge, Tysnes","Halhjem","Osøyro","Bergen"]),
+   ("Ølen – Våge (Halsnøy, Stord, Tysnes)", ["Utbjoa ferjekai","Sydnes ferjekai","Ranavik ferjekai","Skjersholmane ferjekai","Leirvik, Stord","Jektevik, Stord","Hodnanes","Våge, Tysnes"]),
+   ("Våge – Bergen", ["Halhjem","Osøyro","Bergen"]),
    ("Bergen – Rutledal", ["Knarvik","Sløvåg","Rutledal"]),
    ("Rutledal – Førde (Sognefjord mouth)", ["Rysjedalsvika","fast:Dale, Fjaler","Førde"]),
    ("Førde – Svelgen", ["Naustdal","Eikefjord","Svelgen"]),
@@ -76,4 +76,4 @@ GRAVEL_NOTES=['Each leg is re-routed onto gravel only where that adds at least 3
    'Jotunheimvegen, Slettefjellvegen and Slådalsvegen are summer toll roads and normally open in late June. Check before leaving.',
    'Gravel days are slower. Count on 15 to 25 % less distance per hour than on asphalt.',
    'Surfaces come from OpenStreetMap tags and are not checked on the ground. Forest roads can be rough or gated.']
-V_FERRIES=[("Lauvvik ferjekai","Lysebotn"),("Eidsdal","Linge ferjekai"),("Vestnes ferjekai","Molde ferjekai"),("Kanestraum","Halsa ferjekai"),("Lærdalsøyri","Sogndal")]
+V_FERRIES=[("Utbjoa ferjekai","Sydnes ferjekai"),("Ranavik ferjekai","Skjersholmane ferjekai"),("Lauvvik ferjekai","Lysebotn"),("Eidsdal","Linge ferjekai"),("Vestnes ferjekai","Molde ferjekai"),("Kanestraum","Halsa ferjekai"),("Lærdalsøyri","Sogndal")]

@@ -91,9 +91,10 @@ def pieces(g):
         out[-1][1].append(co[i+1])
     return [dict({"f":t=="f","c":[[round(c[1],5),round(c[0],5)] for c in simp(c2)]},**({"g":1} if t=="g" else {})) for t,c2 in out]
 def entry(s,landmarks,huts):
-    return {"name":s["name"],"km":round(s["km"]),"asc":int(round(s["asc"],-1)),"unp":round(s["unpaved_km"]),"ferries":len(s["ferries"]),
-            "lm":lms(landmarks,s),"huts":huts,
-            "segs":[x for g in s["segs"] for x in pieces(g)]}
+    segs=[x for g in s["segs"] for x in pieces(g)]
+    crossings=sum(1 for i,x in enumerate(segs) if x["f"] and (i==0 or not segs[i-1]["f"]))     # boats, not legs with a boat
+    return {"name":s["name"],"km":round(s["km"]),"asc":int(round(s["asc"],-1)),"unp":round(s["unpaved_km"]),"ferries":crossings,
+            "lm":lms(landmarks,s),"huts":huts,"segs":segs}
 gr=json.load(open(os.path.join(HERE,'routed_gravel.json')))
 def with_g(E,S,GS):
     """attach the gravel-mode version to every stage whose track differs"""
@@ -218,6 +219,15 @@ def put(r,tag,lines,before):
     A=f"<!-- {tag}:START -->"; B=f"<!-- {tag}:END -->"; block=A+"\n"+"\n".join(lines)+"\n"+B+"\n\n"
     if A in r: return r[:r.index(A)]+block+r[r.index(B)+len(B):].lstrip("\n")
     i=r.index(before); return r[:i]+block+r[i:]
+tbl=["| # | Stage | km | Climb m | Gravel km | Ferries | Total km |","|--:|---|--:|--:|--:|--:|--:|"]; acc=0
+for i,e in enumerate(main,1):
+    acc+=st[i-1]["km"]
+    tbl.append(f'| {i} | {e["name"]} | {e["km"]} | {e["asc"]} | {e["unp"] or ""} | {e["ferries"] or ""} | {round(acc)} |')
+A_="<!-- STAGES:START -->"; B_="<!-- STAGES:END -->"
+if A_ not in r:        # first run: wrap the hand-written table
+    i0=r.index("| # | Stage | km |"); i1=r.index("Suggested rest days")
+    r=r[:i0]+A_+"\n"+B_+"\n\n"+r[i1:]
+r=r[:r.index(A_)]+A_+"\n"+"\n".join(tbl)+"\n"+B_+r[r.index(B_)+len(B_):]
 r=put(r,"LANDMARKS",md,"## Things that decide the route")
 r=put(r,"VARIANTS",vm,"<!-- LANDMARKS:START -->")
 open(p,'w').write(r)
