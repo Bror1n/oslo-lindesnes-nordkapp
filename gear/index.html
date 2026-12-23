@@ -22,6 +22,7 @@
 </head>
 <body>
 <div id="app" data-sheet="half">
+  <h1 class="vh">Bike and gear</h1>
   <main id="stage" aria-label="Model of the bike">
     <div id="gl"></div>
     <div id="tags"></div>
@@ -33,21 +34,24 @@
       <button type="button" id="bags" aria-pressed="false">Bags</button>
       <button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button>
     </div>
-    <p id="key" hidden><i class="o"></i>Ordered <i class="b"></i>To buy</p>
+    <p id="key" hidden><span class="status"><i class="b"></i>To buy <i class="o"></i>Ordered <i class="n"></i>Not sorted</span><span class="tubes"><i class="r"></i>Brake hoses <i class="t"></i>Shift housings</span></p>
   </main>
   <section id="panel" aria-label="Lists">
     <button id="grab" type="button" aria-label="Make the panel larger or smaller"><span></span></button>
-    <nav id="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" data-view="bike" aria-selected="true">Bike</button>
-      <button role="tab" data-view="pack" aria-selected="false">Packing</button>
-      <button role="tab" data-view="list" aria-selected="false">List</button>
-      <button role="tab" data-view="more" aria-selected="false">More</button>
+    <nav id="tabs" aria-label="Sections">
+      <button type="button" data-view="bike" aria-current="page">Bike</button>
+      <button type="button" data-view="build">Build</button>
+      <button type="button" data-view="pack">Packing</button>
+      <button type="button" data-view="list">List</button>
+      <button type="button" data-view="more">More</button>
     </nav>
     <div id="view" tabindex="-1"><p class="loading">Loading…</p></div>
   </section>
+  <dialog id="ask" aria-labelledby="ask-title"></dialog>
   <div id="toast" role="status" aria-live="polite" hidden></div>
 </div>
 <noscript><p style="padding:24px;font:16px system-ui">This app needs JavaScript. The plain lists are in packing/checklist.md and spec/parts-list-budget.md.</p></noscript>
-<script type="module" src="js/main.js"></script>
+<template id="failed"><div class="empty"><h2>The app did not load</h2><p>Check your connection.</p><button type="button" class="btn primary" onclick="location.reload()">Try again</button></div></template>
+<script type="module" src="js/main.js" onerror="document.getElementById('view').replaceChildren(document.getElementById('failed').content)"></script>
 </body>
 </html>

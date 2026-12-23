@@ -1,19 +1,19 @@
 /* Bike and gear, Nordkapp 2027. Sister of the trip app: same palette and type (see rute/app/css/app.css).
    Status colours are shared by the lists and the model: orange = to buy, blue = ordered, green = have it, teal = packed or fitted. */
 :root{
-  --paper:#f3f6f4; --panel:#ffffff; --ink:#11261f; --ink2:#4b5d56; --ink3:#7b8a84; --line:#dbe3df; --hover:#eef3f0;
+  --paper:#f3f6f4; --panel:#ffffff; --ink:#11261f; --ink2:#4b5d56; --ink3:#7b8a84; --line:#dbe3df; --edge:#7d8c86; --hover:#eef3f0; --track:#9aa8a2;
   --fjord:#0f5e6b; --fjord-ink:#ffffff; --fjord-soft:#e2eff1; --fjord-text:#0c4d58;
   --buy:#8a4a04; --buy-soft:#fdeed6; --buy-dot:#e08a12; --ord:#175a85; --ord-soft:#e0eef8; --ord-dot:#2b8fc4; --have:#236b41; --have-soft:#e3f3e8;
   --danger:#a8281c; --danger-soft:#fbe6e3; --sky:#e3eaec; --floor:#cfd9d8;
   --shadow:0 1px 2px rgba(17,38,31,.14),0 6px 22px rgba(17,38,31,.16);
   --num:"Barlow Semi Condensed","Barlow",system-ui,sans-serif;
   --txt:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --panel-w:calc(432px + env(safe-area-inset-left,0px)); --tabs-h:46px; --peek:138px;
+  --panel-w:calc(440px + env(safe-area-inset-left,0px)); --tabs-h:46px; --peek:138px;
   color-scheme:light dark;
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --paper:#0d1513; --panel:#141f1c; --ink:#e8efeb; --ink2:#a9b8b1; --ink3:#7f8f88; --line:#27342f; --hover:#1b2925;
+    --paper:#0d1513; --panel:#141f1c; --ink:#e8efeb; --ink2:#a9b8b1; --ink3:#7f8f88; --line:#27342f; --edge:#6f817a; --hover:#1b2925; --track:#50605a;
     --fjord:#5fbccb; --fjord-ink:#062a30; --fjord-soft:#14343a; --fjord-text:#8ad3de;
     --buy:#f3bd70; --buy-soft:#35270f; --ord:#8cc8ee; --ord-soft:#13293a; --have:#7fd29b; --have-soft:#14301f;
     --danger:#f08a7e; --danger-soft:#3a1a16; --sky:#33423f; --floor:#22302c;
@@ -22,7 +22,7 @@
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font:15px/1.45 var(--txt);color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{font:15px/1.45 var(--txt);color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;overscroll-behavior:none;overflow-wrap:break-word}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 button,a,label,select{touch-action:manipulation}
@@ -32,8 +32,8 @@ a{color:var(--fjord-text)}
 h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.15;margin:0;letter-spacing:.005em}
 
 /* ---------- layout ---------- */
-#app{position:fixed;inset:0;display:grid;grid-template-columns:var(--panel-w) 1fr;overflow:hidden}
-#stage{grid-column:2;grid-row:1;position:relative;min-width:0;overflow:hidden;background:linear-gradient(var(--sky) 0 58%,var(--floor))}
+#app{position:fixed;inset:0;display:grid;grid-template-columns:var(--panel-w) 1fr;overflow:hidden;overflow:clip}
+#stage{grid-column:2;grid-row:1;position:relative;min-width:0;overflow:hidden;overflow:clip;background:linear-gradient(var(--sky) 0 58%,var(--floor))}
 #gl{position:absolute;inset:0}
 #gl canvas{display:block;touch-action:none;cursor:grab}
 #gl canvas:active{cursor:grabbing}
@@ -42,16 +42,18 @@ h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.15;margin:0;letter
 #tabs{display:flex;flex:none;height:var(--tabs-h);border-bottom:1px solid var(--line);padding:0 6px}
 #tabs button{flex:1;border:0;background:none;font-family:var(--num);font-weight:600;font-size:16px;color:var(--ink2);border-bottom:3px solid transparent;margin-bottom:-1px;padding:0 4px}
 #tabs button:hover{color:var(--ink)}
-#tabs button[aria-selected=true]{color:var(--fjord-text);border-bottom-color:var(--fjord)}
+#tabs button[aria-current]{color:var(--fjord-text);border-bottom-color:var(--fjord)}
 #view{flex:1;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-#view:focus{outline:none}
+#view:focus,#view h2:focus{outline:none}
+:root[data-by=key] #view h2:focus-visible{outline:2px solid var(--fjord);outline-offset:4px;border-radius:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .loading{padding:28px 18px;color:var(--ink2)}
 
 /* controls on the model */
 #views,#tools{position:absolute;z-index:2;display:flex;background:var(--panel);border-radius:8px;box-shadow:var(--shadow);overflow:hidden}
 #views{left:12px;top:12px}
 #tools{right:calc(12px + env(safe-area-inset-right,0px));top:12px;flex-direction:column}
-#views button,#tools button{border:0;background:none;min-height:38px;padding:0 12px;font-weight:500;font-size:14px}
+#views button,#tools button{border:0;background:none;min-height:40px;padding:0 12px;font-weight:500;font-size:14px}
 #views button+button{border-left:1px solid var(--line)}
 #tools button+button{border-top:1px solid var(--line)}
 #tools button{min-width:44px;padding:0 10px}
@@ -60,6 +62,7 @@ h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.15;margin:0;letter
 #tools button[aria-pressed=true]{background:var(--fjord);color:var(--fjord-ink)}
 #views button:focus-visible,#tools button:focus-visible{outline-offset:-3px}
 #tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag::before{content:"";position:absolute;inset:-8px -2px}
 .tag{position:absolute;left:0;top:0;pointer-events:auto;display:flex;gap:7px;align-items:baseline;border:0;border-radius:5px;background:var(--panel);box-shadow:0 1px 5px rgba(0,0,0,.25);padding:3px 8px;font-size:13px;white-space:nowrap;line-height:1.35}
 .tag b{font-weight:600}
 .tag span{font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2)}
@@ -69,13 +72,20 @@ h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.15;margin:0;letter
 #tip{position:absolute;left:0;top:0;z-index:3;pointer-events:none;background:var(--ink);color:var(--panel);border-radius:5px;padding:3px 9px;font-size:13px;font-weight:500;white-space:nowrap}
 #key{position:absolute;left:12px;bottom:12px;margin:0;padding:5px 11px;border-radius:6px;background:var(--panel);box-shadow:var(--shadow);font-size:13px}
 #key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-#key .o{background:var(--ord-dot)} #key .b{background:var(--buy-dot);margin-left:9px}
+#key i+i,#key i:not(:first-child){margin-left:10px}
+#key[data-is=status] .tubes,#key[data-is=tubes] .status{display:none}
+#key .r{background:#d0352a} #key .t{background:#0f8ea3}
+#key .o{background:var(--ord-dot)} #key .b{background:var(--buy-dot)} #key .n{background:#87938e}
+.mark{position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--panel);font:600 13px/1 var(--num);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.mark-line{position:absolute;left:0;top:0;height:1.5px;margin-top:-.75px;background:var(--ink);transform-origin:0 50%}
+.mark.far,.mark-line.far{opacity:.38}
 .nogl{position:absolute;inset:0;display:grid;place-items:center;padding:30px;text-align:center;color:var(--ink2)}
 #toast{position:absolute;z-index:6;left:calc(var(--panel-w) + (100% - var(--panel-w)) / 2);bottom:22px;transform:translateX(-50%);max-width:min(92vw,460px);background:var(--ink);color:var(--panel);padding:10px 14px;border-radius:8px;box-shadow:var(--shadow);font-weight:500;display:flex;gap:12px;align-items:center}
 #toast button{border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;padding:0}
 
 /* phone: the model on top, the lists in a sheet that slides over it */
-@media (max-width:860px){
+/* the same condition stands in main.js. A phone on its side gets the list and the model next to each other */
+@media (max-width:599px),(max-width:860px) and (max-aspect-ratio:1/1){
   body{font-size:16px}
   #app{display:block}
   #stage{position:absolute;inset:0 0 calc(var(--peek) - 12px) 0}
@@ -85,16 +95,23 @@ h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.15;margin:0;letter
   #app[data-sheet=full] #panel{transform:translateY(0)}
   #app[data-sheet=half] #panel:not(.drag)::after{content:"";flex:none;height:46%}
   #app[data-sheet=peek] #view{overflow:hidden}
+  #app[data-sheet=full] #views,#app[data-sheet=full] #tools,#app[data-sheet=full] #key{visibility:hidden}
   #panel.drag{transition:none}
-  #grab{display:grid;place-items:center;flex:none;width:100%;height:22px;padding:0;border:0;background:none;touch-action:none;cursor:grab}
-  #grab span{width:42px;height:5px;border-radius:3px;background:var(--line)}
-  #tabs{height:44px;touch-action:none}
+  #grab{display:grid;place-items:center;flex:none;width:100%;height:24px;padding:0;border:0;background:none;touch-action:none;cursor:grab}
+  #grab span{width:42px;height:5px;border-radius:3px;background:var(--edge)}
+  #tabs{height:44px;touch-action:none;padding:0 4px}
   #views{left:8px;top:calc(8px + env(safe-area-inset-top,0px))} #views button{padding:0 9px;font-size:13.5px}
   #tools{right:8px;top:calc(8px + env(safe-area-inset-top,0px))} #tools button{min-width:44px;padding:0 6px;font-size:13.5px}
   #zin,#zout{display:none}
+  .tag{padding:3px 7px;font-size:12.5px;gap:5px}
+  .tag:not(.over):not(.on):not(.num) span{display:none}          /* a small screen: numbers only where something is wrong or chosen */
   #key{left:8px;bottom:20px}
-  #toast{left:50%;bottom:calc(var(--peek) + 12px);width:max-content}
+  #toast{left:50%;bottom:calc(var(--peek) + 8px);width:max-content}          /* just above the sheet, clear of the view buttons */
+  #app[data-sheet=half] #toast{bottom:calc((100% - 54px) * .54 + 8px)}
+  #app[data-sheet=full] #toast{top:calc(env(safe-area-inset-top,0px) + 8px);bottom:auto}          /* at the top, where neither the keyboard nor the list is */
 }
+@media (max-width:350px){#views button{padding:0 7px;font-size:13px}}
+@media (min-width:600px) and (max-width:900px) and (min-aspect-ratio:1/1){:root{--panel-w:calc(46vw + env(safe-area-inset-left,0px))}}
 @media (prefers-reduced-motion:reduce){#panel{transition:none}}
 
 /* ---------- shared pieces ---------- */
@@ -104,16 +121,19 @@ h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.15;margin:0;letter
 .muted{color:var(--ink2)} .small{font-size:13.5px}
 .p{margin:0;padding:4px 16px 12px}
 .facts{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;padding:8px 16px 14px}
-.facts div{display:flex;flex-direction:column}
+.facts div,.facts dl{display:flex;flex-direction:column;margin:0}
+.fact{display:flex;flex-direction:column;align-items:flex-start;border:0;background:none;padding:0;text-align:left}
+.fact b{font-family:var(--num);font-weight:600;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.fact span{font-size:12.5px;line-height:1.45;color:var(--fjord-text);text-decoration:underline;white-space:nowrap}
 .facts dt{order:2;font-size:12.5px;color:var(--ink2);white-space:nowrap}
 .facts dd{margin:0;font-family:var(--num);font-weight:600;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .facts dd small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:var(--panel);font-weight:600;text-decoration:none;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:42px;padding:0 14px;border-radius:6px;border:1px solid var(--edge);background:var(--panel);font-weight:600;text-decoration:none;color:var(--ink)}
 .btn:hover{background:var(--hover)}
 .btn.primary{background:var(--fjord);border-color:var(--fjord);color:var(--fjord-ink)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 14px}
 .field{display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--ink2);min-width:0}
-.field input,.field select,.field textarea{width:100%;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:6px 10px;font-size:16px}
+.field input,.field textarea{width:100%;min-height:42px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);color:var(--ink);padding:6px 10px;font-size:16px}
 .field textarea{min-height:70px;resize:vertical;line-height:1.4}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:4px 16px 12px}
 .grid2 .wide{grid-column:1/3}
@@ -124,7 +144,7 @@ h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.15;margin:0;letter
 
 .sw{display:flex;gap:12px;align-items:flex-start;width:100%;padding:11px 16px;border:0;border-top:1px solid var(--line);background:none;text-align:left}
 .sw:hover{background:var(--hover)}
-.sw .knob{flex:none;width:34px;height:20px;border-radius:10px;background:var(--ink3);position:relative;margin-top:2px;transition:background .15s}
+.sw .knob{flex:none;width:34px;height:20px;border-radius:10px;background:var(--edge);position:relative;margin-top:2px;transition:background .15s}
 .sw .knob::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
 .sw[aria-pressed=true] .knob{background:var(--fjord)}
 .sw[aria-pressed=true] .knob::after{left:16px}
@@ -140,20 +160,23 @@ h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.15;margin:0;letter
 .row .x{display:block;font-size:13.5px;color:var(--ink2);line-height:1.35}
 .row .nums{flex:none;text-align:right;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:14.5px;color:var(--ink2);white-space:nowrap;line-height:1.25}
 .row .nums b{display:block;font-weight:600;font-size:16px;color:var(--ink)}
+.fit .nums{min-width:78px}
 .row.off .nm{color:var(--ink2);font-weight:500}
-.st{flex:none;appearance:none;-webkit-appearance:none;border:0;border-radius:13px;height:26px;width:94px;padding:0 6px;text-align:center;text-align-last:center;font-size:13px;font-weight:600;background:var(--hover);color:var(--ink2);cursor:pointer}
+.st{flex:none;appearance:none;-webkit-appearance:none;border:0;border-radius:15px;height:30px;width:102px;padding:0 20px 0 8px;text-align:center;text-align-last:center;font-size:13px;font-weight:600;background-color:var(--hover);color:var(--ink2);cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:4px 4px;background-position:right 14px top 55%,right 10px top 55%;background-repeat:no-repeat}
 .st option{background:var(--panel);color:var(--ink)}
-.s-buy{background:var(--buy-soft);color:var(--buy)} .s-ordered{background:var(--ord-soft);color:var(--ord)} .s-have{background:var(--have-soft);color:var(--have)} .s-done{background:var(--fjord);color:var(--fjord-ink)}
-.est{color:var(--ink3);font-weight:500}
+.s-buy{background-color:var(--buy-soft);color:var(--buy)} .s-ordered{background-color:var(--ord-soft);color:var(--ord)} .s-have{background-color:var(--have-soft);color:var(--have)} .s-done{background-color:var(--fjord);color:var(--fjord-ink)}
+.est{color:var(--ink2);font-weight:400}
+.todo{display:block;font-size:13.5px;line-height:1.35;color:var(--buy);font-weight:500}
+.ok{color:var(--have);font-weight:600}
 
 /* how full a bag is; the part over its size is hatched */
-.bar{display:block;position:relative;height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar{display:block;position:relative;height:9px;border-radius:5px;background:var(--line);box-shadow:inset 0 0 0 1px var(--track);overflow:hidden;margin-top:6px}
 .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--fjord);border-radius:5px 0 0 5px}
 .bar.over i{background:var(--ink3)}
 .bar.over u{position:absolute;right:0;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--danger) 0 4px,var(--danger-soft) 4px 8px)}
 .warn{color:var(--danger);font-weight:600}
 .balance{display:flex;height:30px;margin:0 16px 14px;border-radius:6px;overflow:hidden;font-family:var(--num);font-weight:600;font-size:14px;gap:2px}
-.balance span{display:grid;place-items:center;min-width:0;overflow:hidden;white-space:nowrap;background:var(--fjord-soft);color:var(--fjord-text);padding:0 6px}
+.balance span{display:grid;place-items:center;min-width:max-content;white-space:nowrap;background:var(--fjord-soft);color:var(--fjord-text);padding:0 6px}
 
 /* a page for one part, bag or thing */
 .back{display:inline-flex;align-items:center;gap:8px;border:0;background:none;min-height:42px;padding:0 16px;color:var(--fjord-text);font-weight:600}
@@ -174,24 +197,99 @@ h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.15;margin:0;letter
 .spec{margin:0;padding:4px 16px 12px;display:grid;grid-template-columns:auto 1fr;gap:5px 16px;font-size:14.5px}
 .spec dt{color:var(--ink2)} .spec dd{margin:0}
 .checks{list-style:none;margin:0;padding:4px 0 8px}
-.checks label{display:grid;grid-template-columns:20px 1fr;gap:10px;padding:7px 16px;cursor:pointer}
+.checks label{display:grid;min-height:42px;grid-template-columns:20px 1fr;gap:10px;padding:7px 16px;cursor:pointer}
 .checks label:hover{background:var(--hover)}
-.checks input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--fjord)}
-.checks input:checked+span{color:var(--ink2);text-decoration:line-through}
+.checks input[type=checkbox]{width:20px;height:20px;margin:1px 0 0;accent-color:var(--fjord)}
+.checks .ask{display:block;width:calc(100% - 62px);min-height:40px;margin:2px 16px 8px 46px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);color:var(--ink);padding:5px 10px;font-size:16px}
+.checks input[type=checkbox]:checked+span{color:var(--ink2)}
+.judge{margin:-2px 16px 8px 46px;font-size:14px}.judge:empty{margin:0}
 .shops{list-style:none;margin:0;padding:4px 16px 12px}
 .shops li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}
 .shops .pr{text-align:right;white-space:nowrap;font-family:var(--num);font-weight:600}
 .shops small{display:block;font:400 12.5px var(--txt);color:var(--ink2)}
 
 .find{position:sticky;top:0;z-index:2;background:var(--panel);padding:12px 16px 0;border-bottom:1px solid var(--line)}
-.find input{width:100%;min-height:40px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);padding:6px 11px;font-size:16px}
+.find input{width:100%;min-height:42px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);color:var(--ink);padding:6px 11px;font-size:16px}
 .filters{display:flex;gap:6px;padding:10px 0;overflow-x:auto;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
-.filters button{flex:none;height:32px;padding:0 11px;border-radius:16px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;font-weight:500;color:var(--ink2)}
+.filters button{flex:none;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--edge);background:var(--panel);font-size:13.5px;font-weight:500;color:var(--ink2)}
 .filters button span{font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums;margin-left:4px}
 .filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--panel)}
 .also{margin:0;padding:7px 16px 10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--ink2)}
 .empty{padding:22px 16px;color:var(--ink2)}
 button.link{border:0;background:none;padding:0;color:var(--fjord-text);font-weight:600;text-decoration:underline;text-align:left}
-/* easier to hit with a finger */
-@media (pointer:coarse){.st{height:34px;border-radius:17px;width:100px}}
+
+/* packing: what you are doing, inline weights, ticks, moving */
+.modes{display:flex;margin:6px 16px 10px;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.modes button{flex:1;min-height:40px;border:0;background:none;font-family:var(--num);font-weight:600;font-size:16px;color:var(--ink2)}
+.modes button+button{border-left:1px solid var(--edge)}
+.modes button:hover:not([aria-pressed=true]){background:var(--hover)}
+.modes button[aria-pressed=true]{background:var(--fjord);color:var(--fjord-ink)}
+.modes button:focus-visible{outline-offset:-3px}
+.facts .bad dd,.facts .bad dd small{color:var(--danger)}
+.wide-bar{padding:0 16px 14px}.wide-bar .bar{margin:0;height:11px;border-radius:6px}
+.w{flex:none;display:flex;align-items:center;gap:6px;color:var(--ink2);font-size:14.5px}
+.w input{width:78px;min-height:42px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);color:var(--ink);padding:4px 9px;font:600 17px var(--num);font-variant-numeric:tabular-nums;text-align:right}
+.w input::placeholder{color:var(--ink2);opacity:.75;font-weight:500}
+.mv{flex:none;align-self:stretch;min-width:58px;min-height:44px;margin-right:-16px;padding:0 14px 0 6px;border:0;background:none;color:var(--fjord-text);font-weight:600;font-size:14.5px}
+.small-btn{min-height:38px;padding:0 12px;font-size:14.5px}
+.quick{flex:none;display:flex;gap:6px}
+.quick button{min-height:38px;padding:0 10px;border:0;border-radius:19px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.row .one{font-weight:500;color:var(--fjord-text);display:flex;align-items:center;text-decoration:underline}
+.rows.gap{margin-bottom:12px}.rows.flat{margin-bottom:8px}.rows.flat .row:first-child{border-top:0}
+.ticks li{display:flex;border-top:1px solid var(--line)}.ticks .mv{margin:0 0 0 -8px;padding:0 16px 0 6px}
+.ticks label{flex:1;min-width:0;display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:center;min-height:52px;padding:7px 16px;cursor:pointer}
+.ticks label:hover{background:var(--hover)}
+.ticks input{width:24px;height:24px;margin:0;accent-color:var(--fjord)}
+.ticks .nm{display:block;font-weight:600;line-height:1.25}.ticks .x{display:block;font-size:13.5px;color:var(--ink2);line-height:1.35}
+.ticks input:checked+span .nm{color:var(--ink2);font-weight:500}
+.add{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.add input{flex:1;min-width:0;min-height:42px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);color:var(--ink);padding:6px 11px;font-size:16px}
+.btn.wide{flex:1;justify-content:space-between}.btn .link{color:var(--fjord-text);text-decoration:underline}
+.sum{padding-top:12px}.h+.note{margin-top:8px}.note{margin:0 16px 12px;padding:10px 12px;border-radius:8px;background:var(--fjord-soft)}
+input::placeholder,textarea::placeholder{color:var(--ink2);opacity:1}
+
+/* the size of a bag, above what is in it */
+.size{padding:0 16px 12px}.size label{display:flex;align-items:center;gap:8px;font-weight:600}.size p{margin:4px 0 0}
+.size input{width:78px;min-height:42px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);color:var(--ink);padding:4px 9px;font:600 17px var(--num);text-align:right}
+.how{margin:0;padding:0 16px 10px 36px}.how li{padding:3px 0}
+
+/* the build */
+.need-h{padding:0 16px 4px;font-size:16px}
+.need{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:4px 16px 14px}
+.need button,.need span{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:3px 12px;border:0;border-radius:17px;background-color:var(--hover);color:var(--ink);font-size:14px;font-weight:500;text-align:left;line-height:1.25}
+.need button small{font-size:12.5px;font-weight:600}.need .got{color:var(--have);background-color:var(--have-soft)}
+.need .s-buy small{color:var(--buy)}.need .s-ordered small{color:var(--ord)}.need .s-open small{color:var(--ink2)}.need button.s-buy,.need button.s-ordered{color:var(--ink)}
+.todo.in{display:inline}
+.steps .open{display:grid;grid-template-columns:30px 1fr;column-gap:12px;padding-right:16px}
+.steps .no{grid-row:1/3;align-self:start;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--edge);font:600 15px/1 var(--num);color:var(--ink2)}
+.steps .nm,.steps .x{grid-column:2}
+.steps .next .no{background:var(--fjord);border-color:var(--fjord);color:var(--fjord-ink)}
+.steps .off .no{background:var(--have-soft);border-color:transparent;color:var(--have)}
+.step-text{font-size:16px;line-height:1.5}
+.careful{margin:2px 16px 14px;padding:10px 12px;border-radius:8px;background:var(--buy-soft)}.careful b{color:var(--buy)}
+.torque{grid-template-columns:1fr auto;row-gap:9px}.torque dt{color:var(--ink);line-height:1.3}.torque dt small{color:var(--ink2)}.torque dd{font-family:var(--num);font-weight:600;text-align:right}.torque small{display:block;font:400 12.5px var(--txt)}
+.torque dd.none{font:400 14px var(--txt);color:var(--ink2)}
+.ln{display:block}
+.end{padding-top:14px;border-top:1px solid var(--line)}
+.pager{display:flex;justify-content:space-between;gap:16px;padding:2px 16px 18px}.pager .link{min-height:44px}
+
+/* a question over the page */
+#ask{width:min(440px,calc(100vw - 24px));max-height:min(86vh,720px);margin:auto;padding:18px 0 14px;border:0;border-radius:14px;background:var(--panel);color:var(--ink);box-shadow:var(--shadow);overflow:auto;overscroll-behavior:contain}
+#ask::backdrop{background:rgba(8,16,14,.5)}
+#ask h2{padding:0 18px;font-size:21px}#ask p{margin:3px 0 10px;padding:0 18px;color:var(--ink2)}
+#ask ul{list-style:none;margin:0 0 12px;padding:0}
+#ask li button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:46px;padding:6px 18px;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-weight:600}
+#ask li button:hover{background:var(--hover)}#ask li button[aria-current]{color:var(--ink2);background:var(--paper)}
+#ask li span+span{flex:none;font-weight:500;font-size:14.5px;color:var(--ink2);font-variant-numeric:tabular-nums}#ask li span.warn{color:var(--danger)}
+#ask>.btn{margin:0 18px}
+#ask .plain{padding:0 18px 0 36px;list-style:disc}#ask .plain li{padding:3px 0}#ask .btns{padding:0 18px}
+@media (max-width:599px),(max-width:860px) and (max-aspect-ratio:1/1){#ask{margin:auto 0 0;width:100%;max-width:none;max-height:88vh;border-radius:16px 16px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+
+/* easier to hit with a finger; text of 16 px in a menu also stops an iPhone from zooming in on it */
+@media (pointer:coarse){
+  .st{height:44px;border-radius:22px;width:112px;font:600 16px var(--num)}.checks .ask{min-height:44px}
+  .quick button{min-height:42px;border-radius:21px}.seg button{min-height:44px}.filters button{height:40px;border-radius:20px}
+  button.link{padding:12px 0;margin:-12px 0;min-width:44px}.torque{gap:14px 16px}.torque a{display:inline-block;padding:13px 0 13px 24px;margin:-13px 0}.torque dt a{padding-left:0}
+  .need button,.need span{min-height:42px;border-radius:21px}.fact{padding:6px 0;margin:-6px 0;min-width:44px}.small-btn{min-height:44px}.shops a,.p a{display:inline-block;padding:11px 0;margin:-11px 0}
+}

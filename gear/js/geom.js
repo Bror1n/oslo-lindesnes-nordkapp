@@ -45,13 +45,13 @@ export function sweep(pts, radii, mat, { seg = 18, div = 0, ref = null, tension 
   });
   for (let k = 0; k < n; k++) for (let j = 0; j < seg; j++) {
     const a = k * seg + j, b = k * seg + (j + 1) % seg, c = a + seg, d = b + seg;
-    idx.push(a, b, c, b, d, c);
+    idx.push(a, c, b, b, c, d);
   }
   for (const [k, flip] of [[0, true], [n, false]]) {          // flat ends
     const c = pos.length / 3; pos.push(rows[k].p.x, rows[k].p.y, rows[k].p.z);
     const first = pos.length / 3;
     for (let j = 0; j < seg; j++) { const s = (k * seg + j) * 3; pos.push(pos[s], pos[s + 1], pos[s + 2]); }
-    for (let j = 0; j < seg; j++) { const a = first + j, b = first + (j + 1) % seg; flip ? idx.push(c, b, a) : idx.push(c, a, b); }
+    for (let j = 0; j < seg; j++) { const a = first + j, b = first + (j + 1) % seg; flip ? idx.push(c, a, b) : idx.push(c, b, a); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();

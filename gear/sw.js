@@ -1,7 +1,7 @@
 // Service worker: keeps the app, its data, the 3D library and the fonts on the device, so it opens without a connection.
 // VERSION and FILES are rewritten by tools/stamp.py after every change.
-const VERSION = '1dc2bc0d1f';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'data/gear.json', 'icons/apple-touch-icon.png', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'js/bike.js', 'js/bus.js', 'js/data.js', 'js/fmt.js', 'js/geom.js', 'js/main.js', 'js/scene.js', 'js/state.js', 'js/views.js'];
+const VERSION = '09d874ff6d';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'data/gear.json', 'icons/apple-touch-icon.png', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'js/bike.js', 'js/bus.js', 'js/data.js', 'js/fmt.js', 'js/geom.js', 'js/main.js', 'js/morph.js', 'js/scene.js', 'js/state.js', 'js/views.js'];
 const SHELL = 'bikegear-shell-' + VERSION, RUNTIME = 'bikegear-runtime';
 // From other sites. The addresses must match index.html (and what the 3D library loads by itself) exactly.
 const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap';
@@ -22,8 +22,17 @@ async function keepLibs() {
   }
   await Promise.all(jobs);
 }
+// The app's own files, fresh from the network and four at a time. A dropped connection gets two more tries, but a missing file stops the update.
+async function keepShell() {
+  const c = await caches.open(SHELL), left = FILES.slice();
+  const one = async (u, tries = 3) => {
+    let res; try { res = await fetch(new Request(u, { cache: 'reload' })); } catch (e) { if (tries < 2) throw e; await new Promise(r => setTimeout(r, 600)); return one(u, tries - 1); }
+    if (!res.ok) throw new Error(u + ' ' + res.status); return c.put(u, res);
+  };
+  await Promise.all([1, 2, 3, 4].map(async () => { while (left.length) await one(left.shift()); }));
+}
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' }))))
+  e.waitUntil(keepShell()
     .then(() => Promise.race([keepLibs().catch(() => {}), new Promise(done => setTimeout(done, 20000))])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
@@ -39,5 +48,6 @@ async function lib(req) {                         // kept copy first; the librar
 }
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return; const url = new URL(e.request.url);
-  if (url.origin === location.origin) e.respondWith(shell(e.request)); else if (LIB_HOSTS.includes(url.hostname)) e.respondWith(lib(e.request));
+  if (url.origin === location.origin) e.respondWith(/\/data\/private\.json$/.test(url.pathname) && !FILES.includes('data/private.json') ? new Response('', { status: 404 }) : shell(e.request));          // the public copy has none: say so at once, also on a weak connection
+  else if (LIB_HOSTS.includes(url.hostname)) e.respondWith(lib(e.request));
 });
