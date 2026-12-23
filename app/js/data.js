@@ -141,7 +141,7 @@ export function stagePois(st) {
     const v = decInts(st.poi, false);
     for (let i = 0; i + 2 < v.length; i += 3) {
       const p = P.pois[v[i]];
-      if (p) out.push({ p, cat: P.cats[p[2]], km: v[i + 1] / 10, off: v[i + 2] * 10 });
+      if (p) out.push({ p, cat: P.cats[p[2]], km: Math.min(st.km, v[i + 1] / 10), off: v[i + 2] * 10 });
     }
   }
   if (P.ready) st._poi = out;

@@ -1,7 +1,7 @@
 // Service worker: keeps the app, its data, the map library and the fonts on the device, so it opens without a connection.
 // (Map tiles are kept by the page itself, see loadTile in js/map.js.)
 // VERSION and FILES are rewritten by tools/app_stamp.py before every release.
-const VERSION = '91e046bc1d';
+const VERSION = '1321e1ca72';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'data/poi.json', 'data/route.json', 'icons/apple-touch-icon.png', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'js/app.js', 'js/bus.js', 'js/data.js', 'js/exporters.js', 'js/ferries.js', 'js/fmt.js', 'js/geo.js', 'js/icons.js', 'js/locate.js', 'js/main.js', 'js/map.js', 'js/measure.js', 'js/offline.js', 'js/plan.js', 'js/profile.js', 'js/roadbook.js', 'js/stageview.js', 'js/state.js', 'js/views.js', 'js/weather.js'];
 const SHELL = 'olnk-shell-' + VERSION, RUNTIME = 'olnk-runtime';
 const LIB_HOSTS = ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'tiles.openfreemap.org'];

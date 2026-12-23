@@ -27,23 +27,24 @@ export function stageTiles(st, zmin, zmax, base, bufferKm = 1.2) {
 export async function saveTiles(urls, onProgress) {
   if (!('caches' in window)) throw new Error('This browser cannot store maps for offline use.');
   const cache = await caches.open(SAVED);
-  let done = 0, failed = 0;
+  let done = 0, failed = 0, full = false;
   const queue = urls.slice();
   const worker = async () => {
-    while (queue.length) {
+    while (queue.length && !full) {
       const u = queue.shift();
       try {
         if (!(await cache.match(u))) {
           const r = await fetch(u, { mode: 'cors' });
           if (r.ok) await cache.put(u, r); else failed++;
         }
-      } catch (e) { failed++; }
+      } catch (e) { failed++; if (e && e.name === 'QuotaExceededError') full = true; }
       done++;
       if (done % 5 === 0 || done === urls.length) onProgress(done, urls.length, failed);
     }
   };
   await Promise.all(Array.from({ length: 5 }, worker));
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if (full) throw new Error('This device has no more room for saved maps. Remove saved maps in the Tools tab, or free up storage.');
   return { done, failed };
 }
 export async function clearSaved() {

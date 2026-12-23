@@ -26,6 +26,7 @@ html,body{height:100%;margin:0}
 body{font:15px/1.45 var(--txt);color:var(--ink);background:var(--paper);-webkit-text-size-adjust:100%;overscroll-behavior:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
+button,a,label,select,summary{touch-action:manipulation}        /* no double-tap zoom delay on phones */
 a{color:var(--fjord-text)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:2px solid var(--fjord);outline-offset:2px}
