@@ -3,6 +3,7 @@
 A 39-stage, 3,594 km cycling route through Norway, with landmarks, detours and backup cabins.
 
 - **App:** [app/](app/), live at https://bror1n.github.io/oslo-lindesnes-nordkapp/, which is the site's front page. Installs on a phone and works offline. Elevation profiles, a road book per stage (shops, water, campsites, cabins, tunnels, ferries), dates and daylight, weather with head- and tailwind, ferry departures, GPS progress, measuring, GPX and calendar export.
+- **Bike and gear:** [gear/](gear/), live at https://bror1n.github.io/oslo-lindesnes-nordkapp/gear/. A 3D model of the bike with its parts and bags, a packing plan and a checklist. Also installs and works offline. Most weights and volumes are estimates.
 - **Map:** the earlier single-file map, [kart.html](kart.html), live at https://bror1n.github.io/oslo-lindesnes-nordkapp/kart.html.
 - **Plan:** [RUTE.md](RUTE.md)
 - **GPX:** [oslo-lindesnes-nordkapp.gpx](oslo-lindesnes-nordkapp.gpx) and one file per stage in [stages/](stages/)
