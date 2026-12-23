@@ -131,6 +131,8 @@ function registerSW() {
   const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.register('sw.js').catch(e => console.warn('service worker', e));
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('The app was updated.', { label: 'Reload', run: () => location.reload() }); });
 }
+// An iPhone zooms the whole page when a small menu is tapped. This stops that, and pinching still works there.
+if (/iPhone|iPod/.test(navigator.userAgent)) document.querySelector('meta[name=viewport]').content += ',maximum-scale=1';
 window.addEventListener('hashchange', route);
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (page[0] === 'more') render(); });
 async function boot() {

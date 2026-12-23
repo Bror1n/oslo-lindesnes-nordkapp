@@ -193,3 +193,5 @@ h1,h2,h3{font-family:var(--num);font-weight:600;line-height:1.15;margin:0;letter
 .also{margin:0;padding:7px 16px 10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--ink2)}
 .empty{padding:22px 16px;color:var(--ink2)}
 button.link{border:0;background:none;padding:0;color:var(--fjord-text);font-weight:600;text-decoration:underline;text-align:left}
+/* easier to hit with a finger */
+@media (pointer:coarse){.st{height:34px;border-radius:17px;width:100px}}

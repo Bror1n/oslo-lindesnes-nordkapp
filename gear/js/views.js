@@ -121,10 +121,16 @@ export function listParts(q) {
 const whereText = it => { const p = place(it); return placeOf(p) ? placeOf(p).name : BOTH[p] ? { fork_b: 'Both fork bags', rack_b: 'Both rack bags' }[p] : OTHER[p]; };
 
 // ---------- More ----------
+function installHelp(canInstall) {
+  if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) return '';
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const how = canInstall ? '<div class="btns"><button type="button" class="btn" data-act="install">Install the app</button></div>' : `<p class="p">${ios ? 'In Safari, tap the Share button and choose <b>Add to Home Screen</b>.' : 'In Chrome or Edge, open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.'}</p>`;
+  return `<h3 class="sec">Install</h3><p class="p">Once installed, the app opens full screen from its own icon and works without a connection.</p>${how}${ios ? '<p class="p">Open your backup in the installed app, not in Safari. An iPhone keeps their data apart.</p>' : ''}`;
+}
 export function moreView(canInstall) {
   return `<div class="h"><h2>Your changes</h2></div><p class="p">Statuses, weights, places and notes are kept ${saves ? 'on this device only' : '<span class="warn">only until you close the page, because this browser is blocking storage</span>'}. A backup also holds the statuses and prices, so you can move everything to another device. Keep it to yourself.</p>
   <div class="btns"><button type="button" class="btn primary" data-act="export">Save a backup</button><button type="button" class="btn" data-act="import">Open a backup</button><button type="button" class="btn" data-act="reset">Remove my changes</button></div><input type="file" id="file" accept="application/json,.json" hidden>
-  ${canInstall ? '<h3 class="sec">Install</h3><p class="p">Puts the app on this device, so it opens like any other app.</p><div class="btns"><button type="button" class="btn" data-act="install">Install the app</button></div>' : ''}
+  ${installHelp(canInstall)}
   <h3 class="sec">The trip</h3><p class="p"><a href="https://bror1n.github.io/oslo-lindesnes-nordkapp/" target="_blank" rel="noopener">Open the trip app</a> for the route, stages, dates and weather.</p>
   <h3 class="sec">About the model</h3>
   <p class="p">The frame and rack follow the measures on XACD’s drawings of 16 and 18 November 2026, and the fork follows Speeder’s length and offset. The curves of the stays, fork legs and dropouts are drawn by eye.</p>
