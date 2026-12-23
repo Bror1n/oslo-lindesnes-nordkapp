@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Oslo – Lindesnes – Nordkapp</title>
+<meta name="description" content="Route planner and on-tour map for the Oslo – Lindesnes – Nordkapp bike tour, summer 2027.">
+<meta name="theme-color" content="#0f5e6b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nordkapp 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="anonymous">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app" data-sheet="peek">
+  <div id="map" aria-label="Map of the route"></div>
+
+  <div id="layers" role="dialog" aria-label="Map and markers" hidden></div>
+
+  <section id="panel" aria-label="Route planner">
+    <div id="grab" role="button" tabindex="0" aria-label="Make the panel larger or smaller"><span></span></div>
+    <nav id="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" data-view="route" aria-selected="true">Route</button>
+      <button role="tab" data-view="stage" aria-selected="false">Stage</button>
+      <button role="tab" data-view="plan" aria-selected="false">Plan</button>
+      <button role="tab" data-view="tools" aria-selected="false">Tools</button>
+      <button role="tab" data-view="info" aria-selected="false">Info</button>
+    </nav>
+    <div id="view" tabindex="-1"><p class="loading">Loading the route…</p></div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+<noscript><p style="padding:24px;font:16px system-ui">This map needs JavaScript. The plain route plan is in RUTE.md in the repository.</p></noscript>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin="anonymous"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

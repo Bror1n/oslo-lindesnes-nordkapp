@@ -1,0 +1,884 @@
+{
+ "58.8704,9.4161": {
+  "id": "NSR:StopPlace:20471",
+  "name": "Kragerø ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "58.8509,9.4055": {
+  "id": "NSR:StopPlace:58425",
+  "name": "Stabbestad ferjekai",
+  "d": 0.02,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "58.7512,9.2594": {
+  "id": "NSR:StopPlace:58506",
+  "name": "Øysang",
+  "d": 0.05,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "58.7206,9.2360": {
+  "id": "NSR:StopPlace:58089",
+  "name": "Risør Øisangbrygga",
+  "d": 0.01,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "60.4244,6.6216": {
+  "id": "NSR:StopPlace:58467",
+  "name": "Utne kai",
+  "d": 0.05,
+  "cats": [
+   "harbourPort",
+   "onstreetBus",
+   "ferryStop"
+  ]
+ },
+ "60.3761,6.7191": {
+  "id": "NSR:StopPlace:58468",
+  "name": "Kinsarvik ferjekai",
+  "d": 0.02,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "64.7683,11.6226": {
+  "id": "NSR:StopPlace:59537",
+  "name": "Lund ferjekai",
+  "d": 0.02,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "64.8274,11.6126": {
+  "id": "NSR:StopPlace:60144",
+  "name": "Hofles ferjekai",
+  "d": 0.03,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "65.1834,12.1244": {
+  "id": "NSR:StopPlace:61233",
+  "name": "Holm ferjekai",
+  "d": 0.52,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "65.2167,12.0449": {
+  "id": "NSR:StopPlace:61236",
+  "name": "Vennesund ferjekai",
+  "d": 0.19,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "65.5731,12.3052": {
+  "id": "NSR:StopPlace:58440",
+  "name": "Horn ferjekai",
+  "d": 1.13,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "65.5781,12.3911": {
+  "id": "NSR:StopPlace:47426",
+  "name": "Andalsvåg ferjekai",
+  "d": 0.02,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "65.7152,12.4635": {
+  "id": "NSR:StopPlace:59364",
+  "name": "Forvik hurtigbåtkai",
+  "d": 0.17,
+  "cats": [
+   "ferryStop",
+   "onstreetBus"
+  ]
+ },
+ "65.8377,12.4591": {
+  "id": "NSR:StopPlace:63216",
+  "name": "Tjøtta kai",
+  "d": 2.19,
+  "cats": [
+   "harbourPort",
+   "ferryStop",
+   "onstreetBus"
+  ]
+ },
+ "66.1562,13.0904": {
+  "id": "NSR:StopPlace:47674",
+  "name": "Levang ferjekai",
+  "d": 0.62,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "66.1999,13.0191": {
+  "id": "NSR:StopPlace:59239",
+  "name": "Nesna kai",
+  "d": 0.34,
+  "cats": [
+   "harbourPort",
+   "ferryStop",
+   "onstreetBus",
+   "ferryStop"
+  ]
+ },
+ "66.4892,13.2277": {
+  "id": "NSR:StopPlace:47989",
+  "name": "Kilboghamn ferjekai",
+  "d": 0.02,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "66.6258,13.2919": {
+  "id": "NSR:StopPlace:48474",
+  "name": "Jektvik hurtigbåtkai",
+  "d": 0.1,
+  "cats": [
+   "ferryStop"
+  ]
+ },
+ "66.7183,13.4712": {
+  "id": "NSR:StopPlace:58678",
+  "name": "Ågskardet ferjekai",
+  "d": 0.29,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "66.7395,13.5071": {
+  "id": "NSR:StopPlace:62320",
+  "name": "Forøy ferjekai",
+  "d": 0.32,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "66.8067,13.5887": {
+  "id": "NSR:StopPlace:64525",
+  "name": "Vassdalsvik ferjekai",
+  "d": 0.04,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "66.8675,13.7040": {
+  "id": "NSR:StopPlace:59490",
+  "name": "Ørnes kai",
+  "d": 0.08,
+  "cats": [
+   "ferryStop",
+   "harbourPort",
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "67.2880,14.3960": {
+  "id": "NSR:StopPlace:49735",
+  "name": "Bodø ferjekai",
+  "d": 0.08,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "67.9000,13.0525": {
+  "id": "NSR:StopPlace:59362",
+  "name": "Moskenes ferjekai",
+  "d": 0.33,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "68.4292,14.8197": {
+  "id": "NSR:StopPlace:58674",
+  "name": "Fiskebøl ferjekai",
+  "d": 0.25,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "68.5013,14.8009": {
+  "id": "NSR:StopPlace:58670",
+  "name": "Melbu ferjekai",
+  "d": 0.3,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "69.3123,16.1057": {
+  "id": "NSR:StopPlace:63911",
+  "name": "Andenes ferjekai",
+  "d": 1.95,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "69.3627,17.0550": {
+  "id": "NSR:StopPlace:60125",
+  "name": "Gryllefjord ferjekai",
+  "d": 0.13,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "69.5069,17.9078": {
+  "id": "NSR:StopPlace:63913",
+  "name": "Botnhamn ferjekai",
+  "d": 0.02,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "69.5904,18.0161": {
+  "id": "NSR:StopPlace:63915",
+  "name": "Brensholmen ferjekai",
+  "d": 2.03,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "69.6561,19.5676": null,
+ "69.6691,19.8048": {
+  "id": "NSR:StopPlace:58679",
+  "name": "Svensby ferjekai",
+  "d": 0.66,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "69.5763,20.2191": {
+  "id": "NSR:StopPlace:58459",
+  "name": "Lyngseidet ferjekai",
+  "d": 0.19,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "69.6031,20.5371": {
+  "id": "NSR:StopPlace:60105",
+  "name": "Olderdalen ferjekai",
+  "d": 0.24,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "58.8942,6.0555": {
+  "id": "NSR:StopPlace:58487",
+  "name": "Lauvvik kai",
+  "d": 0.03,
+  "cats": [
+   "harbourPort",
+   "onstreetBus",
+   "ferryStop"
+  ]
+ },
+ "58.9059,6.0754": {
+  "id": "NSR:StopPlace:58491",
+  "name": "Oanes kai",
+  "d": 0.03,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "59.2344,6.1656": {
+  "id": "NSR:StopPlace:58482",
+  "name": "Hjelmeland ferjekai",
+  "d": 0.05,
+  "cats": [
+   "onstreetBus",
+   "harbourPort",
+   "ferryStop"
+  ]
+ },
+ "59.2615,6.1593": {
+  "id": "NSR:StopPlace:58489",
+  "name": "Nesvik kai",
+  "d": 0.03,
+  "cats": [
+   "harbourPort",
+   "ferryStop",
+   "onstreetBus"
+  ]
+ },
+ "59.7334,5.9326": {
+  "id": "NSR:StopPlace:59340",
+  "name": "Skånevik ferjekai",
+  "d": 0.03,
+  "cats": [
+   "onstreetBus",
+   "harbourPort",
+   "ferryStop"
+  ]
+ },
+ "59.7833,5.9044": {
+  "id": "NSR:StopPlace:58470",
+  "name": "Utåker ferjekai",
+  "d": 0.03,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "59.8319,5.7176": {
+  "id": "NSR:StopPlace:59339",
+  "name": "Sunde båtkai",
+  "d": 0.05,
+  "cats": [
+   "onstreetBus",
+   "ferryStop"
+  ]
+ },
+ "59.7806,5.5023": {
+  "id": "NSR:StopPlace:29915",
+  "name": "Leirvik båtkai",
+  "d": 0.04,
+  "cats": [
+   "ferryStop"
+  ]
+ },
+ "59.8862,5.5214": {
+  "id": "NSR:StopPlace:58316",
+  "name": "Jektavik ferjekai",
+  "d": 0.03,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "59.8896,5.5580": {
+  "id": "NSR:StopPlace:58460",
+  "name": "Hodnanes ferjekai",
+  "d": 0.02,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "60.0468,5.5243": {
+  "id": "NSR:StopPlace:58466",
+  "name": "Våge kai",
+  "d": 0.04,
+  "cats": [
+   "onstreetBus",
+   "ferryStop",
+   "harbourPort"
+  ]
+ },
+ "60.1456,5.4269": {
+  "id": "NSR:StopPlace:58463",
+  "name": "Halhjem ferjekai",
+  "d": 0.03,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "60.8148,5.0048": {
+  "id": "NSR:StopPlace:58475",
+  "name": "Leirvågen ferjekai",
+  "d": 0.03,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "60.8567,5.0640": {
+  "id": "NSR:StopPlace:58341",
+  "name": "Sløvågen ferjekai",
+  "d": 0.05,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "61.0744,5.1893": {
+  "id": "NSR:StopPlace:58340",
+  "name": "Rutledal ferjekai",
+  "d": 0.04,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "61.1141,5.2830": {
+  "id": "NSR:StopPlace:58335",
+  "name": "Rysjedalsvika kai",
+  "d": 0.04,
+  "cats": [
+   "onstreetBus",
+   "ferryStop",
+   "harbourPort"
+  ]
+ },
+ "61.8812,5.7151": {
+  "id": "NSR:StopPlace:58318",
+  "name": "Isane ferjekai",
+  "d": 0.03,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "61.9139,5.7244": {
+  "id": "NSR:StopPlace:58328",
+  "name": "Stårheim ferjekai",
+  "d": 0.02,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "62.1697,5.6437": {
+  "id": "NSR:StopPlace:58902",
+  "name": "Koparneset ferjekai",
+  "d": 0.03,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "62.1914,5.6347": {
+  "id": "NSR:StopPlace:58771",
+  "name": "Årvika ferjekai",
+  "d": 0.03,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "62.3703,6.0309": {
+  "id": "NSR:StopPlace:60039",
+  "name": "Hareid kai",
+  "d": 0.03,
+  "cats": [
+   "harbourPort",
+   "ferryStop",
+   "onstreetBus"
+  ]
+ },
+ "62.3950,6.1643": {
+  "id": "NSR:StopPlace:58755",
+  "name": "Sulesund ferjekai",
+  "d": 0.03,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "62.6078,6.4486": {
+  "id": "NSR:StopPlace:58530",
+  "name": "Brattvåg ferjekai",
+  "d": 0.04,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "62.6397,6.5231": {
+  "id": "NSR:StopPlace:58769",
+  "name": "Dryna ferjekai",
+  "d": 0.01,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "62.7194,6.9375": {
+  "id": "NSR:StopPlace:58739",
+  "name": "Solholmen ferjekai",
+  "d": 0.01,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "62.7288,6.9859": {
+  "id": "NSR:StopPlace:58737",
+  "name": "Mordalsvågen ferjekai",
+  "d": 0.01,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "63.0521,8.1143": {
+  "id": "NSR:StopPlace:58527",
+  "name": "Kanestraum ferjekai",
+  "d": 0.55,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "63.0684,8.2286": {
+  "id": "NSR:StopPlace:58512",
+  "name": "Halsa ferjekai",
+  "d": 0.03,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "63.1366,8.4364": {
+  "id": "NSR:StopPlace:59672",
+  "name": "Hennset ferjekai",
+  "d": 0.05,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "63.1657,8.4357": {
+  "id": "NSR:StopPlace:58528",
+  "name": "Arasvika ferjekai",
+  "d": 0.02,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "59.0551,6.6467": {
+  "id": "NSR:StopPlace:62923",
+  "name": "Lysebotn kai",
+  "d": 0.09,
+  "cats": [
+   "harbourPort",
+   "ferryStop"
+  ]
+ },
+ "62.2625,7.1718": {
+  "id": "NSR:StopPlace:58773",
+  "name": "Eidsdal ferjekai",
+  "d": 0.03,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "62.2846,7.1875": {
+  "id": "NSR:StopPlace:58657",
+  "name": "Linge ferjekai",
+  "d": 0.02,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "62.6525,7.0840": {
+  "id": "NSR:StopPlace:58774",
+  "name": "Furneset ferjekai",
+  "d": 0.11,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "62.7371,7.1675": {
+  "id": "NSR:StopPlace:58735",
+  "name": "Molde ferjekai",
+  "d": 0.1,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "65.1827,12.1134": {
+  "id": "NSR:StopPlace:61233",
+  "name": "Holm ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "65.2161,12.0410": {
+  "id": "NSR:StopPlace:61236",
+  "name": "Vennesund ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "65.5831,12.3018": {
+  "id": "NSR:StopPlace:58440",
+  "name": "Horn ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "65.7126,12.4591": {
+  "id": "NSR:StopPlace:59700",
+  "name": "Forvik ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "65.8220,12.4301": {
+  "id": "NSR:StopPlace:63216",
+  "name": "Tjøtta kai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "ferryStop",
+   "onstreetBus"
+  ]
+ },
+ "66.1532,13.0789": {
+  "id": "NSR:StopPlace:47674",
+  "name": "Levang ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "66.2006,13.0117": {
+  "id": "NSR:StopPlace:59239",
+  "name": "Nesna kai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "ferryStop",
+   "onstreetBus",
+   "ferryStop"
+  ]
+ },
+ "66.6243,13.2857": {
+  "id": "NSR:StopPlace:58673",
+  "name": "Jektvik ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "66.7199,13.4764": {
+  "id": "NSR:StopPlace:58678",
+  "name": "Ågskardet ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "66.7387,13.5140": {
+  "id": "NSR:StopPlace:62320",
+  "name": "Forøy ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "67.2883,14.3943": {
+  "id": "NSR:StopPlace:49735",
+  "name": "Bodø ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "67.8999,13.0447": {
+  "id": "NSR:StopPlace:59362",
+  "name": "Moskenes ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "68.4308,14.8239": {
+  "id": "NSR:StopPlace:58674",
+  "name": "Fiskebøl ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "68.4986,14.8005": {
+  "id": "NSR:StopPlace:58670",
+  "name": "Melbu ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "69.3268,16.1334": {
+  "id": "NSR:StopPlace:63911",
+  "name": "Andenes ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "69.3633,17.0523": {
+  "id": "NSR:StopPlace:60125",
+  "name": "Gryllefjord ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "69.6078,18.0314": {
+  "id": "NSR:StopPlace:63915",
+  "name": "Brensholmen ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "69.6699,19.6504": {
+  "id": "NSR:StopPlace:60106",
+  "name": "Breivikeidet ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "69.6634,19.8095": {
+  "id": "NSR:StopPlace:58679",
+  "name": "Svensby ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "69.5772,20.2231": {
+  "id": "NSR:StopPlace:58459",
+  "name": "Lyngseidet ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "69.6016,20.5329": {
+  "id": "NSR:StopPlace:60105",
+  "name": "Olderdalen ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "59.6784,5.6154": {
+  "id": "NSR:StopPlace:64291",
+  "name": "Utbjoa kai",
+  "d": 0.0,
+  "cats": [
+   "ferryStop",
+   "harbourPort"
+  ]
+ },
+ "59.7334,5.7378": {
+  "id": "NSR:StopPlace:58473",
+  "name": "Sydnes kai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort",
+   "ferryStop"
+  ]
+ },
+ "59.8132,5.6555": {
+  "id": "NSR:StopPlace:58472",
+  "name": "Ranavik kai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort",
+   "ferryStop"
+  ]
+ },
+ "59.7497,5.4654": {
+  "id": "NSR:StopPlace:63215",
+  "name": "Skjersholmane ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "63.0531,8.1249": {
+  "id": "NSR:StopPlace:58527",
+  "name": "Kanestraum ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "59.0548,6.6453": {
+  "id": "NSR:StopPlace:62923",
+  "name": "Lysebotn kai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "ferryStop"
+  ]
+ },
+ "62.6515,7.0848": {
+  "id": "NSR:StopPlace:58774",
+  "name": "Furneset ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "62.7371,7.1694": {
+  "id": "NSR:StopPlace:58735",
+  "name": "Molde ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ }
+}
