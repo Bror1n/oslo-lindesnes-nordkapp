@@ -43,7 +43,7 @@ export function makeProfile(box, onHover) {
     const y0 = Math.floor(lo / step) * step, y1 = Math.max(Math.ceil((hi + span * 0.06) / step) * step, y0 + step * 2);
     const X = k => M.l + (st.km ? k / st.km : 0) * pw, Y = e => M.t + (1 - (e - y0) / (y1 - y0)) * ph;
     geo = { X, Y, pw, ph, y0, y1 };
-    const ink2 = css('--ink2'), line = css('--line'), ink = css('--ink');
+    const ink2 = css('--ink2'), line = css('--line'), ink = css('--ink'), boat = css('--fjord-text');
     c.font = '500 11.5px "Barlow Semi Condensed", system-ui, sans-serif';
     c.textBaseline = 'middle';
     // horizontal grid with metres
@@ -83,12 +83,12 @@ export function makeProfile(box, onHover) {
       i = j;
     }
     // tunnels on the band, ferries as dashed verticals
-    c.fillStyle = '#1b1b1b';
+    c.fillStyle = ink;
     st.tunnels.forEach(t => c.fillRect(X(t.km), by - 1, Math.max(2, X(t.km + t.len / 1000) - X(t.km)), 8));
     st.ferries.forEach(f => {
       const x = Math.round(X(f.km)) + 0.5;
-      c.strokeStyle = '#33475b'; c.lineWidth = 1.4; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x, M.t - 4); c.lineTo(x, M.t + ph); c.stroke(); c.setLineDash([]);
-      c.fillStyle = '#33475b'; c.textAlign = x > W - 60 ? 'right' : (x < M.l + 30 ? 'left' : 'center'); c.fillText(f.bus ? 'bus' : 'ferry', x, M.t - 11);
+      c.strokeStyle = boat; c.lineWidth = 1.4; c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x, M.t - 4); c.lineTo(x, M.t + ph); c.stroke(); c.setLineDash([]);
+      c.fillStyle = boat; c.textAlign = x > W - 60 ? 'right' : (x < M.l + 30 ? 'left' : 'center'); c.fillText(f.bus ? 'bus' : 'ferry', x, M.t - 11);
     });
     // climbs as brackets along the top
     st.climbs.forEach(cl => {
@@ -141,12 +141,16 @@ export function makeProfile(box, onHover) {
   cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !pinned) { cursorKm = null; paint(); onHover && onHover(null); } });
   const ro = new ResizeObserver(() => { if (cv.clientWidth && Math.round(cv.clientWidth) !== W) { layout(); drawStatic(); paint(); } });
   ro.observe(cv);
+  // the colours come from the page, so draw again when the device switches between light and dark
+  const scheme = matchMedia('(prefers-color-scheme: dark)');
+  const onScheme = () => { drawStatic(); paint(); };
+  if (scheme.addEventListener) scheme.addEventListener('change', onScheme); else if (scheme.addListener) scheme.addListener(onScheme);
 
   return {
     setStage(s) { st = s; cursorKm = null; pinned = false; layout(); drawStatic(); paint(); },
     setCursor(km, pin) { cursorKm = km; if (pin !== undefined) pinned = pin; paint(); },
     redraw() { layout(); drawStatic(); paint(); },
-    destroy() { ro.disconnect(); },
+    destroy() { ro.disconnect(); if (scheme.removeEventListener) scheme.removeEventListener('change', onScheme); else if (scheme.removeListener) scheme.removeListener(onScheme); },
   };
 }
 // A small silhouette of a stage for the stage list. All stages share one scale from sea level to 1,500 m,

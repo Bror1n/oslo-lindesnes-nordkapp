@@ -77,7 +77,7 @@ export function csv() {
     if (c.type === 'rest') { rows.push([c.date, '', 'Rest day', c.after.st.to, '', '', '', '', '', '', '', '']); continue; }
     const st = c.it.st, dl = daylight(st, c.date);
     rows.push([c.date, c.it.n, st.from, st.to, st.km, st.asc, st.desc, st.unp, st.ferries.map(f => f.n).join(' + '), hours(rideHours(st)),
-      dl.polar ? 'midnight sun' : hm(dl.rise), dl.polar ? '' : hm(dl.set)]);
+      dl.polar === 'day' ? 'midnight sun' : dl.polar === 'night' ? 'polar night' : hm(dl.rise), dl.polar ? '' : hm(dl.set)]);
   }
   return rows.map(r => r.map(q).join(',')).join('\r\n');
 }

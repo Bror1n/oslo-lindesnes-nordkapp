@@ -1,15 +1,17 @@
 // Formatting helpers.
 const nf = new Intl.NumberFormat('en-GB');
-export const num = v => nf.format(Math.round(v));
+export const num = v => nf.format(Math.round(v) || 0);                  // "|| 0" turns -0 into 0
 export const km1 = v => (v >= 100 ? nf.format(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(v % 1 === 0 && v >= 10 ? 0 : 1));
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export const signed = (v, unit = '') => (v > 0 ? '+' : v < 0 ? '−' : '±') + nf.format(Math.abs(Math.round(v))) + (unit ? ' ' + unit : '');
+export const signed = (v, unit = '') => { const r = Math.round(v) || 0; return (r > 0 ? '+' : r < 0 ? '−' : '±') + nf.format(Math.abs(r)) + (unit ? ' ' + unit : ''); };
 export const plural = (n, one, many) => `${nf.format(n)} ${n === 1 ? one : (many || one + 's')}`;
 
 // Dates are plain "YYYY-MM-DD" strings; noon UTC keeps them clear of time-zone edges.
 export const toDate = ymd => new Date(ymd + 'T12:00:00Z');
 export function addDays(ymd, n) { const d = toDate(ymd); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
-export function todayYmd() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+const fYmd = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit' });
+export const ymdOslo = date => fYmd.format(date);                           // the calendar day in Norway of a moment in time
+export const todayYmd = () => ymdOslo(new Date());
 export const daysBetween = (a, b) => Math.round((toDate(b) - toDate(a)) / 86400000);
 const fShort = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 const fLong = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -30,9 +32,18 @@ export function osloTime(ymd, hour) {
   if (off < -12) off += 24; if (off > 12) off -= 24;
   return new Date(guess.getTime() - off * 3600000);
 }
-export function download(name, text, type = 'text/plain') {
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export async function download(name, text, type = 'text/plain') {
+  // An app on the iPhone home screen cannot reliably save a file by itself, so there the file goes to the share sheet
+  // (Save to Files, AirDrop, or straight into another app). Everywhere else it is an ordinary download.
+  if (IOS && navigator.canShare && typeof File === 'function') {
+    try {
+      const file = new File([text], name, { type });
+      if (navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }       // closed without choosing: nothing more to do
+  }
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);               // Safari asks before it downloads, so leave it time
 }

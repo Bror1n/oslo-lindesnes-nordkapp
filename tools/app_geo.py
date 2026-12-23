@@ -233,8 +233,11 @@ class Track:
         for i in range(n - 1):
             if et[i] == FERRY:
                 continue
-            key = (int(math.floor(lat[i] / c)), int(math.floor(lon[i] / (2 * c))))
-            self.grid.setdefault(key, []).append(i)
+            a0, a1 = sorted((int(math.floor(lat[i] / c)), int(math.floor(lat[i + 1] / c))))
+            b0, b1 = sorted((int(math.floor(lon[i] / (2 * c))), int(math.floor(lon[i + 1] / (2 * c)))))
+            for a in range(a0, a1 + 1):                # every cell the edge can pass through
+                for b in range(b0, b1 + 1):
+                    self.grid.setdefault((a, b), []).append(i)
         self.bbox = (min(lat), max(lat), min(lon), max(lon))
 
     def _seg(self, i, la, lo, k):
@@ -294,6 +297,22 @@ class Track:
         L = cum[i + 1] - cum[i]
         t = 0 if L <= 0 else max(0.0, min(1.0, (m - cum[i]) / L))
         return self.lat[i] + t * (self.lat[i + 1] - self.lat[i]), self.lon[i] + t * (self.lon[i + 1] - self.lon[i])
+
+
+def cum_up(ele, thr=6):
+    """metres climbed up to each point, counting rises of `thr` or more (close to BRouter's own filter)"""
+    out = []
+    up = 0.0
+    ref = None
+    for e in ele:
+        if ref is None:
+            ref = e
+        elif e - ref >= thr:
+            up += e - ref; ref = e
+        elif ref - e >= thr:
+            ref = e
+        out.append(up)
+    return out
 
 
 def updown(ele, thr=12):

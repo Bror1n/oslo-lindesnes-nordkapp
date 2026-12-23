@@ -2,7 +2,7 @@
 import { D, P, runs, FERRY } from './data.js';
 import { S, save } from './state.js';
 import { bus } from './bus.js';
-import { addIcons, COLORS, ONE } from './icons.js';
+import { addIcons, addBadge, redrawBadges, COLORS, ONE } from './icons.js';
 import { decPoly } from './geo.js';
 
 const KV = 'https://cache.kartverket.no/v1/wmts/1.0.0/';
@@ -25,8 +25,10 @@ const GLYPHS = 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
 // and saved tiles are found again without a connection. (The library fetches tiles from a worker, out of the service worker's reach.)
 const TILE_CACHE = 'olnk-tiles', MAX_TILES = 6000;
 let tilePuts = 0;
-async function trimTiles(c) {
-  const keys = await c.keys();
+// Oldest tiles go first. Runs shortly after start-up and again for every 300 tiles added.
+async function trimTiles() {
+  if (!('caches' in window)) return;
+  const c = await caches.open(TILE_CACHE), keys = await c.keys();
   if (keys.length > MAX_TILES) await Promise.all(keys.slice(0, keys.length - MAX_TILES + 800).map(k => c.delete(k)));
 }
 async function loadTile(params, abortController) {
@@ -38,11 +40,26 @@ async function loadTile(params, abortController) {
   const data = await res.arrayBuffer();              // read first: an aborted request must not leave half a tile in the cache
   if (canCache) {
     const stored = new Response(data.slice(0), { headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/octet-stream' } });
-    caches.open(TILE_CACHE).then(c => c.put(url, stored).then(() => { if (++tilePuts % 300 === 0) return trimTiles(c); })).catch(() => {});
+    caches.open(TILE_CACHE).then(c => c.put(url, stored)).then(() => { if (++tilePuts % 300 === 0) return trimTiles(); }).catch(() => {});
   }
   return { data };
 }
 const viaCache = url => 'olnk://' + url;
+// Lettering for the map labels comes from the network too. When it cannot be had (offline, before it was ever cached),
+// answer with "no letters" instead of an error: the symbols then still draw, only without their names.
+let glyphGaps = false;
+async function loadGlyphs(params, abortController) {
+  const url = params.url.replace(/^olnkg:\/\//, '');
+  try {
+    const res = await fetch(url, { signal: abortController.signal });
+    if (!res.ok) throw new Error('glyphs ' + res.status);
+    return { data: await res.arrayBuffer() };
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw e;
+    glyphGaps = true;
+    return { data: new ArrayBuffer(0) };
+  }
+}
 const EMPTY = { type: 'FeatureCollection', features: [] };
 const GEO = ['homeline', 'ghost', 'route', 'measure', 'tunnel', 'ferry', 'poi', 'hut', 'home', 'lm', 'badge', 'cursor'];
 const MAJOR = ['food', 'camp', 'bike', 'train', 'pharm', 'hosp'], MINOR = ['water', 'wc', 'shelter', 'fix'];
@@ -109,9 +126,8 @@ function layers() {
     sym('hut', 'hut', { minzoom: 6 }, { 'icon-image': 'hut', 'text-field': ['step', ['zoom'], '', 11, ['get', 'n']] }),
     sym('home', 'home', {}, { 'icon-image': 'home', 'text-field': ['step', ['zoom'], '', 9, ['get', 'n']] }, { 'icon-opacity': ['case', ['==', ['get', 'k'], 'alt'], 0.6, 1] }),
     sym('lm', 'lm', {}, { 'text-field': ['step', ['zoom'], '', 9.5, ['get', 'n']], 'symbol-sort-key': ['case', ['==', ['get', 'c'], 'sight'], 0, 1] }),
-    sym('badge', 'badge', {}, { 'icon-image': 'badge', 'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.62, 9, 0.9], 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'],
-      'text-size': ['interpolate', ['linear'], ['zoom'], 4, 8.5, 9, 11.5], 'text-offset': [0, 0], 'text-anchor': 'center', 'text-optional': false, 'symbol-sort-key': ['get', 'i'] },
-      { 'text-color': COLORS.ink, 'text-halo-width': 0 }),
+    { id: 'badge', type: 'symbol', source: 'badge', layout: { 'icon-image': ['concat', 'n', ['get', 'n']], 'icon-padding': 1,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 4, 0.62, 9, 0.9], 'symbol-sort-key': ['get', 'i'] } },
     { id: 'cursor', type: 'circle', source: 'cursor', paint: { 'circle-radius': 7, 'circle-color': COLORS.ink, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5 } },
   ];
 }
@@ -164,11 +180,19 @@ function applyTerrain(animate) {
   } catch (e) { console.warn('terrain', e); }
 }
 
+// Room to leave free around what the camera is asked to show: the panel on a phone covers the lower part of the map.
+// Only ever handed to a single camera move. (Given to easeTo as "padding" it would stick to the map and add up.)
 function padding() {
-  if (!matchMedia('(max-width:860px)').matches) return { top: 56, bottom: 56, left: 56, right: 76 };
-  const sheet = document.getElementById('app').dataset.sheet;
-  const vis = sheet === 'half' ? (innerHeight - 54) * 0.54 : sheet === 'full' ? 0 : 138;
-  return { top: 64, bottom: vis + 22, left: 28, right: 56 };
+  const box = map.getContainer(), w = box.clientWidth || innerWidth, h = box.clientHeight || innerHeight;
+  let p = { top: 56, bottom: 56, left: 56, right: 76 };
+  if (matchMedia('(max-width:860px)').matches) {
+    const sheet = document.getElementById('app').dataset.sheet;
+    const vis = sheet === 'half' ? (h - 54) * 0.54 : sheet === 'full' ? 0 : 138;
+    p = { top: 64, bottom: vis + 46, left: 28, right: 56 };       // clear of the scale bar and the map credits, which sit just above the panel
+  }
+  const fit = (a, b, size) => { const sum = p[a] + p[b], max = Math.max(0, size - 90); if (sum > max) { p[a] *= max / sum; p[b] *= max / sum; } };
+  fit('top', 'bottom', h); fit('left', 'right', w);          // never more than the map has
+  return p;
 }
 
 // ---------- public ----------
@@ -176,21 +200,30 @@ export async function initMap(el) {
   let style;
   try { style = await baseStyle(S.base); } catch (e) { S.base = 'topo'; style = await baseStyle('topo'); }
   maplibregl.addProtocol('olnk', loadTile);
+  maplibregl.addProtocol('olnkg', loadGlyphs);
   map = new maplibregl.Map({ container: el, style, center: [15.5, 65.2], zoom: 3.7, attributionControl: false, maxPitch: 70, fadeDuration: 120,
-    transformRequest: (url, type) => (type === 'Tile' && /^https:\/\/tiles\.openfreemap\.org\//.test(url) ? { url: viaCache(url) } : undefined) });
+    transformRequest: (url, type) => (type === 'Glyphs' && /^https:/.test(url) ? { url: 'olnkg://' + url }
+      : type === 'Tile' && /^https:\/\/tiles\.openfreemap\.org\//.test(url) ? { url: viaCache(url) } : undefined) });
+  map.on('styleimagemissing', e => addBadge(map, e.id));
+  if (document.fonts && document.fonts.load) document.fonts.load('700 13px "Barlow Semi Condensed"').then(() => redrawBadges(map)).catch(() => {});
+  // the names come back once there is a connection again
+  window.addEventListener('online', () => { if (glyphGaps) { glyphGaps = false; setBase(S.base); } });
+  setTimeout(() => trimTiles().catch(() => {}), 8000);
   map.on('error', e => { if (!/tile|Failed to fetch|aborted|AbortError/i.test(String(e && e.error && e.error.message))) console.warn('map', e && e.error); });
   map.on('style.load', overlays);
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
-  geolocate = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true, maximumAge: 5000 }, trackUserLocation: true, showUserHeading: true });
+  // Follow at zoom 13: about 1.5 km across a phone, and close to the detail that "Save map for offline" keeps.
+  geolocate = new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true, maximumAge: 5000 }, trackUserLocation: true, showUserHeading: true,
+    fitBoundsOptions: { maxZoom: FOLLOW_ZOOM } });
   map.addControl(geolocate, 'top-right');
   map.addControl(new Button('btn-layers', 'Map and markers', ICON_LAYERS, () => bus.emit('ui-layers')), 'top-right');
   map.addControl(new Button('btn-fit', 'Show the whole route', ICON_FIT, () => fitAll()), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
-  geolocate.on('geolocate', e => bus.emit('gps', { lat: e.coords.latitude, lon: e.coords.longitude, acc: e.coords.accuracy, speed: e.coords.speed, time: e.timestamp }));
-  geolocate.on('trackuserlocationend', () => bus.emit('gps-follow', false));
-  geolocate.on('trackuserlocationstart', () => bus.emit('gps-follow', true));
-  geolocate.on('error', e => bus.emit('gps-error', e));
+  const tell = () => bus.emit('gps-state', locateState());
+  geolocate.on('geolocate', e => { bus.emit('gps', { lat: e.coords.latitude, lon: e.coords.longitude, acc: e.coords.accuracy, speed: e.coords.speed, heading: e.coords.heading, time: e.timestamp }); tell(); });
+  for (const ev of ['trackuserlocationstart', 'trackuserlocationend', 'userlocationfocus', 'userlocationlostfocus']) geolocate.on(ev, tell);
+  geolocate.on('error', e => { bus.emit('gps-error', e); tell(); });
   popup = new maplibregl.Popup({ closeButton: true, maxWidth: '290px', offset: 14 });
   map.on('click', onClick);
   const hot = ['route-hit', 'ghost-hit', 'lm', 'hut', 'home', 'poi-major', 'poi-minor', 'tunnel', 'ferry', 'badge'];
@@ -203,16 +236,41 @@ export async function initMap(el) {
 }
 export const getMap = () => map;
 export function resize() { if (map) map.resize(); }
-export function startLocate() { if (geolocate) geolocate.trigger(); }
+
+// ---------- where am I ----------
+// The control's own button is a toggle: pressed while it is looking or following, it switches tracking off.
+// These functions say what is wanted instead, whatever state the control is in.
+const FOLLOW_ZOOM = 13;
+const WATCH = { OFF: 'off', WAITING_ACTIVE: 'waiting', ACTIVE_LOCK: 'lock', BACKGROUND: 'background', ACTIVE_ERROR: 'error', BACKGROUND_ERROR: 'error' };
+// 'off' | 'waiting' (no position yet) | 'lock' (the map follows) | 'background' (tracking, map moved away) | 'error'
+export function locateState() { return geolocate ? WATCH[geolocate._watchState] || 'off' : 'off'; }
+// Start tracking, or bring the map back to the rider when it is already tracking.
+export function startLocate() {
+  if (!geolocate) return;
+  const s = locateState();
+  // follow at the zoom already on screen when that is closer than the default
+  geolocate.options.fitBoundsOptions = { maxZoom: Math.max(FOLLOW_ZOOM, Math.min(16, map.getZoom())) };
+  if (s === 'waiting' || s === 'lock') return;
+  if (s === 'error') geolocate.trigger();                 // off first, then on again
+  geolocate.trigger();
+}
+export function stopLocate() {
+  if (!geolocate) return;
+  const s = locateState();
+  if (s === 'off') return;
+  if (s === 'background') { geolocate.trigger(); geolocate.trigger(); map.stop(); }     // via "follow" to "off", without the jump back to the rider
+  else geolocate.trigger();
+}
 
 export async function setBase(id) {
+  if (!map) return false;
   let style;
   try { style = await baseStyle(id); } catch (e) { bus.emit('toast', 'That map could not be loaded. Are you offline?'); return false; }
   S.base = id; save();
   map.setStyle(style, { diff: false });
   return true;
 }
-export function setCycle(on) { S.cycle = on; save(); if (map.getLayer('cycle')) map.setLayoutProperty('cycle', 'visibility', on ? 'visible' : 'none'); }
+export function setCycle(on) { S.cycle = on; save(); if (map && map.getLayer('cycle')) map.setLayoutProperty('cycle', 'visibility', on ? 'visible' : 'none'); }
 export function setTerrain(on) { S.terrain = on; save(); applyTerrain(true); }
 export function refreshCats() { applyCats(); }
 
@@ -225,7 +283,7 @@ export function setRoute(seqNow, ghosts) {
     const st = it.st;
     for (const r of runs(st)) lines.push({ type: 'Feature', properties: { i, k: 'pgf'[r.type], o: i % 2 }, geometry: { type: 'LineString', coordinates: r.coords } });
     let b = 0; while (b < st.n - 2 && st.et[b] === FERRY) b++;
-    badges.push(pt(st.lon[b], st.lat[b], { n: String(it.n), i }));
+    badges.push(pt(st.lon[b], st.lat[b], { n: String(it.n), i }));      // drawn with the image "n" + number, see icons.js
     st.lm.forEach(l => { reg.lm.push({ l, i }); lm.push(pt(l.ll[1], l.ll[0], { r: reg.lm.length - 1, c: l.k === 'd' ? 'detour' : 'sight', n: l.n })); });
     st.huts.forEach(h => { reg.hut.push({ h, i }); hut.push(pt(h.ll[1], h.ll[0], { r: reg.hut.length - 1, n: h.n })); });
     st.tunnels.forEach(t => { reg.tunnel.push({ t, i }); tun.push(pt(t.ll[1], t.ll[0], { r: reg.tunnel.length - 1, n: t.n })); });
@@ -248,17 +306,31 @@ export function setPois() {
 export function setSelected(i) { selected = i; applySelection(); }
 export function setCursor(lat, lon) { setData('cursor', lat == null ? EMPTY : fc([pt(lon, lat, {})])); }
 export function setMeasure(coords) { setData('measure', coords && coords.length > 1 ? fc([{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: coords } }]) : EMPTY); }
+// Every function below does nothing when the map could not start, so the lists keep working without it.
+export function fitBox(w, s, e, n, opts = {}) {
+  if (map && w < e) map.fitBounds([[w, s], [e, n]], Object.assign({ padding: padding(), duration: 700 }, opts));
+}
 export function fitStage(st, opts = {}) {
   const b = st.bbox;
-  map.fitBounds([[b[0], b[1]], [b[2], b[3]]], Object.assign({ padding: padding(), maxZoom: 13, duration: 700 }, opts));
+  fitBox(b[0], b[1], b[2], b[3], Object.assign({ maxZoom: 13 }, opts));
 }
 export function fitAll(opts = {}) {
   let w = 180, s = 90, e = -180, n = -90;
   seq.forEach(it => { const b = it.st.bbox; w = Math.min(w, b[0]); s = Math.min(s, b[1]); e = Math.max(e, b[2]); n = Math.max(n, b[3]); });
-  if (w < e) map.fitBounds([[w, s], [e, n]], Object.assign({ padding: padding(), duration: 700 }, opts));
+  fitBox(w, s, e, n, opts);
 }
-export function flyTo(lat, lon, zoom) { map.easeTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), zoom || 12), padding: padding(), duration: 600 }); }
-export function showPopupAt(lat, lon, html) { popup.setLngLat([lon, lat]).setHTML(html).addTo(map); wirePopup(); }
+// Move to a place, putting it in the middle of the part of the map that the panel leaves free.
+export function flyTo(lat, lon, zoom) {
+  if (!map) return;
+  const p = padding();
+  map.easeTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), zoom || 12), offset: [(p.left - p.right) / 2, (p.top - p.bottom) / 2], duration: 600 });
+}
+// Returns false when there is no map to show it on.
+export function showPopupAt(lat, lon, html) {
+  if (!map) return false;
+  popup.setLngLat([lon, lat]).setHTML(html).addTo(map); wirePopup();
+  return true;
+}
 export function closePopup() { if (popup) popup.remove(); }
 
 // ---------- clicks ----------

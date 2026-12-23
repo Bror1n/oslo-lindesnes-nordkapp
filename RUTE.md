@@ -1,6 +1,6 @@
 # Oslo – Lindesnes – Nordkapp by bike, summer 2027
 
-**3,594 km of riding, about 27,700 m of climbing, 39 stages, 17 ferry crossings.**
+**3,594 km of riding, about 34,300 m of climbing, 39 stages, 17 ferry crossings.**
 With 4 rest days this is a 6-week trip. Start in Oslo around **6–8 July** so that Rallarvegen (stage 12) falls after about 18 July, when the snow is normally gone. That puts you at Nordkapp in mid-August.
 
 Files in this folder:
@@ -12,7 +12,9 @@ Files in this folder:
 - [variants/](variants/): one GPX per alternative route, see Alternative routes below.
 - [tools/](tools/): the scripts and waypoint list that made the route (`stages.py` is the editable stage list).
 
-The track was routed with BRouter on OpenStreetMap data, so it respects the bicycle bans that are mapped. A leg-by-leg check on 23 December 2026 found no road or tunnel where cycling is banned, on the main route, the alternatives or in gravel mode. In six short places, 17 to 170 m long, the bike has to be walked: the steps up to Lindesnes lighthouse, a path near Borgund, and pedestrian areas in Kabelvåg, Svolvær and Bergen. Distances exclude ferries. Climbing is smoothed and reads slightly low. "Gravel km" counts roads tagged as unpaved.
+The track was routed with BRouter on OpenStreetMap data, so it respects the bicycle bans that are mapped. A leg-by-leg check on 23 December 2026 found no road or tunnel where cycling is banned, on the main route, the alternatives or in gravel mode. In six short places, 17 to 170 m long, the bike has to be walked: the steps up to Lindesnes lighthouse, a path near Borgund, and pedestrian areas in Kabelvåg, Svolvær and Bergen. Distances exclude ferries. "Gravel km" counts roads tagged as unpaved.
+
+Climbing is the router's own figure for every stage. It leaves out bumps of a few metres, so a bike computer may show somewhat more. Earlier versions of this plan counted only rises of 12 m or more and came out about 20 % lower (27,700 m in all).
 
 ## The line
 
@@ -27,45 +29,45 @@ The track was routed with BRouter on OpenStreetMap data, so it respects the bicy
 <!-- STAGES:START -->
 | # | Stage | km | Climb m | Gravel km | Ferries | Total km |
 |--:|---|--:|--:|--:|--:|--:|
-| 1 | Oslo – Tønsberg | 107 | 570 | 11 |  | 107 |
-| 2 | Tønsberg – Kragerø | 136 | 940 | 2 |  | 243 |
-| 3 | Kragerø – Arendal | 81 | 660 |  | 2 | 325 |
-| 4 | Arendal – Mandal | 125 | 610 | 3 |  | 449 |
-| 5 | Mandal – Lindesnes fyr | 40 | 360 | 4 |  | 489 |
-| 6 | Lindesnes fyr – Evje | 122 | 850 | 38 |  | 611 |
-| 7 | Evje – Valle | 107 | 350 | 14 |  | 718 |
-| 8 | Valle – Haukeligrend | 88 | 780 | 3 |  | 806 |
-| 9 | Haukeligrend – Røldal | 57 | 690 |  |  | 863 |
-| 10 | Røldal – Eidfjord | 119 | 1160 | 5 | 1 | 982 |
-| 11 | Eidfjord – Haugastøl | 72 | 1490 | 8 |  | 1054 |
-| 12 | Haugastøl – Flåm (Rallarvegen) | 85 | 510 | 69 |  | 1139 |
-| 13 | Flåm – Lærdal (Aurlandsfjellet) | 56 | 1440 |  |  | 1195 |
-| 14 | Lærdal – Tyinkrysset (Kongevegen over Filefjell) | 72 | 1040 | 6 |  | 1267 |
-| 15 | Tyinkrysset – Turtagrø (Tindevegen) | 70 | 1770 |  |  | 1337 |
-| 16 | Turtagrø – Lom (Sognefjellet) | 71 | 630 | 17 |  | 1408 |
-| 17 | Lom – Dombås | 112 | 1150 | 26 |  | 1519 |
-| 18 | Dombås – Berkåk (Dovrefjell) | 123 | 1070 | 24 |  | 1643 |
-| 19 | Berkåk – Trondheim | 85 | 220 | 1 |  | 1728 |
-| 20 | Trondheim – Steinkjer | 135 | 910 | 16 |  | 1863 |
-| 21 | Steinkjer – Namsos | 92 | 710 | 1 |  | 1956 |
-| 22 | Namsos – Foldereid | 105 | 980 | 1 | 1 | 2061 |
-| 23 | Foldereid – Brønnøysund | 92 | 360 |  | 1 | 2153 |
-| 24 | Brønnøysund – Sandnessjøen | 69 | 150 |  | 2 | 2222 |
-| 25 | Sandnessjøen – Jektvik | 123 | 950 |  | 2 | 2345 |
-| 26 | Jektvik – Ørnes | 59 | 460 |  | 2 | 2404 |
-| 27 | Ørnes – Bodø | 119 | 1000 |  |  | 2523 |
-| 28 | Moskenes – Leknes (Lofoten) | 71 | 330 | 2 | 1 | 2594 |
-| 29 | Leknes – Svolvær | 97 | 310 |  |  | 2691 |
-| 30 | Svolvær – Sortland | 117 | 220 |  | 1 | 2809 |
-| 31 | Sortland – Andenes | 112 | 210 |  |  | 2920 |
-| 32 | Gryllefjord – Botnhamn (Senja) | 79 | 630 |  | 1 | 2999 |
-| 33 | Brensholmen – Tromsø | 57 | 300 |  | 1 | 3055 |
-| 34 | Tromsø – Olderdalen (Lyngen) | 71 | 320 |  | 2 | 3126 |
-| 35 | Olderdalen – Burfjord | 124 | 1200 |  |  | 3250 |
-| 36 | Burfjord – Alta | 95 | 550 |  |  | 3345 |
-| 37 | Alta – Skaidi | 86 | 570 |  |  | 3431 |
-| 38 | Skaidi – Repvåg | 71 | 360 |  |  | 3501 |
-| 39 | Repvåg – Nordkapp | 93 | 950 |  |  | 3594 |
+| 1 | Oslo – Tønsberg | 107 | 750 | 11 |  | 107 |
+| 2 | Tønsberg – Kragerø | 136 | 1320 | 2 |  | 243 |
+| 3 | Kragerø – Arendal | 81 | 880 |  | 2 | 325 |
+| 4 | Arendal – Mandal | 125 | 1020 | 3 |  | 449 |
+| 5 | Mandal – Lindesnes fyr | 40 | 490 | 4 |  | 489 |
+| 6 | Lindesnes fyr – Evje | 122 | 1170 | 38 |  | 611 |
+| 7 | Evje – Valle | 107 | 560 | 14 |  | 718 |
+| 8 | Valle – Haukeligrend | 88 | 910 | 3 |  | 806 |
+| 9 | Haukeligrend – Røldal | 57 | 750 |  |  | 863 |
+| 10 | Røldal – Eidfjord | 119 | 1370 | 5 | 1 | 982 |
+| 11 | Eidfjord – Haugastøl | 72 | 1620 | 8 |  | 1054 |
+| 12 | Haugastøl – Flåm (Rallarvegen) | 85 | 730 | 69 |  | 1139 |
+| 13 | Flåm – Lærdal (Aurlandsfjellet) | 56 | 1500 |  |  | 1195 |
+| 14 | Lærdal – Tyinkrysset (Kongevegen over Filefjell) | 72 | 1130 | 6 |  | 1267 |
+| 15 | Tyinkrysset – Turtagrø (Tindevegen) | 70 | 1830 |  |  | 1337 |
+| 16 | Turtagrø – Lom (Sognefjellet) | 71 | 740 | 17 |  | 1408 |
+| 17 | Lom – Dombås | 112 | 1370 | 26 |  | 1519 |
+| 18 | Dombås – Berkåk (Dovrefjell) | 123 | 1260 | 24 |  | 1643 |
+| 19 | Berkåk – Trondheim | 85 | 340 | 1 |  | 1728 |
+| 20 | Trondheim – Steinkjer | 135 | 1180 | 16 |  | 1863 |
+| 21 | Steinkjer – Namsos | 92 | 810 | 1 |  | 1956 |
+| 22 | Namsos – Foldereid | 105 | 1200 | 1 | 1 | 2061 |
+| 23 | Foldereid – Brønnøysund | 92 | 620 |  | 1 | 2153 |
+| 24 | Brønnøysund – Sandnessjøen | 69 | 250 |  | 2 | 2222 |
+| 25 | Sandnessjøen – Jektvik | 123 | 1160 |  | 2 | 2345 |
+| 26 | Jektvik – Ørnes | 59 | 580 |  | 2 | 2404 |
+| 27 | Ørnes – Bodø | 119 | 1170 |  |  | 2523 |
+| 28 | Moskenes – Leknes (Lofoten) | 71 | 490 | 2 | 1 | 2594 |
+| 29 | Leknes – Svolvær | 97 | 520 |  |  | 2691 |
+| 30 | Svolvær – Sortland | 117 | 450 |  | 1 | 2809 |
+| 31 | Sortland – Andenes | 112 | 320 |  |  | 2920 |
+| 32 | Gryllefjord – Botnhamn (Senja) | 79 | 800 |  | 1 | 2999 |
+| 33 | Brensholmen – Tromsø | 57 | 410 |  | 1 | 3055 |
+| 34 | Tromsø – Olderdalen (Lyngen) | 71 | 470 |  | 2 | 3126 |
+| 35 | Olderdalen – Burfjord | 124 | 1330 |  |  | 3250 |
+| 36 | Burfjord – Alta | 95 | 700 |  |  | 3345 |
+| 37 | Alta – Skaidi | 86 | 660 |  |  | 3431 |
+| 38 | Skaidi – Repvåg | 71 | 410 |  |  | 3501 |
+| 39 | Repvåg – Nordkapp | 93 | 1070 |  |  | 3594 |
 <!-- STAGES:END -->
 
 Suggested rest days: Lindesnes (stage 5 is a half day anyway), Flåm or Lom, Trondheim, Lofoten, Tromsø.
@@ -79,11 +81,11 @@ Five variants can replace part of the main route. Variants that cover the same s
 
 | Variant | Replaces stages | Distance | Climbing | Days |
 |---|---|--:|--:|--:|
-| The coast to Trondheim | 6–19 | +330 km | +2150 m | +4 |
-| Lysefjord and the North Sea Road | 6–7 | +142 km | +3780 m | +2 |
-| Nigardsbreen and Jostedalen | 14–15 | ±0 km | −1120 m | ±0 |
-| Geiranger, Trollstigen and the Atlantic Road | 17–19 | +287 km | +2900 m | +3 |
-| Havøysund | 38 | +178 km | +1230 m | +2 |
+| The coast to Trondheim | 6–19 | +330 km | +3900 m | +4 |
+| Lysefjord and the North Sea Road | 6–7 | +142 km | +4140 m | +2 |
+| Nigardsbreen and Jostedalen | 14–15 | ±0 km | −1090 m | ±0 |
+| Geiranger, Trollstigen and the Atlantic Road | 17–19 | +287 km | +3420 m | +3 |
+| Havøysund | 38 | +178 km | +1540 m | +2 |
 
 ### The coast to Trondheim
 
@@ -100,24 +102,24 @@ Stays on the west coast all the way from Lindesnes to Trondheim instead of cross
 
 | Stage | km | Climb m | Gravel km | Ferries |
 |---|--:|--:|--:|--:|
-| Lindesnes fyr – Flekkefjord | 121 | 1610 | 16 |  |
-| Flekkefjord – Egersund (Jøssingfjord) | 68 | 1000 |  |  |
-| Egersund – Lauvvik (Jæren coast) | 93 | 430 | 12 |  |
-| Lauvvik – Hjelmeland (Ryfylke) | 87 | 850 |  | 1 |
-| Hjelmeland – Ølen | 91 | 1150 |  | 1 |
-| Ølen – Våge (Halsnøy, Stord, Tysnes) | 81 | 960 | 1 | 3 |
-| Våge – Bergen | 37 | 240 |  | 1 |
-| Bergen – Rutledal | 121 | 1130 |  | 1 |
-| Rutledal – Førde (Sognefjord mouth) | 87 | 1010 | 6 | 1 |
-| Førde – Svelgen | 90 | 1340 |  |  |
-| Svelgen – Åheim (Nordfjord) | 73 | 810 |  | 1 |
-| Åheim – Ålesund | 105 | 900 |  | 2 |
-| Ålesund – Midsund | 66 | 540 | 3 | 1 |
-| Midsund – Bud | 75 | 310 |  | 1 |
-| Bud – Batnfjordsøra (Atlantic Road) | 94 | 300 |  |  |
-| Batnfjordsøra – Aure | 89 | 860 | 14 | 2 |
-| Aure – Krokstadøra | 109 | 1220 |  |  |
-| Krokstadøra – Trondheim | 82 | 640 | 4 |  |
+| Lindesnes fyr – Flekkefjord | 121 | 1940 | 16 |  |
+| Flekkefjord – Egersund (Jøssingfjord) | 68 | 1160 |  |  |
+| Egersund – Lauvvik (Jæren coast) | 93 | 700 | 12 |  |
+| Lauvvik – Hjelmeland (Ryfylke) | 87 | 1070 |  | 1 |
+| Hjelmeland – Ølen | 91 | 1380 |  | 1 |
+| Ølen – Våge (Halsnøy, Stord, Tysnes) | 81 | 1180 | 1 | 3 |
+| Våge – Bergen | 37 | 330 |  | 1 |
+| Bergen – Rutledal | 121 | 1530 |  | 1 |
+| Rutledal – Førde (Sognefjord mouth) | 87 | 1250 | 6 | 1 |
+| Førde – Svelgen | 90 | 1540 |  |  |
+| Svelgen – Åheim (Nordfjord) | 73 | 940 |  | 1 |
+| Åheim – Ålesund | 105 | 1130 |  | 2 |
+| Ålesund – Midsund | 66 | 700 | 3 | 1 |
+| Midsund – Bud | 75 | 500 |  | 1 |
+| Bud – Batnfjordsøra (Atlantic Road) | 94 | 510 |  |  |
+| Batnfjordsøra – Aure | 89 | 1110 | 14 | 2 |
+| Aure – Krokstadøra | 109 | 1450 |  |  |
+| Krokstadøra – Trondheim | 82 | 760 | 4 |  |
 
 **Lindesnes fyr – Flekkefjord**
 
@@ -257,16 +259,16 @@ Backup cabins:
 West from Lindesnes along the North Sea coast and Jæren, the tourist ferry up Lysefjord, then Lysevegen and Suleskarvegen over to Setesdal.
 
 - The Lauvvik–Lysebotn tourist ferry runs in summer only, about 2.5 hours, and should be booked. Sleep in Lysebotn.
-- The first day is the hardest on the south coast: 121 km and 1,600 m of climbing.
+- The first day is the hardest on the south coast: 121 km and 1,900 m of climbing.
 - Lysevegen and Suleskarvegen are closed in winter and normally open in late May.
 - Kjerag and Preikestolen each need most of a day on foot, so allow rest days for them.
 
 | Stage | km | Climb m | Gravel km | Ferries |
 |---|--:|--:|--:|--:|
-| Lindesnes fyr – Flekkefjord | 121 | 1610 | 16 |  |
-| Flekkefjord – Egersund (Jøssingfjord) | 68 | 1000 |  |  |
-| Egersund – Lauvvik (Jæren) | 93 | 430 | 12 |  |
-| Lysebotn – Valle (Lysevegen, Suleskarvegen) | 89 | 1940 |  | 1 |
+| Lindesnes fyr – Flekkefjord | 121 | 1940 | 16 |  |
+| Flekkefjord – Egersund (Jøssingfjord) | 68 | 1160 |  |  |
+| Egersund – Lauvvik (Jæren) | 93 | 700 | 12 |  |
+| Lysebotn – Valle (Lysevegen, Suleskarvegen) | 89 | 2070 |  | 1 |
 
 **Lindesnes fyr – Flekkefjord**
 
@@ -318,8 +320,8 @@ Bus from Lærdal to Sogndal instead of Filefjell and Tindevegen, then up Josteda
 
 | Stage | km | Climb m | Gravel km | Ferries |
 |---|--:|--:|--:|--:|
-| Sogndal – Nigardsbreen (bus from Lærdal) | 66 | 670 | 5 | 1 |
-| Nigardsbreen – Turtagrø | 76 | 1020 | 3 |  |
+| Sogndal – Nigardsbreen (bus from Lærdal) | 66 | 760 | 5 | 1 |
+| Nigardsbreen – Turtagrø | 76 | 1110 | 3 |  |
 
 **Sogndal – Nigardsbreen (bus from Lærdal)**
 
@@ -355,12 +357,12 @@ West from Lom to Geirangerfjord, over Ørnevegen and Trollstigen to Åndalsnes, 
 
 | Stage | km | Climb m | Gravel km | Ferries |
 |---|--:|--:|--:|--:|
-| Lom – Geiranger | 106 | 950 | 23 |  |
-| Geiranger – Åndalsnes (Trollstigen) | 85 | 1600 | 1 | 1 |
-| Åndalsnes – Bud | 105 | 810 | 3 | 1 |
-| Bud – Batnfjordsøra (Atlantic Road) | 94 | 300 |  |  |
-| Batnfjordsøra – Rindal | 117 | 1070 | 14 | 1 |
-| Rindal – Trondheim | 100 | 610 | 12 |  |
+| Lom – Geiranger | 106 | 1160 | 23 |  |
+| Geiranger – Åndalsnes (Trollstigen) | 85 | 1660 | 1 | 1 |
+| Åndalsnes – Bud | 105 | 980 | 3 | 1 |
+| Bud – Batnfjordsøra (Atlantic Road) | 94 | 510 |  |  |
+| Batnfjordsøra – Rindal | 117 | 1310 | 14 | 1 |
+| Rindal – Trondheim | 100 | 770 | 12 |  |
 
 **Lom – Geiranger**
 
@@ -422,9 +424,9 @@ Out and back from Olderfjord on the national tourist route to the fishing villag
 
 | Stage | km | Climb m | Gravel km | Ferries |
 |---|--:|--:|--:|--:|
-| Skaidi – Havøysund | 112 | 840 |  |  |
-| Havøysund – Olderfjord | 89 | 580 |  |  |
-| Olderfjord – Repvåg | 48 | 170 |  |  |
+| Skaidi – Havøysund | 112 | 970 |  |  |
+| Havøysund – Olderfjord | 89 | 770 |  |  |
+| Olderfjord – Repvåg | 48 | 210 |  |  |
 
 **Skaidi – Havøysund**
 
@@ -444,7 +446,7 @@ Out and back from Olderfjord on the national tourist route to the fishing villag
 
 A switch on the map that moves the route onto gravel roads wherever that makes sense. It also applies to any alternative route that is switched on.
 
-With no alternative switched on: 428 km gravel instead of 251 km, +12 km, +1190 m climbing, +1 day. GPX in [variants/gravel.gpx](variants/gravel.gpx).
+With no alternative switched on: 428 km gravel instead of 251 km, +12 km, +1260 m climbing, +1 day. GPX in [variants/gravel.gpx](variants/gravel.gpx).
 
 - Each leg is re-routed onto gravel only where that adds at least 3 km of gravel for at most 15 % more distance, without new hiking paths or boats. Elsewhere the track is unchanged.
 - Between Tyin and Dombås the track leaves the main route for four days on mountain gravel roads: Slettefjellvegen, Jotunheimvegen, Murudalen and Slådalsvegen. You lose Tindevegen, Sognefjellet and Lom. With the Nigardsbreen or Geiranger variant switched on these four days are not used, because those variants need Sognefjellet or Lom.
@@ -457,18 +459,18 @@ Main route stages that change in gravel mode:
 
 | Stage | km | Climb m | Gravel km | Without gravel mode |
 |---|--:|--:|--:|--:|
-| 3. Kragerø – Arendal | 83 | 780 | 3 | 81 km, 0 km gravel |
-| 4. Arendal – Mandal | 123 | 740 | 10 | 125 km, 3 km gravel |
-| 9. Haukeligrend – Røldal | 57 | 760 | 4 | 57 km, 0 km gravel |
-| Tyinkrysset – Beitostølen (Slettefjell) | 55 | 1170 | 29 | new, replaces stages 15–17 |
-| Beitostølen – Skåbu (Jotunheimvegen) | 76 | 880 | 53 | new, replaces stages 15–17 |
-| Skåbu – Vågåmo (Murudalen) | 69 | 770 | 44 | new, replaces stages 15–17 |
-| Vågåmo – Dombås (Slådalsvegen) | 48 | 1050 | 28 | new, replaces stages 15–17 |
-| 18. Dombås – Berkåk (Dovrefjell) | 128 | 1250 | 27 | 123 km, 24 km gravel |
-| 21. Steinkjer – Namsos | 98 | 1010 | 29 | 92 km, 1 km gravel |
-| 22. Namsos – Foldereid | 105 | 1000 | 5 | 105 km, 1 km gravel |
-| 23. Foldereid – Brønnøysund | 96 | 370 | 6 | 92 km, 0 km gravel |
-| 31. Sortland – Andenes | 114 | 250 | 11 | 112 km, 0 km gravel |
+| 3. Kragerø – Arendal | 83 | 980 | 3 | 81 km, 0 km gravel |
+| 4. Arendal – Mandal | 123 | 1180 | 10 | 125 km, 3 km gravel |
+| 9. Haukeligrend – Røldal | 57 | 830 | 4 | 57 km, 0 km gravel |
+| Tyinkrysset – Beitostølen (Slettefjell) | 55 | 1240 | 29 | new, replaces stages 15–17 |
+| Beitostølen – Skåbu (Jotunheimvegen) | 76 | 970 | 53 | new, replaces stages 15–17 |
+| Skåbu – Vågåmo (Murudalen) | 69 | 870 | 44 | new, replaces stages 15–17 |
+| Vågåmo – Dombås (Slådalsvegen) | 48 | 1100 | 28 | new, replaces stages 15–17 |
+| 18. Dombås – Berkåk (Dovrefjell) | 128 | 1420 | 27 | 123 km, 24 km gravel |
+| 21. Steinkjer – Namsos | 98 | 1200 | 29 | 92 km, 1 km gravel |
+| 22. Namsos – Foldereid | 105 | 1250 | 5 | 105 km, 1 km gravel |
+| 23. Foldereid – Brønnøysund | 96 | 670 | 6 | 92 km, 0 km gravel |
+| 31. Sortland – Andenes | 114 | 350 | 11 | 112 km, 0 km gravel |
 
 **Tyinkrysset – Beitostølen (Slettefjell)**
 

@@ -24,7 +24,7 @@ VARIANTS=[
    ("Aure – Krokstadøra", ["Kyrksæterøra","Krokstadøra"]),
    ("Krokstadøra – Trondheim", ["Orkanger","Trondheim"]),
   ]},
- {"id":"lysefjord","notes":['The Lauvvik–Lysebotn tourist ferry runs in summer only, about 2.5 hours, and should be booked. Sleep in Lysebotn.', 'The first day is the hardest on the south coast: 121 km and 1,600 m of climbing.', 'Lysevegen and Suleskarvegen are closed in winter and normally open in late May.', 'Kjerag and Preikestolen each need most of a day on foot, so allow rest days for them.'],"title":"Lysefjord and the North Sea Road",
+ {"id":"lysefjord","notes":['The Lauvvik–Lysebotn tourist ferry runs in summer only, about 2.5 hours, and should be booked. Sleep in Lysebotn.', 'The first day is the hardest on the south coast: 121 km and 1,900 m of climbing.', 'Lysevegen and Suleskarvegen are closed in winter and normally open in late May.', 'Kjerag and Preikestolen each need most of a day on foot, so allow rest days for them.'],"title":"Lysefjord and the North Sea Road",
   "blurb":"West from Lindesnes along the North Sea coast and Jæren, the tourist ferry up Lysefjord, then Lysevegen and Suleskarvegen over to Setesdal.",
   "first":"Lindesnes fyr – Evje","last":"Evje – Valle","start":"Lindesnes fyr",
   "stages":[

@@ -5,5 +5,6 @@ export const A = {
   sel: null,      // index into seq of the open stage, or null
   view: 'route',
   gps: null,      // last position { lat, lon, acc, i, km, off } once located
+  track: 'off',   // GPS tracking: off | waiting | lock (the map follows) | background | error
   follow: false,
 };

@@ -3,8 +3,8 @@ import { A } from './app.js';
 import { S, save } from './state.js';
 import { D, posAt, stagePois, P } from './data.js';
 import { bus } from './bus.js';
-import { esc, num, dLong, dShort, hm, hours, todayYmd, daysBetween, osloTime, plural } from './fmt.js';
-import { rideHours, daylight, clockAt } from './plan.js';
+import { esc, num, dLong, dShort, hm, hours, todayYmd, ymdOslo } from './fmt.js';
+import { rideHours, daylight, clockAt, sunText } from './plan.js';
 import { makeProfile, SLOPE_LEGEND } from './profile.js';
 import { buildBook, GROUPS } from './roadbook.js';
 import { symbolHtml, ONE } from './icons.js';
@@ -14,6 +14,21 @@ import { downloadStageGpx } from './exporters.js';
 import * as M from './map.js';
 
 let prof = null, wxDay = null, openFerry = null;
+const phone = () => matchMedia('(max-width:860px)').matches;
+
+// The note field is stored a moment after the last keystroke, and at once when the view is redrawn or the app goes
+// to the background. Waiting for the field to lose focus is not enough on a phone: the app can be closed while it has it.
+let noteEl = null, noteKey = null, noteTimer = null;
+export function flushNote() {
+  clearTimeout(noteTimer); noteTimer = null;
+  if (!noteEl || noteKey == null) return;
+  const v = noteEl.value.trim(), had = S.notes[noteKey] || '';
+  if (v === had) return;
+  if (v) S.notes[noteKey] = v; else delete S.notes[noteKey];
+  save();
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushNote(); });
+window.addEventListener('pagehide', flushNote);
 
 function facts(st) {
   const cell = (v, unit, label) => `<div><dd>${v}${unit ? `<small>${unit}</small>` : ''}</dd><dt>${label}</dt></div>`;
@@ -22,6 +37,7 @@ function facts(st) {
 }
 
 export function renderStage(root) {
+  flushNote(); noteEl = null; noteKey = null;
   if (prof) { prof.destroy(); prof = null; }
   if (A.sel == null || !A.seq[A.sel]) {
     root.innerHTML = `<div class="empty"><h2>No stage open</h2><p>Pick a stage in the Route list, or tap the line on the map.</p>
@@ -53,7 +69,7 @@ export function renderStage(root) {
     <div class="profile"><div class="read"></div><canvas aria-label="Elevation profile of the stage"></canvas></div>
     <div class="legend">${SLOPE_LEGEND.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}<span><i class="hatch"></i>gravel</span></div>
     <div class="daybox">
-      <div><div class="k">Sun up and down</div><div class="v">${dl.polar === 'day' ? 'Midnight sun' : `${hm(dl.rise)} to ${hm(dl.set)}`}</div></div>
+      <div><div class="k">Sun up and down</div><div class="v">${sunText(dl, hm)}</div></div>
       <div><div class="k">Leave ${String(S.speed.startHour).padStart(2, '0')}:00, riding time only</div><div class="v">in by ${hm(arrive)}</div></div>
       <div><div class="k">Highest point</div><div class="v">${num(st.hi)} m at km ${Math.round(st.hiKm)}</div></div>
       <div><div class="k">Forecast</div><div class="v"><button class="btn" data-act="wx" style="min-height:30px;padding:0 10px">Show weather</button></div></div>
@@ -76,8 +92,9 @@ export function renderStage(root) {
   prof = makeProfile(root.querySelector('.profile'), (km, p) => { if (km == null) M.setCursor(null); else M.setCursor(p.lat, p.lon); });
   prof.setStage(st);
   renderBook();
-  const note = root.querySelector('#note');
-  note.addEventListener('change', () => { const v = note.value.trim(); if (v) S.notes[st.name] = v; else delete S.notes[st.name]; save(); });
+  noteEl = root.querySelector('#note'); noteKey = st.name;
+  noteEl.addEventListener('input', () => { clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 700); });
+  noteEl.addEventListener('change', flushNote);
   // during the trip the forecast is worth showing straight away
   const [f0, f1] = forecastRange();
   if (date >= f0 && date <= f1) showWeather(date);
@@ -94,55 +111,79 @@ function renderBook() {
   el.innerHTML = items.map((b, i) => {
     const sym = b.kind === 'end' || b.kind === 'top' || b.kind === 'climb' || b.kind === 'walk' ? `<span class="dot"${b.kind !== 'end' ? ' style="width:12px;height:12px;left:5px;top:11px;border-width:2px"' : ''}></span>` : symbolHtml(b.kind);
     const body = `<span class="t">${esc(b.t)}${b.off ? ` <span class="off">${esc(b.off)}</span>` : ''}</span>${b.x ? `<span class="x">${esc(b.x)}</span>` : ''}`;
-    return `<li class="s-${b.surface}${b.kind === 'end' ? ' end' : ''}" data-b="${i}"><span class="km">${b.km >= 99.95 ? Math.round(b.km) : b.km.toFixed(1)}</span><span class="rail">${sym}</span><button type="button" class="body" data-act="bookrow" data-b="${i}">${body}</button></li>`;
+    const folds = b.ferry || (b.members && b.members.length > 1);          // rows that open a list under themselves
+    return `<li class="s-${b.surface}${b.kind === 'end' ? ' end' : ''}${b.kind === 'ferry' ? ' boat' : ''}" data-b="${i}"><span class="km">${b.km >= 99.95 ? Math.round(b.km) : b.km.toFixed(1)}</span><span class="rail">${sym}</span>` +
+      `<button type="button" class="body" data-act="bookrow" data-b="${i}"${folds ? ' aria-expanded="false"' : ''}>${body}</button><div class="more"></div></li>`;
   }).join('');
   el._items = items;
-  if (!P.ready) el.insertAdjacentHTML('beforeend', '<li><span class="km"></span><span class="rail"></span><span class="body muted small">Loading shops, water and campsites…</span></li>');
+  if (P.stale) el.insertAdjacentHTML('beforeend', '<li><span class="km"></span><span class="rail"></span><span class="body muted small">The app was updated while it was open. Reload it to see shops, water and campsites.</span></li>');
+  else if (!P.ready) el.insertAdjacentHTML('beforeend', '<li><span class="km"></span><span class="rail"></span><span class="body muted small">Loading shops, water and campsites…</span></li>');
   if (openFerry) { const k = items.findIndex(b => b.ferry && b.ferry.n === openFerry); openFerry = null; if (k >= 0) showDepartures(k); }
+}
+// The box under a road book row, for what the row opens: the places in a group, departures, or details when there is no map.
+function moreBox(i) {
+  const li = document.querySelector(`#book li[data-b="${i}"]`);
+  if (!li) return null;
+  const btn = li.querySelector('button.body');
+  if (btn && btn.hasAttribute('aria-expanded')) btn.setAttribute('aria-expanded', 'true');
+  return li.querySelector('.more');
 }
 
 function bookRow(i) {
   const el = document.getElementById('book'), b = el._items[i], st = A.seq[A.sel].st;
+  const down = () => { if (phone()) bus.emit('sheet', 'peek'); };       // make room for the map before it moves, so it centres on what is left free
   if (b.ferry) { showDepartures(i); M.flyTo(b.ll[0], b.ll[1], 11); return; }
   if (b.kind === 'climb' || b.kind === 'top' || b.kind === 'walk') {
     const p = posAt(st, b.km); M.setCursor(p.lat, p.lon); M.flyTo(p.lat, p.lon, 12); if (prof) prof.setCursor(b.km, true); return;
   }
   if (b.members && b.members.length > 1) {
-    const li = el.querySelector(`li[data-b="${i}"] .body`);
-    if (!li.querySelector('.sub')) li.insertAdjacentHTML('beforeend', `<ul class="sub">${b.members.slice(0, 12).map(m =>
+    const box = moreBox(i), fresh = box && !box.querySelector('.sub');
+    if (fresh) box.insertAdjacentHTML('beforeend', `<ul class="sub">${b.members.slice(0, 12).map(m =>
       `<li>${esc(m.p[3] || ONE[m.cat])}, km ${m.km.toFixed(1)}${m.off >= 200 ? `, ${m.off >= 1000 ? (m.off / 1000).toFixed(1) + ' km' : m.off + ' m'} off` : ''}</li>`).join('')}</ul>`);
+    if (fresh && phone() && M.getMap()) return;            // on a phone the first tap opens the list, the next one shows the nearest on the map
   }
+  const html = b.poi ? M.poiHtml(b.poi.p, b.poi.cat)
+    : b.kind === 'sight' || b.kind === 'detour' ? `<h4>${esc(b.t)}</h4>${b.off ? `<span class="x">Detour, ${esc(b.off[0].toLowerCase() + b.off.slice(1))}</span>` : ''}<p>${esc(b.x)}</p>`
+    : b.hut ? `<h4>${esc(b.t)}</h4><span class="x">${esc(b.x)}</span>${b.hut.w ? `<p><a href="${esc(b.hut.w)}" target="_blank" rel="noopener noreferrer">Cabin page on ut.no</a></p>` : ''}` : '';
+  if (!M.getMap()) {                         // no map on this device: show the details in the list instead
+    const box = html && moreBox(i);
+    if (box && !box.querySelector('.detail')) box.insertAdjacentHTML('beforeend', `<div class="detail">${html}</div>`);
+    return;
+  }
+  down();
   M.flyTo(b.ll[0], b.ll[1], b.kind === 'end' ? 12 : 13);
-  if (b.poi) M.showPopupAt(b.ll[0], b.ll[1], M.poiHtml(b.poi.p, b.poi.cat));
-  else if (b.kind === 'sight' || b.kind === 'detour') M.showPopupAt(b.ll[0], b.ll[1], `<h4>${esc(b.t)}</h4>${b.off ? `<span class="x">Detour, ${esc(b.off[0].toLowerCase() + b.off.slice(1))}</span>` : ''}<p>${esc(b.x)}</p>`);
-  else if (b.hut) M.showPopupAt(b.ll[0], b.ll[1], `<h4>${esc(b.t)}</h4><span class="x">${esc(b.x)}</span>${b.hut.w ? `<p><a href="${esc(b.hut.w)}" target="_blank" rel="noopener noreferrer">Cabin page on ut.no</a></p>` : ''}`);
-  if (matchMedia('(max-width:860px)').matches) bus.emit('sheet', 'peek');
+  if (html) M.showPopupAt(b.ll[0], b.ll[1], html);
 }
 
 async function showDepartures(i) {
   const el = document.getElementById('book'), b = el._items[i], it = A.seq[A.sel];
-  const body = el.querySelector(`li[data-b="${i}"] .body`);
-  let box = body.querySelector('.depbox');
-  if (!box) { body.insertAdjacentHTML('beforeend', '<span class="depbox x"></span>'); box = body.querySelector('.depbox'); }
+  const more = moreBox(i);
+  if (!more) return;
+  let box = more.querySelector('.depbox');
+  if (!box) { more.insertAdjacentHTML('beforeend', '<div class="depbox x"></div>'); box = more.querySelector('.depbox'); }
   if (b.ferry.bus) { box.textContent = 'This is the bus through the tunnels. Check that it takes bikes.'; return; }
   box.textContent = 'Looking up departures…';
-  // ask for the planned day first; timetables that far ahead are usually not published, then fall back to today
-  const planned = clockAt(it.st, it.date, b.km);
-  const tries = daysBetween(todayYmd(), it.date) >= 0 ? [{ when: new Date(planned.getTime() - 20 * 60000), label: `on ${dShort(it.date)}, around when you get there` }] : [];
-  tries.push({ when: new Date(), label: 'from now' });
+  // Ask for the planned day first, from a little before the planned arrival, but never from a time that has passed:
+  // a rider who is running late wants the boats still to come. Timetables far ahead are often not published; then show today's.
+  const now = new Date(), today = todayYmd();
+  const want = new Date(clockAt(it.st, it.date, b.km).getTime() - 20 * 60000);
+  const tries = [];
+  if (want > now) tries.push({ when: want, day: it.date, label: `on ${dShort(it.date)}, around when you get there`, later: 'next day' });
+  tries.push({ when: now, day: today, label: 'from now', later: 'tomorrow' });
   try {
     for (const t of tries) {
       const deps = await departures(b.ferry, t.when);
+      if (!document.body.contains(box)) return;                        // the road book was redrawn meanwhile
       if (!deps.length) continue;
       const first = deps[0];
-      box.innerHTML = `${t === tries[0] && tries.length > 1 ? '' : (tries.length > 1 ? `The timetable for ${esc(dShort(it.date))} is not published yet. ` : '')}Departures ${esc(t.label)}, crossing ${first.min} min${first.op ? ', ' + esc(first.op) : ''}:
-        <ul class="deps">${deps.slice(0, 8).map(d => `<li>${hm(d.dep)}${d.dep.toDateString() !== deps[0].dep.toDateString() ? ' <small>next day</small>' : ''}</li>`).join('')}</ul>
+      box.innerHTML = `${t !== tries[0] ? `The timetable for ${esc(dShort(it.date))} is not published yet. ` : ''}Departures ${esc(t.label)}, crossing ${first.min} min${first.op ? ', ' + esc(first.op) : ''}:
+        <ul class="deps">${deps.slice(0, 8).map(d => `<li>${hm(d.dep)}${ymdOslo(d.dep) !== t.day ? ` <small>${t.later}</small>` : ''}</li>`).join('')}</ul>
         <span class="small">${esc(first.from)} to ${esc(first.to)}. Timetable from Entur, and it can change before you go.</span>`;
       return;
     }
     box.textContent = 'No departures found in the next 24 hours. This crossing may be seasonal.';
   } catch (e) {
-    box.textContent = navigator.onLine === false ? 'You are offline, so departures cannot be looked up.' : 'Could not reach the timetable service. Try again in a moment.';
+    if (document.body.contains(box)) box.textContent = navigator.onLine === false ? 'You are offline, so departures cannot be looked up.' : 'Could not reach the timetable service. Try again in a moment.';
   }
 }
 
@@ -187,7 +228,7 @@ export function stageAction(act, el) {
   if (act === 'wx') { showWeather(); return true; }
   if (act === 'done') { if (S.done[st.name]) delete S.done[st.name]; else S.done[st.name] = todayYmd(); save(); bus.emit('render'); return true; }
   if (act === 'gpx') { downloadStageGpx(it); return true; }
-  if (act === 'fit') { M.fitStage(st); if (matchMedia('(max-width:860px)').matches) bus.emit('sheet', 'peek'); return true; }
+  if (act === 'fit') { if (phone()) bus.emit('sheet', 'peek'); M.fitStage(st); return true; }
   if (act === 'offline') { bus.emit('offline-stage', { it, msg: document.getElementById('offmsg') }); return true; }
   if (act === 'offline-detail') { bus.emit('offline-stage', { it, msg: document.getElementById('offmsg'), detail: true }); return true; }
   return false;

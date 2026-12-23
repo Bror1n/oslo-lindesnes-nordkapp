@@ -4,7 +4,7 @@ import json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 st = json.load(open(os.path.join(HERE, 'routed.json')))
 app = json.load(open(os.path.join(ROOT, 'app', 'data', 'route.json')))
-km = sum(s["km"] for s in st); asc = sum(s["asc"] for s in st); unp = sum(s["unpaved_km"] for s in st)
+km = sum(s["km"] for s in st); asc = sum(s["asc_br"] for s in st); unp = sum(s["unpaved_km"] for s in st)
 ferries = sum(len(s["ferries"]) for s in app["main"])
 parts = app["parts"]
 pk = [round(sum(s["km"] for s in app["main"][p["first"] - 1:p["last"]])) for p in parts]

@@ -1,5 +1,5 @@
 // The route: loads data/route.json, decodes every stage, and answers questions about the chosen route.
-import { decInts, decPoly, hav } from './geo.js';
+import { decInts, decPoly, hav, bearing } from './geo.js';
 
 export const D = {};          // the loaded data set
 export const P = { cats: [], pois: [], ready: false };
@@ -23,8 +23,10 @@ function mk(o) {
     if (lon[i] < w) w = lon[i]; if (lon[i] > e) e = lon[i]; if (lat[i] < s) s = lat[i]; if (lat[i] > nn) nn = lat[i];
   }
   for (let i = 0; i < n - 1; i++) gcum[i + 1] = gcum[i] + (et[i] === GRAVEL ? cum[i + 1] - cum[i] : 0);
-  const st = Object.assign({}, o, { lat, lon, ele, et, cum, gcum, n, bbox: [w, s, e, nn], g: null, _poi: null });
-  delete st.p; delete st.e; delete st.r;
+  // metres climbed up to each point; the last value is the stage's climbing figure
+  const up = o.u ? Float32Array.from(decInts(o.u, true)) : Float32Array.from(cum, c => (o.km ? o.asc * c / o.km : 0));
+  const st = Object.assign({}, o, { lat, lon, ele, et, cum, gcum, up, n, bbox: [w, s, e, nn], g: null, _poi: null });
+  delete st.p; delete st.e; delete st.r; delete st.u;
   if (o.g) { st.g = mk(o.g); st.g.isGravelVersion = true; }
   return st;
 }
@@ -44,7 +46,13 @@ export async function loadPois() {
   if (P.ready) return P;
   try {
     const r = await fetch('data/poi.json');
-    if (r.ok) { const d = await r.json(); P.cats = d.cats; P.pois = d.pois; }
+    if (r.ok) {
+      const d = await r.json();
+      // The stages point into this list by position, so a list from another build would show the wrong places.
+      // That can only happen while the app is being updated; the places are then left out until the next start.
+      if (d.v && D.pv && d.v !== D.pv) P.stale = true;
+      else { P.cats = d.cats; P.pois = d.pois; }
+    }
   } catch (e) { /* places are optional */ }
   P.ready = true;
   return P;
@@ -60,19 +68,23 @@ export function sequence(active, gravel) {
   let i = 1;
   while (i <= D.main.length) {
     const v = act.find(x => x.first === i);
-    if (v) { v.stages.forEach(s => out.push({ st: eff(s), alt: v, gm: gravel && !!s.g, main: i })); i = v.last + 1; }
-    else if (blockOK && i === B.first) { B.stages.forEach(s => out.push({ st: s, alt: null, gm: true, main: i })); i = B.last + 1; }
-    else { const s = D.main[i - 1]; out.push({ st: eff(s), alt: null, gm: gravel && !!s.g, main: i }); i++; }
+    // span: the share of the main stage numbers that this stage stands in for, so that a stage can be found again after the route changes
+    const group = (g, f) => g.stages.forEach((s, k) => { const len = g.last - g.first + 1, n = g.stages.length;
+      out.push(Object.assign(f(s), { main: g.first, span: [g.first + k * len / n, g.first + (k + 1) * len / n] })); });
+    if (v) { group(v, s => ({ st: eff(s), alt: v, gm: gravel && !!s.g })); i = v.last + 1; }
+    else if (blockOK && i === B.first) { group(B, s => ({ st: s, alt: null, gm: true })); i = B.last + 1; }
+    else { const s = D.main[i - 1]; out.push({ st: eff(s), alt: null, gm: gravel && !!s.g, main: i, span: [i, i + 1] }); i++; }
   }
   out.forEach((it, k) => { it.n = k + 1; it.part = D.parts.findIndex(p => it.main >= p.first && it.main <= p.last); });
   return out;
 }
 
 export function totals(seq) {
-  const t = { n: seq.length, km: 0, asc: 0, desc: 0, unp: 0, ferries: 0, tunnels: 0 };
+  const t = { n: seq.length, km: 0, asc: 0, desc: 0, unp: 0, ferries: 0, buses: 0, tunnels: 0 };
   for (const it of seq) {
     t.km += it.st.km; t.asc += it.st.asc; t.desc += it.st.desc; t.unp += it.st.unp;
-    t.ferries += it.st.ferries.length; t.tunnels += it.st.tunnels.length;
+    for (const f of it.st.ferries) if (f.bus) t.buses++; else t.ferries++;
+    t.tunnels += it.st.tunnels.length;
   }
   return t;
 }
@@ -115,19 +127,51 @@ export function nearest(st, lat, lon) {
   return { km: st.cum[bi] + bt * (st.cum[bi + 1] - st.cum[bi]), d: Math.sqrt(best) * 111195,
            lat: st.lat[bi] + bt * (st.lat[bi + 1] - st.lat[bi]), lon: st.lon[bi] + bt * (st.lon[bi + 1] - st.lon[bi]) };
 }
-// Metres up and down between two distances of a stage (same 12 m smoothing as the stage totals), with the points in between.
+// Every pass of the stage within maxM metres of a point, in riding order: [{ km, d (metres off), lat, lon, brg (direction of travel) }].
+// A road that the stage rides twice, out and back, gives two passes.
+export function passes(st, lat, lon, maxM) {
+  const k = Math.cos(lat * Math.PI / 180), lim = (maxM / 111195) ** 2;
+  const out = [];
+  let cur = null;
+  const close = () => {
+    if (!cur) return;
+    const { i, t, d2 } = cur;
+    out.push({ km: st.cum[i] + t * (st.cum[i + 1] - st.cum[i]), d: Math.sqrt(d2) * 111195,
+               lat: st.lat[i] + t * (st.lat[i + 1] - st.lat[i]), lon: st.lon[i] + t * (st.lon[i + 1] - st.lon[i]),
+               brg: bearing(st.lat[i], st.lon[i], st.lat[i + 1], st.lon[i + 1]) });
+    cur = null;
+  };
+  for (let i = 0; i < st.n - 1; i++) {
+    if (st.et[i] === FERRY) { close(); continue; }
+    const ax = (st.lon[i] - lon) * k, ay = st.lat[i] - lat, bx = (st.lon[i + 1] - lon) * k, by = st.lat[i + 1] - lat;
+    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+    const t = l2 === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l2));
+    const ex = ax + t * dx, ey = ay + t * dy, d2 = ex * ex + ey * ey;
+    if (d2 > lim) { close(); continue; }
+    if (!cur || d2 < cur.d2) cur = { i, t, d2 };
+  }
+  close();
+  return out;
+}
+// Metres climbed from the start of the stage to a distance along it.
+export function upAt(st, km) {
+  km = Math.max(0, Math.min(st.km, km));
+  const i = seg(st, km), L = st.cum[i + 1] - st.cum[i], t = L > 0 ? (km - st.cum[i]) / L : 0;
+  return st.up[i] + t * (st.up[i + 1] - st.up[i]);
+}
+// Metres up and down between two distances of a stage. Read from the stage's climbing curve, so the parts of a stage
+// add up to the figure in its heading; descent follows from the climbing and the difference in height.
+// coords, when given, collects the points in between for drawing.
 export function climbBetween(st, a, b, coords) {
   a = Math.max(0, a); b = Math.min(st.km, b);
-  let up = 0, down = 0, ref = null;
-  const feed = (lat, lon, e) => {
-    if (coords) coords.push([lon, lat]);
-    if (ref === null) { ref = e; return; }
-    if (e - ref >= 12) { up += e - ref; ref = e; } else if (ref - e >= 12) { down += ref - e; ref = e; }
-  };
-  const p0 = posAt(st, a); feed(p0.lat, p0.lon, p0.ele);
-  for (let i = p0.i + 1; i < st.n && st.cum[i] < b; i++) if (st.cum[i] > a) feed(st.lat[i], st.lon[i], st.ele[i]);
-  const p1 = posAt(st, b); feed(p1.lat, p1.lon, p1.ele);
-  return { up, down };
+  const p0 = posAt(st, a), p1 = posAt(st, b);
+  if (coords) {
+    coords.push([p0.lon, p0.lat]);
+    for (let i = p0.i + 1; i < st.n && st.cum[i] < b; i++) if (st.cum[i] > a) coords.push([st.lon[i], st.lat[i]]);
+    coords.push([p1.lon, p1.lat]);
+  }
+  const up = Math.max(0, upAt(st, b) - upAt(st, a));
+  return { up, down: Math.max(0, up - (p1.ele - p0.ele)) };
 }
 export function inBox(st, lat, lon, padKm) {
   const p = padKm / 111, b = st.bbox, k = Math.max(0.2, Math.cos(lat * Math.PI / 180));

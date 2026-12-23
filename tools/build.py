@@ -90,10 +90,12 @@ def pieces(g):
         if t!=cur: out.append([t,[co[i]]]); cur=t
         out[-1][1].append(co[i+1])
     return [dict({"f":t=="f","c":[[round(c[1],5),round(c[0],5)] for c in simp(c2)]},**({"g":1} if t=="g" else {})) for t,c2 in out]
+# Climbing is BRouter's "filtered ascend" (asc_br). The figure in "asc" counts only rises of 12 m or more,
+# which leaves out most of the rolling coast and ran about 20 % low; route.py keeps it for comparing candidates.
 def entry(s,landmarks,huts):
     segs=[x for g in s["segs"] for x in pieces(g)]
     crossings=sum(1 for i,x in enumerate(segs) if x["f"] and (i==0 or not segs[i-1]["f"]))     # boats, not legs with a boat
-    return {"name":s["name"],"km":round(s["km"]),"asc":int(round(s["asc"],-1)),"unp":round(s["unpaved_km"]),"ferries":crossings,
+    return {"name":s["name"],"km":round(s["km"]),"asc":int(round(s["asc_br"],-1)),"unp":round(s["unpaved_km"]),"ferries":crossings,
             "lm":lms(landmarks,s),"huts":huts,"segs":segs}
 gr=json.load(open(os.path.join(HERE,'routed_gravel.json')))
 def with_g(E,S,GS):

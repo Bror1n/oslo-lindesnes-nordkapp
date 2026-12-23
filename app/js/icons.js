@@ -59,8 +59,10 @@ function draw(name, px) {
   cv.width = cv.height = 30 * px;
   const c = cv.getContext('2d');
   c.scale(px, px);
-  if (name === 'badge') {
+  const badge = /^n(\d+)$/.exec(name);
+  if (badge) {                     // the numbered disc at the start of a stage
     c.beginPath(); c.arc(15, 15, 10.5, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2.2; c.strokeStyle = COLORS.ink; c.stroke();
+    c.fillStyle = COLORS.ink; text(c, badge[1], badge[1].length > 2 ? 10 : 13);
   } else {
     const col = name === 'ferry' ? COLORS.boat : COLORS[name];
     shape(c, SHAPE[name], col);
@@ -70,13 +72,19 @@ function draw(name, px) {
   return cv;
 }
 
+const pixels = (name, px) => { const cv = draw(name, px), img = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height); return { width: img.width, height: img.height, data: img.data }; };
 export function addIcons(map) {
-  for (const name of [...Object.keys(SHAPE), 'badge']) {
-    if (map.hasImage(name)) continue;
-    const cv = draw(name, 2), img = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
-    map.addImage(name, { width: img.width, height: img.height, data: img.data }, { pixelRatio: 2 });
-  }
+  for (const name of Object.keys(SHAPE)) if (!map.hasImage(name)) map.addImage(name, pixels(name, 2), { pixelRatio: 2 });
 }
+// Stage badges ("n12") are made when the map first asks for them.
+const badges = new Set();
+export function addBadge(map, id) {
+  if (!/^n\d+$/.test(id)) return;
+  if (!map.hasImage(id)) map.addImage(id, pixels(id, 3), { pixelRatio: 3 });
+  badges.add(id);
+}
+// Drawn again once the app's own typeface has arrived, so the numbers match the rest of the page.
+export function redrawBadges(map) { for (const id of badges) if (map.hasImage(id)) map.updateImage(id, pixels(id, 3)); }
 // The same symbol as an image for lists and the road book.
 const urls = {};
 export function iconUrl(kind) { return urls[kind] || (urls[kind] = draw(kind, 3).toDataURL('image/png')); }

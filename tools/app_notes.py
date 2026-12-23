@@ -33,8 +33,9 @@ STAGE_NOTES = {
  "Skaidi – Repvåg": ["Very few shops between Alta, Skaidi and Olderfjord. Carry a full day of food."],
  "Repvåg – Nordkapp": ["The Nordkapp tunnel (6.9 km, under the sea, 9 % ramps) and the Honningsvåg tunnel are open to bikes. Bring strong lights and a reflective vest."],
 }
-# Suggested rest days: the night after these stages (RUTE.md: Flåm or Lom, Trondheim, Lofoten, Tromsø).
-REST_AFTER = ["Haugastøl – Flåm (Rallarvegen)", "Berkåk – Trondheim", "Leknes – Svolvær", "Brensholmen – Tromsø"]
+# Suggested rest days: an extra night in these towns (RUTE.md: Flåm or Lom, Trondheim, Lofoten, Tromsø).
+# By town, not by stage, so that they stay when an alternative changes the stages. Bergen stands in for Flåm on the coast alternative.
+REST_AFTER = ["Flåm", "Bergen", "Trondheim", "Svolvær", "Tromsø"]
 START_DATE = "2027-07-07"
 # Names for ferries the router chose itself, where the quay names are known from RUTE.md.
 FERRY_NAMES = {

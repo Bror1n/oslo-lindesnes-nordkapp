@@ -19,7 +19,8 @@ export function buildBook(st, on) {
   const want = new Set(GROUPS.filter(g => on[g.id]).flatMap(g => g.kinds));
   const items = [];
   let b = 0; while (b < st.n - 2 && st.et[b] === FERRY) b++;
-  items.push({ km: 0, order: 0, kind: 'end', t: st.from || st.name, x: `${num(st.ele[b])} m above sea level`, ll: [st.lat[b], st.lon[b]] });
+  // a stage that begins on a boat: the crossing comes first, then the quay where the riding starts
+  items.push({ km: 0, order: b > 0 ? 2.5 : 0, kind: 'end', t: st.from || st.name, x: `${num(st.ele[b])} m above sea level`, ll: [st.lat[b], st.lon[b]] });
   st.ferries.forEach(f => items.push({ km: f.km, order: 2, kind: 'ferry', t: f.n, x: `${f.bus ? 'Bus' : 'Ferry'}, ${f.len >= 10 ? Math.round(f.len) : f.len} km`, ll: f.a, ferry: f }));
   st.tunnels.forEach(t => items.push({ km: t.km, order: 3, kind: 'tunnel', t: t.n, ll: t.ll,
     x: `Tunnel, ${tunLen(t.len)}${t.own ? ', with its own lane for bikes' : ''}${t.lit === true ? ', lit' : t.lit === false ? ', not lit' : ''}${t.ban ? '. Tagged as closed to bikes, check it' : ''}` }));
@@ -61,8 +62,8 @@ export function buildBook(st, on) {
   items.forEach((it, i) => {
     const nx = items[i + 1];
     if (!nx) { it.surface = 'paved'; return; }
-    if (it.kind === 'ferry') { it.surface = 'ferry'; return; }
     const len = nx.km - it.km;
+    if (it.kind === 'ferry' && len <= 0.05) { it.surface = 'ferry'; return; }       // nothing but the crossing before the next row
     const g = len > 0.05 ? gravelBetween(st, it.km, nx.km) / len : (posAt(st, it.km).gravel ? 1 : 0);
     it.surface = g > 0.5 ? 'gravel' : g > 0.12 ? 'mixed' : 'paved';
   });

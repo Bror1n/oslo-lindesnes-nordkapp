@@ -3,7 +3,7 @@
 Run after route.py / build.py:   python3 -I app_build.py
 Optional inputs, used when present: osm_cache.json (app_osm.py) and entur_cache.json (app_entur.py).
 """
-import json, os, re, sys, math, datetime
+import json, os, re, sys, math, datetime, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
 OUT = os.path.join(ROOT, 'app', 'data')
 from landmarks import LANDMARKS, VLANDMARKS
@@ -321,13 +321,28 @@ def stage_obj(key, raw, lm, huts):
             runs.append([ty, 1])
     road = [i for i in range(len(t.lat)) if (i < len(t.et) and t.et[i] != G.FERRY) or (i > 0 and t.et[i - 1] != G.FERRY)]
     hi_i = max(road, key=lambda i: t.ele[i]); lo_i = min(road, key=lambda i: t.ele[i])
-    up, dn = G.updown([t.ele[i] for i in road])
+    # Climbing is the router's own figure. Descent follows from it and the height difference between the ends,
+    # so the two always agree. The curve "u" spreads the climbing along the stage (metres climbed at every kept point).
+    asc = int(round(raw["asc_br"], -1))
+    net = t.ele[road[-1]] - t.ele[road[0]]
+    desc = max(0, int(round(raw["asc_br"] - net, -1)))
+    cu = G.cum_up([t.ele[i] for i in road])
+    at = dict(zip(road, cu))
+    full, lastv = [], 0.0
+    for i in range(len(t.lat)):                              # points out on a ferry carry the value of the quay
+        lastv = at.get(i, lastv); full.append(lastv)
+    if full[-1] > 0:
+        u = [int(round(full[i] * asc / full[-1])) for i in keep]
+    else:
+        u = [int(round(asc * t.cum[i] / t.ride_m)) if t.ride_m else 0 for i in keep]
+    u[-1] = asc
     fr, to, via = split_name(raw["name"])
     o = {"id": key, "name": raw["name"], "from": fr, "to": to, "via": via,
-         "km": round(raw["km"], 1), "asc": int(round(raw["asc"], -1)), "desc": int(round(dn, -1)), "unp": round(raw["unpaved_km"], 1),
+         "km": round(raw["km"], 1), "asc": asc, "desc": desc, "unp": round(raw["unpaved_km"], 1),
          "hi": int(round(t.ele[hi_i])), "hiKm": km_of(t, t.cum[hi_i]), "lo": int(round(t.ele[lo_i])),
          "p": G.enc_poly([t.lat[i] for i in keep], [t.lon[i] for i in keep]),
          "e": G.enc_ints([int(round(t.ele[i])) for i in keep], delta=True),
+         "u": G.enc_ints(u, delta=True),
          "r": runs,
          "ferries": ferries_for(t), "tunnels": tunnels_for(t), "climbs": G.climbs(t),
          "lm": lm_with_km(t, lm), "huts": huts}
@@ -400,6 +415,16 @@ def main():
                  "ship": G.enc_poly([p[0] for p in HOME["ship"]], [p[1] for p in HOME["ship"]])},
         "poiCats": CATS,
     }
+    P = []
+    if OSM:
+        for i, _ in sorted(poi_used.items(), key=lambda kv: kv[1]):
+            q = OSM["pois"][i]
+            row = [round(q["lat"], 5), round(q["lon"], 5), CATS.index(q["cat"]), q.get("name", "")]
+            ex = {k: q[k] for k in ("oh", "web", "ph", "note", "brand") if q.get(k)}
+            if ex:
+                row.append(ex)
+            P.append(row)
+        data["pv"] = hashlib.sha1(json.dumps(P, ensure_ascii=False, separators=(",", ":")).encode()).hexdigest()[:10]
     npts = 0
     def strip(L):
         nonlocal npts
@@ -414,17 +439,8 @@ def main():
     json.dump(data, open(p, 'w'), ensure_ascii=False, separators=(",", ":"))
     print("route.json %.0f KB, %d points, %d stage versions" % (os.path.getsize(p) / 1e3, npts, len(all_versions())))
     if OSM:
-        inv = sorted(poi_used.items(), key=lambda kv: kv[1])
-        P = []
-        for i, _ in inv:
-            q = OSM["pois"][i]
-            row = [round(q["lat"], 5), round(q["lon"], 5), CATS.index(q["cat"]), q.get("name", "")]
-            ex = {k: q[k] for k in ("oh", "web", "ph", "note", "brand") if q.get(k)}
-            if ex:
-                row.append(ex)
-            P.append(row)
         p = os.path.join(OUT, 'poi.json')
-        json.dump({"cats": CATS, "pois": P}, open(p, 'w'), ensure_ascii=False, separators=(",", ":"))
+        json.dump({"v": data["pv"], "cats": CATS, "pois": P}, open(p, 'w'), ensure_ascii=False, separators=(",", ":"))
         print("poi.json %.0f KB, %d places" % (os.path.getsize(p) / 1e3, len(P)))
     # short report
     for o in mainL:

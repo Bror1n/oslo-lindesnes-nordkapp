@@ -10,6 +10,8 @@ def hav(a,b):
     R=6371000; la1,lo1,la2,lo2=map(math.radians,(a[1],a[0],b[1],b[0]))
     h=math.sin((la2-la1)/2)**2+math.cos(la1)*math.cos(la2)*math.sin((lo2-lo1)/2)**2
     return 2*R*math.asin(math.sqrt(h))
+# Rough climbing figure, used to compare candidate legs with each other. The published figure is BRouter's
+# own "filtered ascend" (asc_br): build.py and app_build.py read that.
 def ascent(coords,thr=12):
     up=0; ref=None
     for c in coords:
