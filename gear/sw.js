@@ -1,6 +1,6 @@
 // Service worker: keeps the app, its data, the 3D library and the fonts on the device, so it opens without a connection.
 // VERSION and FILES are rewritten by tools/stamp.py after every change.
-const VERSION = '28abbf678d';
+const VERSION = '6999b573b7';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'data/gear.json', 'icons/apple-touch-icon.png', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'js/bike.js', 'js/bus.js', 'js/data.js', 'js/fmt.js', 'js/geom.js', 'js/main.js', 'js/morph.js', 'js/scene.js', 'js/state.js', 'js/views.js'];
 const SHELL = 'bikegear-shell-' + VERSION, RUNTIME = 'bikegear-runtime';
 // From other sites. The addresses must match index.html (and what the 3D library loads by itself) exactly.
