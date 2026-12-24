@@ -1,6 +1,6 @@
 # Oslo – Lindesnes – Nordkapp by bike, summer 2027
 
-**3,594 km of riding, about 34,300 m of climbing, 39 stages, 17 ferry crossings.**
+**3,594 km of riding, about 34,600 m of climbing, 39 stages, 17 ferry crossings.**
 With 4 rest days this is a 6-week trip. Start in Oslo around **6–8 July** so that Rallarvegen (stage 12) falls after about 18 July, when the snow is normally gone. That puts you at Nordkapp in mid-August.
 
 Files in this folder:
@@ -12,7 +12,7 @@ Files in this folder:
 - [variants/](variants/): one GPX per alternative route, see Alternative routes below.
 - [tools/](tools/): the scripts and waypoint list that made the route (`stages.py` is the editable stage list).
 
-The track was routed with BRouter on OpenStreetMap data, so it respects the bicycle bans that are mapped. A leg-by-leg check on 23 December 2026 found no road or tunnel where cycling is banned, on the main route, the alternatives or in gravel mode. In six short places, 17 to 170 m long, the bike has to be walked: the steps up to Lindesnes lighthouse, a path near Borgund, and pedestrian areas in Kabelvåg, Svolvær and Bergen. Distances exclude ferries. "Gravel km" counts roads tagged as unpaved.
+The track was routed with BRouter on OpenStreetMap data, so it respects the bicycle bans that are mapped. A leg-by-leg check on 23 December 2026 found no road or tunnel where cycling is banned, on the main route, the alternatives or in gravel mode. The stage Lindesnes fyr – Flekkefjord of two alternatives was routed again the day after and checked the same way. In six short places, 17 to 200 m long, the bike has to be walked: the steps up to Lindesnes lighthouse, a path near Borgund, and pedestrian areas in Kabelvåg, Svolvær and Bergen. Distances exclude ferries. "Gravel km" counts roads tagged as unpaved.
 
 Climbing is the router's own figure for every stage. It leaves out bumps of a few metres, so a bike computer may show somewhat more. Earlier versions of this plan counted only rises of 12 m or more and came out about 20 % lower (27,700 m in all).
 
@@ -56,7 +56,7 @@ Climbing is the router's own figure for every stage. It leaves out bumps of a fe
 | 25 | Sandnessjøen – Jektvik | 123 | 1160 |  | 2 | 2345 |
 | 26 | Jektvik – Ørnes | 59 | 580 |  | 2 | 2404 |
 | 27 | Ørnes – Bodø | 119 | 1170 |  |  | 2523 |
-| 28 | Moskenes – Leknes (Lofoten) | 71 | 490 | 2 | 1 | 2594 |
+| 28 | Moskenes – Leknes (Lofoten) | 71 | 550 | 2 | 1 | 2594 |
 | 29 | Leknes – Svolvær | 97 | 520 |  |  | 2691 |
 | 30 | Svolvær – Sortland | 117 | 450 |  | 1 | 2809 |
 | 31 | Sortland – Andenes | 112 | 320 |  |  | 2920 |
@@ -67,7 +67,7 @@ Climbing is the router's own figure for every stage. It leaves out bumps of a fe
 | 36 | Burfjord – Alta | 95 | 700 |  |  | 3345 |
 | 37 | Alta – Skaidi | 86 | 660 |  |  | 3431 |
 | 38 | Skaidi – Repvåg | 71 | 410 |  |  | 3501 |
-| 39 | Repvåg – Nordkapp | 93 | 1070 |  |  | 3594 |
+| 39 | Repvåg – Nordkapp | 93 | 1280 |  |  | 3594 |
 <!-- STAGES:END -->
 
 Suggested rest days: Lindesnes (stage 5 is a half day anyway), Flåm or Lom, Trondheim, Lofoten, Tromsø.
@@ -81,8 +81,8 @@ Five variants can replace part of the main route. Variants that cover the same s
 
 | Variant | Replaces stages | Distance | Climbing | Days |
 |---|---|--:|--:|--:|
-| The coast to Trondheim | 6–19 | +330 km | +3900 m | +4 |
-| Lysefjord and the North Sea Road | 6–7 | +142 km | +4140 m | +2 |
+| The coast to Trondheim | 6–19 | +299 km | +3670 m | +4 |
+| Lysefjord and the North Sea Road | 6–7 | +111 km | +3910 m | +2 |
 | Nigardsbreen and Jostedalen | 14–15 | ±0 km | −1090 m | ±0 |
 | Geiranger, Trollstigen and the Atlantic Road | 17–19 | +287 km | +3420 m | +3 |
 | Havøysund | 38 | +178 km | +1540 m | +2 |
@@ -91,18 +91,18 @@ Five variants can replace part of the main route. Variants that cover the same s
 
 Stays on the west coast all the way from Lindesnes to Trondheim instead of crossing the mountains: Jæren, Ryfylke, the Sunnhordland islands, Bergen, the mouths of Sognefjord and Nordfjord, Ålesund, the Atlantic Road and the Nordmøre coast.
 
-- The longest variant: 18 riding days instead of 14, about 330 km more, and 15 ferries. Ferry waits make the days longer than the distances suggest.
+- The longest alternative: 18 riding days instead of 14, about 300 km more, and 15 ferries. Ferry waits make the days longer than the distances suggest.
 - Passengers travel free on the public road ferries in Vestland, Møre og Romsdal and Trøndelag, and only vehicles pay. Check that a bicycle counts as free on each one. The Lauvvik–Oanes ferry is privately run and sells tickets on board.
-- The outer coast north of Stavanger cannot be ridden: the Byfjord and Mastrafjord tunnels are closed to bikes and the Skudeneshavn ferry stopped in 2013. The track goes through Ryfylke instead. The coast bus from Stavanger to Haugesund is the shortcut if you accept a bus.
+- The outer coast north of Stavanger cannot be ridden: the Byfjord and Mastrafjord tunnels are closed to bikes and the Skudeneshavn ferry stopped in 2013. The route goes through Ryfylke instead. The coast bus from Stavanger to Haugesund is the shortcut if you accept a bus.
 - Kristiansund is left out because both roads into it use subsea tunnels closed to bikes.
-- The road tunnel to Halsnøy is closed to bikes. The track reaches the island on the free Utbjoa–Sydnes ferry, which has about five departures a day, and leaves it on the Ranavik–Skjersholmane ferry to Stord. Plan that day around the first ferry.
+- The road tunnel to Halsnøy is closed to bikes. The route reaches the island on the free Utbjoa–Sydnes ferry, which has about five departures a day, and leaves it on the Ranavik–Skjersholmane ferry to Stord. Plan that day around the first ferry.
 - Many tunnels on Fv57, Rv5, Fv614 and Fv61 are open to bikes. Carry strong front and rear lights and a reflective vest.
 - Bergen – Rutledal is 121 km. It can be cut at the Leirvåg–Sløvåg ferry.
 - The west coast is the wettest part of Norway. Expect rain on more than half the days.
 
 | Stage | km | Climb m | Gravel km | Ferries |
 |---|--:|--:|--:|--:|
-| Lindesnes fyr – Flekkefjord | 121 | 1940 | 16 |  |
+| Lindesnes fyr – Flekkefjord | 90 | 1710 | 16 |  |
 | Flekkefjord – Egersund (Jøssingfjord) | 68 | 1160 |  |  |
 | Egersund – Lauvvik (Jæren coast) | 93 | 700 | 12 |  |
 | Lauvvik – Hjelmeland (Ryfylke) | 87 | 1070 |  | 1 |
@@ -256,16 +256,16 @@ Backup cabins:
 
 ### Lysefjord and the North Sea Road
 
-West from Lindesnes along the North Sea coast and Jæren, the tourist ferry up Lysefjord, then Lysevegen and Suleskarvegen over to Setesdal.
+West from Lindesnes along the North Sea coast and Jæren, the boat up Lysefjord, then Lysevegen and Suleskarvegen over to Setesdal.
 
-- The Lauvvik–Lysebotn tourist ferry runs in summer only, about 2.5 hours, and should be booked. Sleep in Lysebotn.
-- The first day is the hardest on the south coast: 121 km and 1,900 m of climbing.
+- Two boats sail from Lauvvik to Lysebotn: the one in the public timetable, and a tourist ferry in summer that takes about 2.5 hours. Check which takes bikes on your day, and book. Sleep in Lysebotn.
+- The first day is the hardest on the south coast: 90 km and 1,700 m of climbing.
 - Lysevegen and Suleskarvegen are closed in winter and normally open in late May.
 - Kjerag and Preikestolen each need most of a day on foot, so allow rest days for them.
 
 | Stage | km | Climb m | Gravel km | Ferries |
 |---|--:|--:|--:|--:|
-| Lindesnes fyr – Flekkefjord | 121 | 1940 | 16 |  |
+| Lindesnes fyr – Flekkefjord | 90 | 1710 | 16 |  |
 | Flekkefjord – Egersund (Jøssingfjord) | 68 | 1160 |  |  |
 | Egersund – Lauvvik (Jæren) | 93 | 700 | 12 |  |
 | Lysebotn – Valle (Lysevegen, Suleskarvegen) | 89 | 2070 |  | 1 |
@@ -288,7 +288,7 @@ West from Lindesnes along the North Sea coast and Jæren, the tourist ferry up L
 - **Jæren beaches** (on the route). Norway's flattest coast. Sand beaches, dunes and stone walls for 60 km.
 - **Orrestranda** (detour, +8 km return). The longest sand beach in Norway, 5 km of dunes.
 - **Preikestolen** (detour, ferry Lauvvik–Oanes, +44 km return and a 4 h hike). The flat rock platform 604 m straight above Lysefjord. Needs an extra day.
-- **Lysefjord by ferry** (on the route). The tourist ferry from Lauvvik runs the whole 42 km fjord between 1,000 m walls, under Preikestolen and Kjerag.
+- **Lysefjord by ferry** (on the route). The boat from Lauvvik runs the whole 42 km fjord between 1,000 m walls, under Preikestolen and Kjerag.
 - **Flørli 4444** (detour, ferry stop, 4–5 h). The world's longest wooden staircase, 4,444 steps up beside an old power station pipeline.
 
 **Lysebotn – Valle (Lysevegen, Suleskarvegen)**
@@ -350,8 +350,8 @@ Backup cabins:
 West from Lom to Geirangerfjord, over Ørnevegen and Trollstigen to Åndalsnes, out to the Atlantic Road, then the Nordmøre fjords and Surnadal to Trondheim.
 
 - You lose Dovrefjell, the musk oxen and Rondane.
-- Between Pollfoss and Grotli the track uses the old gravel road beside Rv15. Not verified on the ground.
-- The direct road from Åndalsnes to Molde has a subsea tunnel closed to bikes, so the track goes along the south shore to the Vestnes–Molde ferry.
+- Between Pollfoss and Grotli the route uses the old gravel road beside Rv15. Not verified on the ground.
+- The direct road from Åndalsnes to Molde has a subsea tunnel closed to bikes, so the route goes along the south shore to the Vestnes–Molde ferry.
 - The Atlantic Road is ridden out to Kårvåg and back, because the tunnel onward to Kristiansund is closed to bikes.
 - Trollstigen and the Geiranger road are closed in winter and normally open in late May or June.
 
@@ -446,10 +446,10 @@ Out and back from Olderfjord on the national tourist route to the fishing villag
 
 A switch on the map that moves the route onto gravel roads wherever that makes sense. It also applies to any alternative route that is switched on.
 
-With no alternative switched on: 428 km gravel instead of 251 km, +12 km, +1260 m climbing, +1 day. GPX in [variants/gravel.gpx](variants/gravel.gpx).
+With no alternative switched on: 430 km gravel instead of 251 km, +12 km, +1260 m climbing, +1 day. GPX in [variants/gravel.gpx](variants/gravel.gpx).
 
-- Each leg is re-routed onto gravel only where that adds at least 3 km of gravel for at most 15 % more distance, without new hiking paths or boats. Elsewhere the track is unchanged.
-- Between Tyin and Dombås the track leaves the main route for four days on mountain gravel roads: Slettefjellvegen, Jotunheimvegen, Murudalen and Slådalsvegen. You lose Tindevegen, Sognefjellet and Lom. With the Nigardsbreen or Geiranger variant switched on these four days are not used, because those variants need Sognefjellet or Lom.
+- A stretch is moved onto gravel only where that adds at least 3 km of gravel for at most 15 % more distance, and never onto hiking paths or extra boats. Elsewhere the route is unchanged.
+- Between Tyin and Dombås gravel mode leaves the main route for four days on mountain gravel roads: Slettefjellvegen, Jotunheimvegen, Murudalen and Slådalsvegen. You lose Tindevegen, Sognefjellet and Lom. With the Nigardsbreen or Geiranger alternative switched on these four days are not used, because those alternatives need Sognefjellet or Lom.
 - Gravel mode works together with the alternative routes. Each of them has its own gravel version.
 - Jotunheimvegen, Slettefjellvegen and Slådalsvegen are summer toll roads and normally open in late June. Check before leaving.
 - Gravel days are slower. Count on 15 to 25 % less distance per hour than on asphalt.
@@ -827,7 +827,7 @@ The cabins are almost all in the mountain section, stages 8 to 18. On the coast 
 - **Lærdal (stages 13–15).** The Lærdal tunnel, the Fodnes tunnel and the Amla tunnel are all closed to bikes, so you cannot ride from Lærdal to Sogndal. The track instead climbs east on the old King's Road over Filefjell, drops to Øvre Årdal on Fv53 and takes Tindevegen (private toll road, free for bikes, summer only) to Turtagrø. Shortcut: a bus from Lærdal to Sogndal and then Rv55 to Turtagrø saves one day.
 - **Svartisen tunnel on Fv17 (stage 26).** Closed to bikes. The track takes the Vassdalsvik–Ørnes ferry around it.
 - **Kvænangsfjellet (stage 35).** The new E6 tunnels are closed to bikes. The track uses the old road over the mountain.
-- **Nordkapp (stage 39).** The Nordkapp tunnel (6.9 km, under the sea, 9 % ramps) and the Honningsvåg tunnel are open to bikes. Bring strong lights and a reflective vest.
+- **Nordkapp (stage 39).** The Nordkapp tunnel is 6.9 km long and goes 212 m under the sea: about 2.4 km down at 9 to 10 %, a level part, and the same climb up again. It and the Honningsvåg tunnel are open to bikes. Bring strong lights and a reflective vest. The climbing figures for stages 28 and 39 include the climb out of the Nappstraum and Nordkapp tunnels, which the router's height model does not have.
 
 Tunnel rules change. Check each stage against Statens vegvesen's map at vegkart.no and the cycletourer.co.uk tunnel map before you go.
 
@@ -847,10 +847,10 @@ Tunnel rules change. Check each stage against Statens vegvesen's map at vegkart.
 | 27/28 | Bodø – Moskenes | 3–4 hours. Bikes go as foot passengers |
 | 30 | Fiskebøl – Melbu | Lofoten to Vesterålen |
 | 31/32 | Andenes – Gryllefjord | Summer only, 3 departures a day, weather dependent |
-| 32/33 | Botnhamn – Brensholmen | Summer only |
+| 32/33 | Botnhamn – Brensholmen | Few departures a day |
 | 34 | Breivikeidet – Svensby, Lyngseidet – Olderdalen | Lyngen |
 
-The two summer-only ferries (Andenes–Gryllefjord and Botnhamn–Brensholmen) normally run until late August. If either is cancelled, the fallback is the E10 and E6 through Bjerkvik and Nordkjosbotn, about 2 days longer. Check the 2027 timetables when they are published.
+Andenes–Gryllefjord sails in summer only, normally until late August. Botnhamn–Brensholmen has few departures a day. If either is cancelled, the fallback is the E10 and E6 through Bjerkvik and Nordkjosbotn, about 2 days longer. Check the 2027 timetables when they are published.
 
 **Traffic.** The busy stretches are the E10 in Lofoten in July, the E6 from Olderdalen to Alta, and the E6 north of Trondheim. Ride Lofoten early in the morning or in the light evening.
 

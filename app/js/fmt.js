@@ -23,6 +23,13 @@ export const dLong = ymd => fLong.format(toDate(ymd)).replace(',', '');
 export const dDay = ymd => fDay.format(toDate(ymd));
 export const dWk = ymd => fWk.format(toDate(ymd));
 export const hm = date => fHm.format(date);
+export const mins = m => (m >= 90 ? hours(m / 60) : `${Math.round(m)} min`);            // time on a boat
+export const tunLen = m => (m >= 1000 ? (m / 1000).toFixed(1) + ' km' : m + ' m');
+// A tunnel under the sea: how deep it goes and how steep the way out is.
+export const seaText = t => (t.sea ? `under the sea: down to ${t.sea} m below sea level and up again at ${t.grade}` : '');
+// A distance to the side of the route, the same everywhere: under a kilometre in steps of 50 m, above it in kilometres.
+// (975 m and up reads as "1.0 km", never as "1000 m".)
+export const farText = m => (m >= 975 ? (m / 1000).toFixed(1) + ' km' : Math.max(50, Math.round(m / 50) * 50) + ' m');
 export function hours(h) { const m = Math.round(h * 60); return `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; }
 // An Oslo wall-clock time on a given day as a Date. Norway is on summer time (UTC+2) from late March to late October.
 export function osloTime(ymd, hour) {
@@ -32,7 +39,7 @@ export function osloTime(ymd, hour) {
   if (off < -12) off += 24; if (off > 12) off -= 24;
   return new Date(guess.getTime() - off * 3600000);
 }
-const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export async function download(name, text, type = 'text/plain') {
   // An app on the iPhone home screen cannot reliably save a file by itself, so there the file goes to the share sheet
   // (Save to Files, AirDrop, or straight into another app). Everywhere else it is an ordinary download.

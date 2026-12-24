@@ -1,10 +1,11 @@
 """Bring the hand-written numbers in RUTE.md and README.md in line with the routed data:  python3 -I docs_update.py
 Run it after route.py, build.py and app_build.py. It only touches sentences that quote totals."""
-import json, os, re
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+import json, os, re, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
 st = json.load(open(os.path.join(HERE, 'routed.json')))
 app = json.load(open(os.path.join(ROOT, 'app', 'data', 'route.json')))
-km = sum(s["km"] for s in st); asc = sum(s["asc_br"] for s in st); unp = sum(s["unpaved_km"] for s in st)
+from subsea import extra_up
+km = sum(s["km"] for s in st); asc = sum(s["asc_br"] + extra_up(s["name"]) for s in st); unp = sum(s["unpaved_km"] for s in st)
 ferries = sum(len(s["ferries"]) for s in app["main"])
 parts = app["parts"]
 pk = [round(sum(s["km"] for s in app["main"][p["first"] - 1:p["last"]])) for p in parts]
@@ -24,6 +25,8 @@ r = re.sub(r"\*\*Part A, Oslo to Lindesnes \([\d,]+ km, \d+ days\)\.\*\*", f"**P
 r = re.sub(r"\*\*Part B, Lindesnes to Trondheim \([\d,]+ km, \d+ days\)\.\*\*", f"**Part B, Lindesnes to Trondheim ({f(pk[1])} km, {pn[1]} days).**", r)
 r = re.sub(r"\*\*Part C, Trondheim to Nordkapp \([\d,]+ km, \d+ days\)\.\*\*", f"**Part C, Trondheim to Nordkapp ({f(pk[2])} km, {pn[2]} days).**", r)
 r = re.sub(r"The stages average \d+ km\.", f"The stages average {round(km / len(st))} km.", r)
+# the same gravel figures as the app and the README show (sums of the unrounded stage figures)
+r = re.sub(r"With no alternative switched on: \d+ km gravel instead of \d+ km", f"With no alternative switched on: {gunp} km gravel instead of {round(unp)} km", r)
 r = r.replace("| 3 | Kragerø – Stabbestad | Local ferry, part of cycle route 1 |",
               "| 3 | Kragerø – Stabbestad, Øysang – Risør | Cycle route 1. The second is a small passenger boat, so check its timetable |")
 if "(app/)" not in r:

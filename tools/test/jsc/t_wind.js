@@ -1,0 +1,20 @@
+import './shim.js';
+const { windWords, weatherLine } = await import('../../../app/js/weather.js');
+const R = (km, along, temp = 14, rain = 0, text = 'Cloudy') => ({ km, along, temp, rain, text, when: new Date() });
+print(windWords([R(0, -4), R(30, -3), R(60, 6), R(90, 6)]));
+print(windWords([R(0, 3), R(30, 4), R(60, 2.5)]));
+print(windWords([R(0, 0.5), R(30, -1), R(60, 1)]));
+print(windWords([R(0, -4), R(30, 5), R(60, -3), R(90, 6)]));
+print(windWords([R(0, 0.3), R(40, -5)]));
+print(weatherLine([R(0, 0, 12, 0.3, 'Light rain'), R(30, 0, 15, 0, 'Cloudy'), R(60, 0, 17, 0, 'Fair')]));
+print(weatherLine([R(0, 0, 12, 0, 'Fair'), R(30, 0, 12, 0, 'Cloudy')]));
+// the wind turns more than once: every part is said from its own rows
+let fails = 0; const ok = (n, got, want) => { if (got !== want) { fails++; print('FAIL', n, JSON.stringify(got)); } };
+ok('calm, head, tail, tail', windWords([R(0, 0.5), R(30, -6), R(60, 6), R(90, 6)]), 'Little wind help or hindrance to about km 15, headwind 6 m/s to about km 45, then tailwind 6 m/s');
+ok('tail, one calm row, head, head', windWords([R(0, 5), R(30, 0.4), R(60, -7), R(90, -7)]), 'Tailwind 5 m/s to about km 30, then headwind 7 m/s');
+ok('two parts', windWords([R(0, -4), R(30, -3), R(60, 6), R(90, 6)]), 'Headwind 3 to 4 m/s to about km 45, then tailwind 6 m/s');
+ok('the same all day', windWords([R(0, 3), R(30, 4), R(60, 2.5)]), 'Tailwind 3 to 4 m/s');
+ok('back and forth', windWords([R(0, -4), R(30, 5), R(60, -3), R(90, 6)]), 'Changing wind: headwind up to 4 m/s, tailwind up to 6 m/s');
+ok('one wind that comes and goes', windWords([R(0, -6), R(30, -0.5), R(60, -5), R(90, 0.2)]), 'Headwind on and off, up to 6 m/s');
+ok('the same with a tailwind', windWords([R(0, 6), R(20, 0.5), R(40, 5), R(60, 0.2), R(80, 0.1)]), 'Tailwind on and off, up to 6 m/s');
+print(fails ? fails + ' FAILED' : 'all wind tests pass');

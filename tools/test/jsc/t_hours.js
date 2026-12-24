@@ -1,0 +1,61 @@
+import { parseHours, hoursOn, openAt, weekText, clock, osloClock } from '../../../app/js/hours.js';
+// every opening-hours text in the app's place list, with how many places carry it (run from the folder that holds app/)
+const counts = new Map();
+for (const p of JSON.parse(readFile('app/data/poi.json')).pois) { const oh = (p[4] || {}).oh; if (oh) counts.set(oh, (counts.get(oh) || 0) + 1); }
+const list = [...counts].sort((a, b) => b[1] - a[1]);
+let ok = 0, okN = 0, bad = [], tot = 0;
+for (const [s, n] of list) { tot += n; if (parseHours(s)) { ok++; okN += n; } else bad.push([s, n]); }
+print(`understood ${ok} of ${list.length} distinct strings, ${okN} of ${tot} places (${(100 * okN / tot).toFixed(1)} %)`);
+print('not understood:'); for (const [s, n] of bad) print('   ', n, s);
+let fails = 0;
+const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.stringify(want); if (a !== b) { fails++; print('FAIL', name, '\n   got ', a, '\n   want', b); } };
+const SUN = '2027-07-18', MON = '2027-07-12', THU = '2027-07-15', SAT = '2027-07-17', FRI = '2027-07-16';
+eq('plain weekday', hoursOn('Mo-Sa 07:00-23:00', THU).text, '7–23');
+eq('sunday not listed is closed', hoursOn('Mo-Sa 07:00-23:00', SUN), { closed: true, ranges: [], text: 'closed' });
+eq('comma rules', hoursOn('Mo-Fr 07:00-23:00, Sa 08:00-21:00', SAT).text, '8–21');
+eq('three rules', hoursOn('Mo-Fr 07:00-23:00; Sa 08:00-21:00; Su 10:00-16:00', SUN).text, '10–16');
+eq('24/7', hoursOn('24/7', SUN).text, 'all day');
+eq('day list', hoursOn('Mo,Tu,Th,Fr 08:00-15:30', '2027-07-14'), { closed: true, ranges: [], text: 'closed' });
+eq('day list 2', hoursOn('Mo,Tu,Th,Fr 08:00-15:30', THU).text, '8–15:30');
+eq('split day', hoursOn('Mo-Fr 08:00-12:00,13:00-16:30', MON).text, '8–12, 13–16:30');
+eq('spaces', hoursOn('Mo-Fr 06:30 - 21:00; Sa 08:30 - 21:00; Su 11:00 - 20:00', SUN).text, '11–20');
+eq('off', hoursOn('Mo-Sa 10:00-18:00; Su off', SUN).closed, true);
+eq('PH off ignored', hoursOn('Mo-Fr 09:00-20:00; Sa 09:00-18:00; PH off', SAT).text, '9–18');
+eq('PH list off', hoursOn('Tu-Fr 10:00-17:00; Sa 10:00-16:00; PH,Su,Mo off', MON).closed, true);
+eq('PH with days', hoursOn('PH,Mo-Su 09:00-21:00', SUN).text, '9–21');
+eq('wrap week', hoursOn('Su-We 11:00-18:00; Th, Sa 10:00-18:00; Fr 10:00-19:00', MON).text, '11–18');
+eq('wrap week th', hoursOn('Su-We 11:00-18:00; Th, Sa 10:00-18:00; Fr 10:00-19:00', THU).text, '10–18');
+eq('no days', hoursOn('07:00-22:00', SUN).text, '7–22');
+eq('door sign', [hoursOn('7-22(8-20)', THU).text, hoursOn('7-22(8-20)', SAT).text, hoursOn('7-22(8-20)', SUN).text], ['7–22', '8–20', 'closed']);
+eq('season in', hoursOn('May-Aug', THU).text, 'all day');
+eq('season out', hoursOn('May-Aug', '2027-09-02').closed, true);
+eq('season dates', [hoursOn('May 20-Aug 31', '2027-08-31').closed, hoursOn('May 20-Aug 31', '2027-05-19').closed], [false, true]);
+eq('season with days', [hoursOn('Apr-Oct:Tu 15:00-18:00, Th 15:00-18:00', THU).text, hoursOn('Apr-Oct:Tu 15:00-18:00, Th 15:00-18:00', MON).closed], ['15–18', true]);
+eq('months with times', hoursOn('May-Oct 00:00-24:00', THU).text, 'all day');
+eq('quoted', hoursOn('"Etter avtale"', THU), null);
+eq('ambiguous second rule', hoursOn('Mo-Fr 10:00-18:00; 10:00-15:00', SAT), null);
+eq('malformed', hoursOn('Mo-We 07:00-17:30 Tu-Th-Fr 09:00-17:30', THU), null);
+eq('exotic', hoursOn('Mo-Fr 10:00-18:00; Sa 10:00-15:00; Jul 17:00+ off; PH off', THU), null);
+eq('SC unknown ignored', hoursOn('Mo-Su 13:00-22:00; SC unknown', THU).text, '13–22');
+eq('closed word', hoursOn('closed', THU).closed, true);
+eq('summer word', hoursOn('summer', THU), null);
+eq('past midnight text', hoursOn('Mo-Th 06:00-24:00, Fr 06:00-04:30, Sa-Su 09:00-24:00', FRI).text, '6–4:30');
+eq('open now', openAt('Mo-Sa 07:00-23:00', THU, 14 * 60), { open: true, closes: 1380 });
+eq('before opening', openAt('Mo-Sa 07:00-23:00', THU, 6 * 60), { open: false, opens: 420, closed: false });
+eq('after closing', openAt('Mo-Sa 07:00-23:00', THU, 23 * 60 + 5), { open: false, opens: null, closed: false });
+eq('closed day', openAt('Mo-Sa 07:00-23:00', SUN, 12 * 60), { open: false, opens: null, closed: true });
+eq('after midnight from the day before', openAt('Mo-Th 06:00-24:00, Fr 06:00-04:30, Sa-Su 09:00-24:00', SAT, 2 * 60), { open: true, closes: 270 });
+eq('lunch break', openAt('Mo-Fr 08:00-12:00,13:00-16:30', MON, 12 * 60 + 20), { open: false, opens: 780, closed: false });
+eq('week words', weekText('Mo-Fr 07:00-23:00, Sa 08:00-21:00'), 'Mon–Fri 7–23, Sat 8–21, Sun closed');
+eq('week words every day', weekText('Mo-Su 09:00-21:00'), 'Every day 9–21');
+eq('week words 24/7', weekText('24/7'), 'Open all hours');
+eq('week words three', weekText('Mo-Fr 07:00-23:00; Sa 08:00-21:00; Su 10:00-16:00'), 'Mon–Fri 7–23, Sat 8–21, Sun 10–16');
+eq('week unknown', weekText('"Ved trening og arrangementer"'), null);
+eq('clock', [clock(420), clock(1380), clock(1440), clock(1470), clock(505)], ['07:00', '23:00', '24:00', '00:30', '08:25']);
+eq('oslo clock summer', osloClock(new Date('2027-07-15T12:30:00Z')), { ymd: '2027-07-15', min: 14 * 60 + 30 });
+eq('oslo clock midnight', osloClock(new Date('2027-07-15T22:10:00Z')), { ymd: '2027-07-16', min: 10 });
+// how the whole list reads on a Sunday and a weekday of the tour
+let sunOpen = 0, sunClosed = 0, thuOpen = 0, unknown = 0;
+for (const [s, n] of list) { const a = hoursOn(s, SUN), b = hoursOn(s, THU); if (!a) { unknown += n; continue; } if (a.closed) sunClosed += n; else sunOpen += n; if (!b.closed) thuOpen += n; }
+print(`all places with hours: Sunday open ${sunOpen}, Sunday closed ${sunClosed}, Thursday open ${thuOpen}, unknown ${unknown}`);
+print(fails ? fails + ' FAILED' : 'all hour tests pass');

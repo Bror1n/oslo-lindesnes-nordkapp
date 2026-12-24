@@ -134,7 +134,7 @@ VLANDMARKS={
    (R,"Jæren beaches",None,58.540,5.745,"","Norway's flattest coast. Sand beaches, dunes and stone walls for 60 km."),
    (D,"Orrestranda","Orrestranda",58.740,5.520,"+8 km return","The longest sand beach in Norway, 5 km of dunes."),
    (D,"Preikestolen","Preikestolen",58.986,6.190,"Ferry Lauvvik–Oanes, +44 km return and a 4 h hike","The flat rock platform 604 m straight above Lysefjord. Needs an extra day."),
-   (R,"Lysefjord by ferry",None,58.990,6.300,"","The tourist ferry from Lauvvik runs the whole 42 km fjord between 1,000 m walls, under Preikestolen and Kjerag."),
+   (R,"Lysefjord by ferry",None,58.990,6.300,"","The boat from Lauvvik runs the whole 42 km fjord between 1,000 m walls, under Preikestolen and Kjerag."),
    (D,"Flørli 4444","Flørli",59.014,6.430,"Ferry stop, 4–5 h","The world's longest wooden staircase, 4,444 steps up beside an old power station pipeline.")],
 "Lysebotn – Valle (Lysevegen, Suleskarvegen)":[
    (R,"Lysevegen",None,59.050,6.660,"","27 hairpins and a spiral tunnel, 900 m up from the fjord. Opens when the snow is cleared, normally late May."),

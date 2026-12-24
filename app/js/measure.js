@@ -60,9 +60,15 @@ function finish() {
 }
 export function toggleMeasure() {
   Mz.on = !Mz.on; Mz.a = Mz.b = Mz.result = null;
-  M.setMeasure(null);
+  M.setMeasure(null); M.setMeasuring(Mz.on);
+  if (!Mz.on) M.setCursor(null);
   bus.emit('measure');
-  if (Mz.on) bus.emit('toast', 'Tap where the stretch starts, on the route line.');
+}
+// What measuring is waiting for, or what it found, in one line. Shown in the bar under the tabs on every tab.
+export function measureLine() {
+  const r = Mz.result;
+  if (r) return `${r.km.toFixed(1)} km, ${Math.round(r.up)} m up, ${Math.round(r.down)} m down`;
+  return Mz.a ? 'now tap where the stretch ends' : 'tap where the stretch starts, on the route';
 }
 export function resetMeasure() { Mz.a = Mz.b = Mz.result = null; M.setMeasure(null); }
 // hint: index of the stage whose line was tapped, when the map knows it
@@ -75,13 +81,11 @@ export function measureClick(lat, lon, hint) {
   if (starting) {
     Mz.a = p; Mz.b = null; Mz.result = null;
     M.setMeasure(null); M.setCursor(p.lat, p.lon);
-    bus.emit('measure'); bus.emit('toast', 'Now tap where it ends.');
+    bus.emit('measure');
     return;
   }
   Mz.b = p;
   finish();
-  const r = Mz.result;
-  bus.emit('toast', `${r.km.toFixed(1)} km, ${Math.round(r.up)} m up, ${Math.round(r.down)} m down`);
 }
 // The route passes this place more than once: move one end of the stretch to another pass.
 export function measureAlt(which, k) {

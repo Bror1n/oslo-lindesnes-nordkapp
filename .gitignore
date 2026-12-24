@@ -10,3 +10,4 @@ tools/upgrade.log
 tools/gravel.log
 tools/osm_cache.json
 tools/osm_fetch.log
+__pycache__/

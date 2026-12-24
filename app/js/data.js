@@ -52,8 +52,9 @@ export async function loadPois() {
       // That can only happen while the app is being updated; the places are then left out until the next start.
       if (d.v && D.pv && d.v !== D.pv) P.stale = true;
       else { P.cats = d.cats; P.pois = d.pois; }
-    }
-  } catch (e) { /* places are optional */ }
+      P.failed = false;
+    } else P.failed = true;
+  } catch (e) { P.failed = true; /* places are optional, but the lists should say when they are missing */ }
   P.ready = true;
   return P;
 }

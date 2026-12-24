@@ -358,6 +358,21 @@ def smooth(z, w=2):
 def climbs(track, step=50.0, min_gain=80, min_len=800, min_grade=0.025):
     """significant climbs -> [start_km, end_km, gain_m, avg_pct, steepest_km_pct]"""
     xs, zr = profile(track, step)
+    return _climbs(xs, zr, step, min_gain, min_len, min_grade)
+
+
+def descents(track, step=50.0, min_drop=250, min_len=2000, min_grade=0.04):
+    """long descents, found as the climbs of the stage ridden backwards -> [start_km, end_km, drop_m, avg_pct, steepest_km_pct]"""
+    xs, zr = profile(track, step)
+    if len(xs) < 20:
+        return []
+    total = xs[-1]
+    back = _climbs([total - x for x in reversed(xs)], list(reversed(zr)), step, min_drop, min_len, min_grade)
+    # (never before the start of the stage: the sampled length can be a few metres short of the rounded one)
+    return sorted([max(0.0, round((total - b * 1000) / 1000, 1)), max(0.0, round((total - a * 1000) / 1000, 1)), g, p, s] for a, b, g, p, s in back)
+
+
+def _climbs(xs, zr, step, min_gain, min_len, min_grade):
     if len(xs) < 20:
         return []
     z = smooth(zr, 2)
@@ -391,5 +406,24 @@ def climbs(track, step=50.0, min_gain=80, min_len=800, min_grade=0.025):
             out.append([round(xs[s] / 1000, 1), round(xs[t] / 1000, 1), int(round(gain)), round(100 * gain / length, 1), round(100 * steep, 1)])
             i = top
         else:
-            i = max(i + 1, s if s > i else i + 1)
+            # A climb that runs out onto a long level stretch before the road rises again fails the test as a whole:
+            # the level part thins it out. So look at its first part on its own, from the foot for as long as the
+            # road keeps rising (at least 1.2 % over the next 500 m, or over the next 1.5 km).
+            e = s
+            while e < top:
+                nx = min(e + w, top)
+                far = min(e + 3 * w, top)                  # a level part of up to a kilometre does not end the climb
+                if z[nx] - z[e] < 0.012 * (xs[nx] - xs[e]) and z[far] - z[e] < 0.012 * (xs[far] - xs[e]):
+                    break
+                e = nx
+            while e > s + w and z[e] - z[e - w] < 0.012 * 500:
+                e -= 1
+            gain = z[e] - z[s]
+            length = xs[e] - xs[s]
+            if e < t and gain >= min_gain and length >= min_len and gain / length >= min_grade:
+                steep = max((z[min(q + w2, e)] - z[q]) / (xs[min(q + w2, e)] - xs[q]) for q in range(s, max(s + 1, e - w2 // 2)))
+                out.append([round(xs[s] / 1000, 1), round(xs[e] / 1000, 1), int(round(gain)), round(100 * gain / length, 1), round(100 * steep, 1)])
+                i = e
+            else:
+                i = max(i + 1, s if s > i else i + 1)
     return out

@@ -22,21 +22,25 @@
 </head>
 <body>
 <div id="app" data-sheet="peek">
-  <div id="map" aria-label="Map of the route"></div>
-
-  <div id="layers" role="dialog" aria-label="Map and markers" hidden></div>
-
   <section id="panel" aria-label="Route planner">
     <button id="grab" type="button" aria-label="Make the panel larger or smaller"><span></span></button>
     <nav id="tabs" role="tablist" aria-label="Sections">
-      <button role="tab" data-view="route" aria-selected="true">Route</button>
-      <button role="tab" data-view="stage" aria-selected="false">Stage</button>
-      <button role="tab" data-view="plan" aria-selected="false">Plan</button>
-      <button role="tab" data-view="tools" aria-selected="false">Tools</button>
-      <button role="tab" data-view="info" aria-selected="false">Info</button>
+      <button role="tab" id="tab-route" data-view="route" aria-selected="true" aria-controls="view">Route</button>
+      <button role="tab" id="tab-stage" data-view="stage" aria-selected="false" aria-controls="view" tabindex="-1">Stage</button>
+      <button role="tab" id="tab-plan" data-view="plan" aria-selected="false" aria-controls="view" tabindex="-1">Plan</button>
+      <button role="tab" id="tab-tools" data-view="tools" aria-selected="false" aria-controls="view" tabindex="-1">Tools</button>
+      <button role="tab" id="tab-info" data-view="info" aria-selected="false" aria-controls="view" tabindex="-1">Info</button>
     </nav>
-    <div id="view" tabindex="-1"><p class="loading">Loading the route…</p></div>
+    <div id="view" role="tabpanel" aria-labelledby="tab-route" tabindex="-1"><p class="loading">Loading the route…</p></div>
   </section>
+
+  <div id="map" aria-label="Map of the route"></div>
+
+  <p id="mapnote" role="status" hidden></p>
+  <button type="button" id="recentre" hidden>Back to me</button>
+  <div id="scrim" hidden></div>
+  <div id="layers" role="dialog" aria-modal="true" aria-label="Map and markers" hidden></div>
+  <div id="peekprobe" aria-hidden="true"></div>
 
   <div id="toast" role="status" aria-live="polite" hidden></div>
 </div>

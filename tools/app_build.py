@@ -9,7 +9,8 @@ OUT = os.path.join(ROOT, 'app', 'data')
 from landmarks import LANDMARKS, VLANDMARKS
 from variants import VARIANTS, GRAVEL_BLOCK, GRAVEL_NOTES
 from home import HOME
-from app_notes import STAGE_NOTES, REST_AFTER, START_DATE, FERRY_NAMES, DETOUR_FROM
+from app_notes import STAGE_NOTES, REST_AFTER, START_DATE, FERRY_NAMES, DETOUR_FROM, ROAD_SEASON, FERRY_SEASON, FERRY_NOTES
+from subsea import SUBSEA, ON_STAGE
 import app_geo as G
 
 st = json.load(open(os.path.join(HERE, 'routed.json')))
@@ -29,15 +30,80 @@ def differs(a, b):
 _tracks = {}
 
 
+def _mk(raw, lat, lon, ele, et, explicit, leg, push):
+    t = G.Track(lat, lon, ele, et)
+    t.explicit, t.leg, t.raw, t.push = explicit, leg, raw, push
+    t.f = raw["km"] * 1000 / t.ride_m if t.ride_m else 1.0     # scale chainage to the headline distance
+    t.sea = 0                                                    # metres of climbing in subsea tunnels, which the router did not count
+    return t
+
+
 def track(raw):
     t = _tracks.get(id(raw))
     if t is None:
-        lat, lon, ele, et, explicit, leg, push = G.merge_stage(raw)
-        t = G.Track(lat, lon, ele, et)
-        t.explicit, t.leg, t.raw, t.push = explicit, leg, raw, push
-        t.f = raw["km"] * 1000 / t.ride_m if t.ride_m else 1.0     # scale chainage to the headline distance
+        parts = G.merge_stage(raw)
+        t = _mk(raw, *parts)
+        sub = [h for h in _tunnels(t) if h["n"] in SUBSEA] if OSM else []
+        if sub:
+            parts, up = sink(t, sub, *parts)
+            t = _mk(raw, *parts)
+            t.sea = up
         _tracks[id(raw)] = t
     return t
+
+
+def sink(t, sub, lat, lon, ele, et, explicit, leg, push):
+    """Subsea tunnels: lower the heights between the portals to the tunnel's own V (down at its gradient to the lowest
+    point, level, up again), and add points every 100 m, because a straight tunnel is drawn with few of them."""
+    cum = t.cum
+    spans = []
+    for h in sub:
+        depth, grade = SUBSEA[h["n"]][:2]
+        a, b = h["a"], h["b"]
+
+        def ele_at(m):
+            i = max(k for k in range(len(cum)) if cum[k] <= m + 0.01)
+            j = min(i + 1, len(cum) - 1)
+            f = 0 if cum[j] <= cum[i] else min(1.0, (m - cum[i]) / (cum[j] - cum[i]))
+            return ele[i] + f * (ele[j] - ele[i])
+        ea, eb = ele_at(a), ele_at(b)
+        L = b - a
+        ra, rb = (ea + depth) / (grade / 100), (eb + depth) / (grade / 100)
+        if ra + rb > L:                                   # a short tunnel: the two ramps meet
+            k = L / (ra + rb); ra *= k; rb *= k
+        spans.append((a, b, ea, eb, depth, ra, rb))
+
+    def z(m):
+        for a, b, ea, eb, depth, ra, rb in spans:
+            if a <= m <= b:
+                x = m - a
+                if x < ra:
+                    return ea - (ea + depth) * x / ra
+                if x > (b - a) - rb:
+                    return -depth + (eb + depth) * (x - ((b - a) - rb)) / rb
+                return -depth
+        return None
+    want = sorted({round(m, 1) for a, b, ea, eb, depth, ra, rb in spans
+                   for m in [a + ra, b - rb] + [a + q * 100.0 for q in range(1, int((b - a) // 100) + 1)] if a < m < b})
+    nlat, nlon, nele, net, nleg, new_i = [], [], [], [], [], []
+    for i in range(len(lat)):
+        new_i.append(len(nlat))
+        zz = z(cum[i])
+        nlat.append(lat[i]); nlon.append(lon[i]); nele.append(ele[i] if zz is None else zz)
+        if i == len(lat) - 1:
+            break
+        net.append(et[i]); nleg.append(leg[i])
+        if et[i] == G.FERRY or cum[i + 1] - cum[i] < 40:
+            continue
+        for m in want:
+            if cum[i] + 20 < m < cum[i + 1] - 20:
+                f = (m - cum[i]) / (cum[i + 1] - cum[i])
+                nlat.append(lat[i] + f * (lat[i + 1] - lat[i])); nlon.append(lon[i] + f * (lon[i + 1] - lon[i])); nele.append(z(m))
+                net.append(et[i]); nleg.append(leg[i])
+    explicit = [dict(e, a=new_i[e["a"]], b=new_i[e["b"]]) for e in explicit]
+    push = [p[:4] + [new_i[p[4]]] if len(p) == 5 else p for p in push]
+    up = sum(depth for a, b, ea, eb, depth, ra, rb in spans)      # the same figure as subsea.extra_up, so that every script agrees
+    return (nlat, nlon, nele, net, explicit, nleg, push), up
 
 
 def km_of(t, chain_m):
@@ -77,7 +143,7 @@ except Exception as e:                                   # the build works witho
     print("no OSM data:", e)
 
 CAT_MAX = {"food": 2000, "camp": 3000, "bike": 5000, "fix": 1000, "water": 500, "wc": 500, "shelter": 1500,
-           "train": 3000, "pharm": 2000, "hosp": 6000}
+           "train": 3000, "pharm": 2000, "hosp": 6000, "fuel": 1500, "eat": 1500}        # new kinds go last: the app's saved choices go by position
 CATS = list(CAT_MAX)
 poi_used = {}                                             # osm poi index -> new index
 _poi_grid = None
@@ -113,8 +179,8 @@ def pois_for(t):
     return out
 
 
-def tunnels_for(t):
-    """tunnels the track runs through: OSM tunnel ways whose own line the track follows (within 3 m)"""
+def _tunnels(t):
+    """tunnels the track runs through: OSM tunnel ways whose own line the track follows (within 3 m). a and b are ride metres."""
     if not OSM:
         return []
     b = t.bbox
@@ -147,11 +213,13 @@ def tunnels_for(t):
             m["lits"].append(h["lit"]); m["bics"].append(h["bic"]); m["hws"].append(h["hw"])
         else:
             merged.append(dict(h, lits=[h["lit"]], bics=[h["bic"]], hws=[h["hw"]]))
+    return [m for m in merged if m["b"] - m["a"] >= 120]
+
+
+def tunnels_for(t):
     out = []
-    for m in merged:
+    for m in _tunnels(t):
         L = m["b"] - m["a"]
-        if L < 120:
-            continue
         lits = set(m["lits"])
         lit = True if lits == {"yes"} else (False if "no" in lits else None)
         la, lo = t.at((m["a"] + m["b"]) / 2)
@@ -163,11 +231,15 @@ def tunnels_for(t):
             d["own"] = 1                 # a tunnel or tube of its own for bikes and walkers
         elif "no" in m["bics"]:
             d["ban"] = True
+        if m["n"] in SUBSEA:
+            d["sea"], d["grade"] = SUBSEA[m["n"]][0], SUBSEA[m["n"]][2]        # metres below sea level, and the gradient of the ramps in words
         out.append(d)
     return out
 
 
 QUAY_NAMES = {"Risør Øisangbrygga": "Risør", "Lærdalsøyri": "Lærdal"}
+# Minutes on board for crossings that the timetable service has no boats for in winter (they sail in summer only).
+CROSSING_MIN = {"Andenes – Gryllefjord": 100, "Øysang – Risør": 15, "Lauvvik – Oanes": 10}
 
 
 def clean_quay(n):
@@ -243,6 +315,12 @@ def ferries_for(t):
         if qa and qb and not bus:
             d["ea"], d["eb"] = qa["id"], qb["id"]
             d["qa"], d["qb"] = qa["name"], qb["name"]
+            # how long the crossing takes: from the timetable (app_entur.py durations), else a figure written down by hand
+            dur = ENTUR.get(f'dur:{qa["id"]}>{qb["id"]}')
+            if dur and dur.get("min"):
+                d["min"] = dur["min"]
+        if "min" not in d and name in CROSSING_MIN:
+            d["min"] = CROSSING_MIN[name]
         out.append(d)
         i = j + 1
     return out
@@ -323,9 +401,9 @@ def stage_obj(key, raw, lm, huts):
     hi_i = max(road, key=lambda i: t.ele[i]); lo_i = min(road, key=lambda i: t.ele[i])
     # Climbing is the router's own figure. Descent follows from it and the height difference between the ends,
     # so the two always agree. The curve "u" spreads the climbing along the stage (metres climbed at every kept point).
-    asc = int(round(raw["asc_br"], -1))
+    asc = int(round(raw["asc_br"] + t.sea, -1))            # plus the climb out of a subsea tunnel, which the router's height model does not have
     net = t.ele[road[-1]] - t.ele[road[0]]
-    desc = max(0, int(round(raw["asc_br"] - net, -1)))
+    desc = max(0, int(round(raw["asc_br"] + t.sea - net, -1)))
     cu = G.cum_up([t.ele[i] for i in road])
     at = dict(zip(road, cu))
     full, lastv = [], 0.0
@@ -344,12 +422,12 @@ def stage_obj(key, raw, lm, huts):
          "e": G.enc_ints([int(round(t.ele[i])) for i in keep], delta=True),
          "u": G.enc_ints(u, delta=True),
          "r": runs,
-         "ferries": ferries_for(t), "tunnels": tunnels_for(t), "climbs": G.climbs(t),
+         "ferries": ferries_for(t), "tunnels": tunnels_for(t), "climbs": G.climbs(t), "descents": G.descents(t),
          "lm": lm_with_km(t, lm), "huts": huts}
     walk = [{"km": km_of(t, t.cum[p[4]] + p[1]), "len": int(round(p[2], -1)) or 10, "k": p[3]} for p in t.push if len(p) == 5]
     if walk:
         o["walk"] = sorted(walk, key=lambda w: w["km"])
-    for c in o["climbs"]:                                   # chainage on the headline scale
+    for c in o["climbs"] + o["descents"]:                   # chainage on the headline scale
         c[0] = round(c[0] * t.f, 1); c[1] = round(c[1] * t.f, 1)
     pl = pois_for(t)
     if pl:
@@ -390,6 +468,26 @@ def main():
         variants.append({"id": v["id"], "title": v["title"], "blurb": v["blurb"], "notes": v.get("notes", []),
                          "first": names.index(v["first"]) + 1, "last": names.index(v["last"]) + 1, "stages": L})
     b_end = next(i for i, s in enumerate(st, 1) if s["name"].endswith("Trondheim"))
+    found = {}
+    for o in mainL + blockL + [o for v in variants for o in v["stages"]]:
+        sea = [tu["n"] for tu in o["tunnels"] if "sea" in tu]
+        if sea:
+            found[o["name"]] = sea
+    all_names = {o["name"] for o in mainL + blockL + [o for v in variants for o in v["stages"]]}
+    all_ferries = {f["n"] for o in mainL + blockL + [o for v in variants for o in v["stages"]] for f in o["ferries"]}
+    for k in list(STAGE_NOTES) + list(ROAD_SEASON):
+        if k not in all_names:
+            print("WARNING: a note or season is written for a stage that does not exist:", k)
+    for k in list(FERRY_SEASON) + list(FERRY_NOTES):
+        if k not in all_ferries:
+            print("WARNING: a note or season is written for a ferry that does not exist:", k)
+    # worth a look on the map: a kilometre this steep is often a shortcut the router took across hairpins
+    for o in mainL + blockL + [o for v in variants for o in v["stages"]]:
+        for c in o["climbs"]:
+            if c[4] >= 12:
+                print(f'STEEP {o["id"]} {o["name"][:40]}: climb from km {c[0]} to {c[1]}, steepest kilometre {c[4]} %')
+    if found != ON_STAGE:
+        print("WARNING: subsea.ON_STAGE does not match the subsea tunnels found on the stages:", found)
     # the bus home follows the last stages back to Alta
     back = []
     for s_ in reversed(st[-3:]):
@@ -410,6 +508,7 @@ def main():
         "variants": variants,
         "gravelNotes": GRAVEL_NOTES,
         "notes": STAGE_NOTES, "restDefault": REST_AFTER, "startDefault": START_DATE,
+        "season": {"road": ROAD_SEASON, "ferry": FERRY_SEASON}, "ferryNotes": FERRY_NOTES,
         "home": {"steps": HOME["steps"], "pts": [{"k": k, "n": n, "ll": [la, lo], "x": x, "t": t} for k, n, la, lo, x, t in HOME["points"]],
                  "bus": G.enc_poly([p[0] for p in bus], [p[1] for p in bus]),
                  "ship": G.enc_poly([p[0] for p in HOME["ship"]], [p[1] for p in HOME["ship"]])},

@@ -1,6 +1,7 @@
 """Find the Entur stop place (ferry quay) at both ends of every ferry crossing, cached in tools/entur_cache.json.
 
-  python3 -I -u app_entur.py        look up the quays that are not cached yet
+  python3 -I -u app_entur.py              look up the quays that are not cached yet
+  python3 -I -u app_entur.py durations    look up how long each crossing takes (add "redo" to ask again)
 
 The web app uses the ids to ask Entur's journey planner for the next departures.
 """
@@ -24,6 +25,53 @@ def reverse(la, lo, radius_km):
         if best is None or p.get("distance", 9) < best["d"]:
             best = {"id": p["id"], "name": p["name"], "d": round(p.get("distance", 0), 2), "cats": cats}
     return best
+
+
+QUERY = """query($from:Location!,$to:Location!,$dt:DateTime){trip(from:$from,to:$to,dateTime:$dt,searchWindow:1440,numTripPatterns:30,
+modes:{accessMode:foot,egressMode:foot,transportModes:[{transportMode:water}]}){tripPatterns{legs{mode expectedStartTime expectedEndTime}}}}"""
+
+
+def crossing(ea, eb, when):
+    """minutes of the boat rides from quay ea to quay eb found in the 24 hours from `when` (ISO time)"""
+    body = json.dumps({"query": QUERY, "variables": {"from": {"place": ea}, "to": {"place": eb}, "dt": when}}).encode()
+    req = urllib.request.Request("https://api.entur.io/journey-planner/v3/graphql", data=body,
+                                 headers={"ET-Client-Name": CLIENT, "Content-Type": "application/json"})
+    d = json.load(urllib.request.urlopen(req, timeout=40))
+    import datetime as dtm
+    out = set()
+    for tp in ((d.get("data") or {}).get("trip") or {}).get("tripPatterns") or []:
+        legs = [l for l in tp["legs"] if l["mode"] != "foot"]
+        if len(legs) != 1 or legs[0]["mode"] != "water":
+            continue
+        a = dtm.datetime.fromisoformat(legs[0]["expectedStartTime"]); b = dtm.datetime.fromisoformat(legs[0]["expectedEndTime"])
+        out.add((legs[0]["expectedStartTime"], int(round((b - a).total_seconds() / 60))))
+    return sorted(m for _, m in out)
+
+
+def durations():
+    """Typical crossing time per ferry (median of the boats on three days), kept in the cache under "dur:<from>><to>".
+    A crossing that does not sail at this time of year gets null; app_build.py has a hand-written figure for those."""
+    import app_build as B, datetime as dtm, statistics
+    cache = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
+    pairs = {}
+    for key, raw in B.all_versions():
+        for f in B.ferries_for(B.track(raw)):
+            if f.get("ea") and f.get("eb"):
+                pairs[(f["ea"], f["eb"])] = f["n"]
+    todo = {k: n for k, n in pairs.items() if f"dur:{k[0]}>{k[1]}" not in cache or "redo" in sys.argv}
+    print(len(pairs), "crossings,", len(todo), "to look up")
+    now = dtm.datetime.now(dtm.timezone.utc).replace(hour=3, minute=0, second=0, microsecond=0)
+    for (ea, eb), n in todo.items():
+        mins, per_day = [], []
+        try:
+            for add in (1, 3, 6):
+                m = crossing(ea, eb, (now + dtm.timedelta(days=add)).isoformat())
+                mins += m; per_day.append(len(m)); time.sleep(0.4)
+        except Exception as e:
+            print("  ERR", n, str(e)[:80]); continue
+        cache[f"dur:{ea}>{eb}"] = {"min": int(statistics.median(mins)), "n": max(per_day)} if mins else None
+        print(f"  {n:34s}", cache[f"dur:{ea}>{eb}"], flush=True)
+        json.dump(cache, open(CACHE, "w"), ensure_ascii=False, indent=1)
 
 
 def main():
@@ -54,4 +102,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "durations" in sys.argv:
+        durations()
+    else:
+        main()

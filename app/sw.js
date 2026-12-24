@@ -1,8 +1,8 @@
 // Service worker: keeps the app, its data, the map library and the fonts on the device, so it opens without a connection.
 // (Map tiles are kept by the page itself, see loadTile in js/map.js.)
 // VERSION and FILES are rewritten by tools/app_stamp.py before every release.
-const VERSION = 'b777753b84';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'data/poi.json', 'data/route.json', 'icons/apple-touch-icon.png', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'js/app.js', 'js/bus.js', 'js/data.js', 'js/exporters.js', 'js/ferries.js', 'js/fmt.js', 'js/geo.js', 'js/icons.js', 'js/locate.js', 'js/main.js', 'js/map.js', 'js/measure.js', 'js/offline.js', 'js/plan.js', 'js/profile.js', 'js/roadbook.js', 'js/stageview.js', 'js/state.js', 'js/views.js', 'js/weather.js'];
+const VERSION = '78ad988762';
+const FILES = ['./', 'index.html', 'manifest.webmanifest', 'css/app.css', 'data/poi.json', 'data/route.json', 'icons/apple-touch-icon.png', 'icons/favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'js/ahead.js', 'js/app.js', 'js/boats.js', 'js/bus.js', 'js/data.js', 'js/exporters.js', 'js/ferries.js', 'js/fmt.js', 'js/geo.js', 'js/hours.js', 'js/icons.js', 'js/locate.js', 'js/main.js', 'js/map.js', 'js/measure.js', 'js/offline.js', 'js/plan.js', 'js/profile.js', 'js/ride.js', 'js/roadbook.js', 'js/search.js', 'js/stageview.js', 'js/state.js', 'js/views.js', 'js/weather.js'];
 const SHELL = 'olnk-shell-' + VERSION, RUNTIME = 'olnk-runtime';
 const LIB_HOSTS = ['unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'tiles.openfreemap.org'];
 // From other sites, and needed to start the map and letter its labels. The page loads them before this worker exists,
@@ -38,7 +38,7 @@ async function keepLibs() {
 }
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'reload' }))))
+  e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(u => new Request(u, { cache: 'no-cache' }))))          // asks the server "changed?": an unchanged file is not downloaded again
     .then(() => Promise.race([keepLibs().catch(() => {}), new Promise(done => setTimeout(done, 20000))]))
     .then(() => self.skipWaiting()));
 });
@@ -57,10 +57,13 @@ async function shell(req) {
   try { return await fetch(req); }
   catch (e) { if (req.mode === 'navigate') return (await c.match('index.html')) || Response.error(); throw e; }
 }
+// Addresses that name their own version, or never change: the kept copy is the answer, with no second fetch.
+const FIXED = url => /^https:\/\/unpkg\.com\/maplibre-gl@\d/.test(url) || url.startsWith('https://fonts.gstatic.com/') || /\/fonts\/[^/]+\/\d+-\d+\.pbf$/.test(url);
 // Kept copy first, refreshed in the background.
 async function lib(req) {
   const c = await caches.open(RUNTIME);
   const hit = await c.match(req, { ignoreVary: true });
+  if (hit && FIXED(req.url)) return hit;
   const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()).catch(() => {}); return res; });
   if (hit) { net.catch(() => {}); return hit; }
   return net;

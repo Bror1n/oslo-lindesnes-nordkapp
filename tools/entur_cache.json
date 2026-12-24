@@ -880,5 +880,136 @@
    "harbourPort",
    "onstreetBus"
   ]
+ },
+ "dur:NSR:StopPlace:20471>NSR:StopPlace:58425": {
+  "min": 15,
+  "n": 8
+ },
+ "dur:NSR:StopPlace:58506>NSR:StopPlace:58089": null,
+ "dur:NSR:StopPlace:58467>NSR:StopPlace:58468": {
+  "min": 28,
+  "n": 10
+ },
+ "dur:NSR:StopPlace:59537>NSR:StopPlace:60144": {
+  "min": 25,
+  "n": 12
+ },
+ "dur:NSR:StopPlace:61233>NSR:StopPlace:61236": {
+  "min": 18,
+  "n": 16
+ },
+ "dur:NSR:StopPlace:58440>NSR:StopPlace:47426": {
+  "min": 18,
+  "n": 13
+ },
+ "dur:NSR:StopPlace:59700>NSR:StopPlace:63216": {
+  "min": 55,
+  "n": 11
+ },
+ "dur:NSR:StopPlace:47674>NSR:StopPlace:59239": {
+  "min": 25,
+  "n": 13
+ },
+ "dur:NSR:StopPlace:47989>NSR:StopPlace:58673": {
+  "min": 57,
+  "n": 6
+ },
+ "dur:NSR:StopPlace:58678>NSR:StopPlace:62320": {
+  "min": 10,
+  "n": 20
+ },
+ "dur:NSR:StopPlace:64525>NSR:StopPlace:59490": {
+  "min": 35,
+  "n": 4
+ },
+ "dur:NSR:StopPlace:49735>NSR:StopPlace:59362": {
+  "min": 195,
+  "n": 2
+ },
+ "dur:NSR:StopPlace:58674>NSR:StopPlace:58670": {
+  "min": 25,
+  "n": 11
+ },
+ "dur:NSR:StopPlace:63911>NSR:StopPlace:60125": null,
+ "dur:NSR:StopPlace:63913>NSR:StopPlace:63915": {
+  "min": 35,
+  "n": 4
+ },
+ "dur:NSR:StopPlace:60106>NSR:StopPlace:58679": {
+  "min": 20,
+  "n": 15
+ },
+ "dur:NSR:StopPlace:58459>NSR:StopPlace:60105": {
+  "min": 40,
+  "n": 9
+ },
+ "dur:NSR:StopPlace:58487>NSR:StopPlace:58491": null,
+ "dur:NSR:StopPlace:58482>NSR:StopPlace:58489": {
+  "min": 13,
+  "n": 30
+ },
+ "dur:NSR:StopPlace:64291>NSR:StopPlace:58473": {
+  "min": 35,
+  "n": 7
+ },
+ "dur:NSR:StopPlace:58472>NSR:StopPlace:63215": {
+  "min": 40,
+  "n": 20
+ },
+ "dur:NSR:StopPlace:58316>NSR:StopPlace:58460": {
+  "min": 10,
+  "n": 24
+ },
+ "dur:NSR:StopPlace:58466>NSR:StopPlace:58463": {
+  "min": 35,
+  "n": 12
+ },
+ "dur:NSR:StopPlace:58475>NSR:StopPlace:58341": {
+  "min": 20,
+  "n": 17
+ },
+ "dur:NSR:StopPlace:58340>NSR:StopPlace:58335": {
+  "min": 20,
+  "n": 7
+ },
+ "dur:NSR:StopPlace:58318>NSR:StopPlace:58328": {
+  "min": 15,
+  "n": 20
+ },
+ "dur:NSR:StopPlace:58902>NSR:StopPlace:58771": {
+  "min": 10,
+  "n": 30
+ },
+ "dur:NSR:StopPlace:60039>NSR:StopPlace:58755": {
+  "min": 23,
+  "n": 30
+ },
+ "dur:NSR:StopPlace:58530>NSR:StopPlace:58769": {
+  "min": 20,
+  "n": 15
+ },
+ "dur:NSR:StopPlace:58739>NSR:StopPlace:58737": {
+  "min": 13,
+  "n": 30
+ },
+ "dur:NSR:StopPlace:58527>NSR:StopPlace:58512": {
+  "min": 20,
+  "n": 30
+ },
+ "dur:NSR:StopPlace:59672>NSR:StopPlace:58528": {
+  "min": 12,
+  "n": 11
+ },
+ "dur:NSR:StopPlace:58487>NSR:StopPlace:62923": {
+  "min": 90,
+  "n": 2
+ },
+ "dur:NSR:StopPlace:58773>NSR:StopPlace:58657": {
+  "min": 13,
+  "n": 29
+ },
+ "dur:NSR:StopPlace:58774>NSR:StopPlace:58735": {
+  "min": 33,
+  "n": 30
  }
 }
