@@ -1011,5 +1011,435 @@
  "dur:NSR:StopPlace:58774>NSR:StopPlace:58735": {
   "min": 33,
   "n": 30
+ },
+ "58.8943,6.0555": {
+  "id": "NSR:StopPlace:58487",
+  "name": "Lauvvik kai",
+  "d": 0.03,
+  "cats": [
+   "harbourPort",
+   "onstreetBus",
+   "ferryStop"
+  ]
+ },
+ "62.4140,6.3276": {
+  "id": "NSR:StopPlace:58532",
+  "name": "Solavågen ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "62.3749,6.3315": {
+  "id": "NSR:StopPlace:58767",
+  "name": "Festøya ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "62.2662,6.4232": {
+  "id": "NSR:StopPlace:39713",
+  "name": "Standal ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "62.2110,6.4758": {
+  "id": "NSR:StopPlace:58765",
+  "name": "Sæbø ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "62.0874,6.8701": {
+  "id": "NSR:StopPlace:59931",
+  "name": "Hellesylt ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "62.1006,7.2059": {
+  "id": "NSR:StopPlace:59974",
+  "name": "Geiranger hurtigbåtkai",
+  "d": 0.19,
+  "cats": [
+   "ferryStop"
+  ]
+ },
+ "65.6773,12.1308": {
+  "id": "NSR:StopPlace:62058",
+  "name": "Igerøy ferjekai Vega",
+  "d": 0.01,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "65.9266,12.4356": {
+  "id": "NSR:StopPlace:47455",
+  "name": "Søvik ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "65.9689,12.2868": {
+  "id": "NSR:StopPlace:47440",
+  "name": "Herøy ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "66.0820,12.5857": {
+  "id": "NSR:StopPlace:59365",
+  "name": "Bjørn kai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "ferryStop",
+   "harbourPort"
+  ]
+ },
+ "66.0242,12.6418": {
+  "id": "NSR:StopPlace:47666",
+  "name": "Sandnessjøen ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "66.3390,13.0034": {
+  "id": "NSR:StopPlace:59907",
+  "name": "Stokkvågen kai",
+  "d": 0.01,
+  "cats": [
+   "harbourPort",
+   "ferryStop",
+   "onstreetBus"
+  ]
+ },
+ "66.3688,12.3702": {
+  "id": "NSR:StopPlace:47971",
+  "name": "Lovund ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "62.1036,7.2027": {
+  "id": "NSR:StopPlace:39824",
+  "name": "Geiranger ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "dur:NSR:StopPlace:58487>NSR:StopPlace:58487": null,
+ "dur:NSR:StopPlace:58532>NSR:StopPlace:58767": {
+  "min": 20,
+  "n": 30
+ },
+ "dur:NSR:StopPlace:39713>NSR:StopPlace:58765": null,
+ "dur:NSR:StopPlace:59931>NSR:StopPlace:39824": null,
+ "dur:NSR:StopPlace:58440>NSR:StopPlace:62058": {
+  "min": 50,
+  "n": 6
+ },
+ "dur:NSR:StopPlace:62058>NSR:StopPlace:63216": {
+  "min": 60,
+  "n": 2
+ },
+ "dur:NSR:StopPlace:47455>NSR:StopPlace:47440": {
+  "min": 35,
+  "n": 16
+ },
+ "dur:NSR:StopPlace:59365>NSR:StopPlace:47666": {
+  "min": 30,
+  "n": 14
+ },
+ "dur:NSR:StopPlace:59907>NSR:StopPlace:47971": {
+  "min": 130,
+  "n": 8
+ },
+ "dur:NSR:StopPlace:47971>NSR:StopPlace:59907": {
+  "min": 95,
+  "n": 6
+ },
+ "62.2059,6.5345": {
+  "id": "NSR:StopPlace:58766",
+  "name": "Lekneset ferjekai",
+  "d": 0.01,
+  "cats": [
+   "harbourPort",
+   "onstreetBus",
+   "ferryStop"
+  ]
+ },
+ "dur:NSR:StopPlace:58765>NSR:StopPlace:58766": {
+  "min": 13,
+  "n": 18
+ },
+ "60.2757,6.2514": {
+  "id": "NSR:StopPlace:59335",
+  "name": "Jondal ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "60.3010,6.1714": {
+  "id": "NSR:StopPlace:59336",
+  "name": "Tørvikbygd ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "60.2055,5.5932": {
+  "id": "NSR:StopPlace:59332",
+  "name": "Venjaneset ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "60.2084,5.5367": {
+  "id": "NSR:StopPlace:58436",
+  "name": "Hatvik ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "59.7333,5.9330": {
+  "id": "NSR:StopPlace:59340",
+  "name": "Skånevik ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort",
+   "ferryStop"
+  ]
+ },
+ "59.7953,5.9633": {
+  "id": "NSR:StopPlace:58471",
+  "name": "Matre ferjekai",
+  "d": 0.01,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "60.0542,6.0198": {
+  "id": "NSR:StopPlace:59333",
+  "name": "Årsnes ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "60.0614,5.9201": {
+  "id": "NSR:StopPlace:59334",
+  "name": "Gjermundshamn ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "61.1729,5.9854": {
+  "id": "NSR:StopPlace:58336",
+  "name": "Nordeide kai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort",
+   "ferryStop"
+  ]
+ },
+ "61.2102,6.5377": {
+  "id": "NSR:StopPlace:58320",
+  "name": "Balestrand kai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort",
+   "ferryStop"
+  ]
+ },
+ "63.4381,10.3987": {
+  "id": "NSR:StopPlace:60066",
+  "name": "Trondheim hurtigbåtterminal",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "ferryStop"
+  ]
+ },
+ "63.5533,10.2222": {
+  "id": "NSR:StopPlace:61323",
+  "name": "Vanvikan",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "ferryStop"
+  ]
+ },
+ "65.0844,11.8288": {
+  "id": "NSR:StopPlace:62087",
+  "name": "Gutvik kai",
+  "d": 0.0,
+  "cats": [
+   "ferryStop",
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "65.0883,11.7379": {
+  "id": "NSR:StopPlace:58662",
+  "name": "Skei kai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort",
+   "ferryStop"
+  ]
+ },
+ "66.7235,13.6741": null,
+ "66.7099,13.7082": null,
+ "68.1210,13.8407": {
+  "id": "NSR:StopPlace:58050",
+  "name": "Stamsund kystrutekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "68.6737,15.9155": {
+  "id": "NSR:StopPlace:60096",
+  "name": "Flesnes ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "68.6788,16.0468": {
+  "id": "NSR:StopPlace:60094",
+  "name": "Revsnes ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "68.8011,16.5467": {
+  "id": "NSR:StopPlace:70023",
+  "name": "Harstad hurtigbåtkai",
+  "d": 0.0,
+  "cats": [
+   "ferryStop"
+  ]
+ },
+ "69.2289,17.9746": {
+  "id": "NSR:StopPlace:59240",
+  "name": "Finnsnes kai",
+  "d": 0.01,
+  "cats": [
+   "ferryStop",
+   "onstreetBus"
+  ]
+ },
+ "68.9677,15.6410": {
+  "id": "NSR:StopPlace:58049",
+  "name": "Risøyhamn kystrutekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort"
+  ]
+ },
+ "dur:NSR:StopPlace:59335>NSR:StopPlace:59336": {
+  "min": 20,
+  "n": 18
+ },
+ "dur:NSR:StopPlace:59332>NSR:StopPlace:58436": {
+  "min": 12,
+  "n": 28
+ },
+ "dur:NSR:StopPlace:59340>NSR:StopPlace:58471": {
+  "min": 25,
+  "n": 6
+ },
+ "dur:NSR:StopPlace:59333>NSR:StopPlace:59334": {
+  "min": 20,
+  "n": 27
+ },
+ "dur:NSR:StopPlace:58336>NSR:StopPlace:58320": {
+  "min": 61,
+  "n": 1
+ },
+ "dur:NSR:StopPlace:60066>NSR:StopPlace:61323": {
+  "min": 25,
+  "n": 13
+ },
+ "dur:NSR:StopPlace:62087>NSR:StopPlace:58662": {
+  "min": 20,
+  "n": 17
+ },
+ "dur:NSR:StopPlace:58662>NSR:StopPlace:62087": {
+  "min": 20,
+  "n": 17
+ },
+ "dur:NSR:StopPlace:49735>NSR:StopPlace:58050": {
+  "min": 235,
+  "n": 1
+ },
+ "dur:NSR:StopPlace:60096>NSR:StopPlace:60094": {
+  "min": 20,
+  "n": 16
+ },
+ "dur:NSR:StopPlace:70023>NSR:StopPlace:59240": {
+  "min": 100,
+  "n": 3
+ },
+ "dur:NSR:StopPlace:58049>NSR:StopPlace:59240": {
+  "min": 370,
+  "n": 1
+ },
+ "62.6637,7.5046": {
+  "id": "NSR:StopPlace:58516",
+  "name": "Åfarnes ferjekai",
+  "d": 0.0,
+  "cats": [
+   "harbourPort",
+   "onstreetBus"
+  ]
+ },
+ "62.6848,7.4643": {
+  "id": "NSR:StopPlace:58750",
+  "name": "Sølsnes ferjekai",
+  "d": 0.0,
+  "cats": [
+   "onstreetBus",
+   "harbourPort"
+  ]
+ },
+ "dur:NSR:StopPlace:58516>NSR:StopPlace:58750": {
+  "min": 15,
+  "n": 30
  }
 }

@@ -13,15 +13,18 @@ function keep(f, list, when) {
   try {
     if (!list.length) return;          // an empty answer says nothing: the timetable for that day may simply not be out yet
     const all = keptAll(), now = Date.now(), today = ymdOslo(new Date()), id = `${f.ea}>${f.eb}`;
+    // a fresh answer takes the place of what was kept for the same hours (a boat that was taken out of the timetable goes)
+    const upto = list.full ? list.last : +when + 24 * HOUR;
+    for (const k of Object.keys(all)) if (k.startsWith(id + '|')) all[k].l = all[k].l.filter(x => x[0] < +when || x[0] > upto);
     for (const d of list) {
       const k = `${id}|${ymdOslo(d.dep)}`, o = all[k] || (all[k] = { t: now, l: [] });
       o.t = now;
-      if (!o.l.some(x => x[0] === +d.dep)) o.l.push([+d.dep, +d.arr, d.op || '', d.from || '', d.to || '']);
+      if (!o.l.some(x => x[0] === +d.dep)) o.l.push([+d.dep, +d.arr, d.op || '', d.from || '', d.to || '', now]);          // (the sixth: when this boat was read)
     }
     // a full answer ends at its last trip; a shorter one is everything in the 24 hours that were asked for.
-    // A stretch that was read days before its own hours is dropped: timetables that far ahead are often not the real ones.
+    // (Times that were looked up days ahead are kept: they are shown with the moment they were read.)
     const to = list.full ? list.last : +when + 24 * HOUR;
-    const spans = [...(all['span|' + id] || []), [+when, to, now]].filter(s => s[1] > now - 2 * HOUR && (s[2] || now) > s[0] - 48 * HOUR).sort((a, b) => a[0] - b[0]), merged = [];
+    const spans = [...(all['span|' + id] || []), [+when, to, now]].filter(s => s[1] > now - 2 * HOUR).sort((a, b) => a[0] - b[0]), merged = [];
     for (const s of spans) { const p = merged[merged.length - 1]; if (p && s[0] <= p[1] + 120000) { p[1] = Math.max(p[1], s[1]); p[2] = Math.min(p[2], s[2] || now); } else merged.push([s[0], s[1], s[2] || now]); }
     all['span|' + id] = merged;
     for (const k of Object.keys(all)) if (!k.startsWith('span|') && k.split('|')[1] < today) delete all[k];
@@ -29,30 +32,35 @@ function keep(f, list, when) {
   } catch (e) { /* no storage */ }
 }
 // The kept departures of a crossing from a moment on, up to where the kept answers reach: a list that carries .kept (when
-// it was fetched) and .upTo (ms, how far it reaches). null when nothing is kept for the crossing, and 'hole' when
-// something is, but not for that hour.
-function keptFrom(f, when) {
-  const all = keptAll(), out = [], id = `${f.ea}>${f.eb}`, at = +when;
-  const span = (all['span|' + id] || []).find(s => s[0] <= at + 60000 && s[1] > at);
-  if (!span) return (all['span|' + id] || []).length ? 'hole' : null;
-  let t = 0;
+// it was fetched), .from and .upTo (ms, the stretch of time it covers). null when nothing is kept for the crossing, and
+// 'hole' when something is, but not for that hour.
+// slack (ms): kept times that only begin up to that much later than the moment asked are given from where they begin
+// (.from then lies after the moment asked). For the fitting of a day, which asks from a while before the rider is there.
+function keptFrom(f, when, slack = 0) {
+  const all = keptAll(), out = [], id = `${f.ea}>${f.eb}`, spans = all['span|' + id] || [];
+  let at = +when, span = spans.find(s => s[0] <= at + 60000 && s[1] > at);
+  if (!span && slack) { span = spans.find(s => s[0] > at && s[0] <= at + slack && s[1] > at + slack); if (span) { at = span[0]; when = new Date(at); } }
+  if (!span) return spans.length ? 'hole' : null;
+  let t = 0, old = Infinity;          // old: the oldest reading among the boats that are given
   for (let day = ymdOslo(when), k = 0; k < 4 && day <= ymdOslo(new Date(span[1])); k++, day = ymdOslo(new Date(at + k * 24 * HOUR))) {
     const o = all[`${id}|${day}`];
     if (!o) continue;
     t = t ? Math.min(t, o.t) : o.t;
-    for (const [dep, arr, op, from, to] of o.l) if (dep >= at && dep <= span[1]) out.push({ dep: new Date(dep), arr: new Date(arr), min: Math.round((arr - dep) / 60000), op, from, to });
+    for (const [dep, arr, op, from, to, read] of o.l) if (dep >= at && dep <= span[1]) { out.push({ dep: new Date(dep), arr: new Date(arr), min: Math.round((arr - dep) / 60000), op, from, to }); old = Math.min(old, read || o.t); }
   }
   out.sort((a, b) => a.dep - b.dep);
-  out.kept = t || span[2] || Date.now();
+  // (how old: the oldest reading among the boats given, not the last time the day's list was added to)
+  out.kept = isFinite(old) ? old : t || span[2] || Date.now();
   out.upTo = span[1];
+  out.from = at;
   return out;
 }
 // Departures from a moment on. Without an answer from the timetable service: the ones kept on the phone, when they
 // cover that moment. An error with .hole set means: boat times are kept for this crossing, but not for that hour.
-export async function departures(f, when) {
+export async function departures(f, when, slack = 0) {
   try { const list = await ask(f, when); keep(f, list, when); return list; }
   catch (e) {
-    const old = keptFrom(f, when);
+    const old = keptFrom(f, when, slack);
     if (old === 'hole') throw Object.assign(new Error('No boat times are kept on the phone for that hour.'), { hole: true });
     if (old) return old;
     throw e;

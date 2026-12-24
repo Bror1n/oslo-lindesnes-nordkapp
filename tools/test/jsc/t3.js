@@ -1,7 +1,7 @@
 import './shim.js';
 const J = '../../../app/js/';
 // state: damaged storage and backups
-__store['olnk.v1'] = JSON.stringify({ variants: ['coast', 7, 'x'.repeat(80), 'coast'], gravel: 'yes', base: 'mars', cats: { food: 'no', camp: false, zzz: true }, start: 'garbage',
+__store['olnk.v1'] = JSON.stringify({ variants: ['mountains', 7, 'x'.repeat(80), 'mountains'], gravel: 'yes', base: 'mars', cats: { food: 'no', camp: false, zzz: true }, start: 'garbage',
   rest: ['Berkåk – Trondheim', 'Haugastøl – Flåm (Rallarvegen)', 'Tromsø', 5], done: { 'Oslo – Tønsberg': '2027-07-07', 'bad': 'x' }, notes: { a: 'hello', b: 7, c: '  ' }, speed: { flat: 900, climb: 'fast', gravel: 0.8, startHour: 9.4 }, extra: 1 });
 const St = await import(J + 'state.js');
 const S = St.S;
@@ -22,7 +22,7 @@ try { A.cal = calendar(A.seq); print('calendar ok with restored state, days', A.
 St.writeHash(12); print('hash:', __url);
 S.variants = []; S.gravel = false; St.writeHash(null); print('hash defaults:', __url);
 location.hash = '#v=main&g=0&s=12'; print('read:', JSON.stringify(St.readHash()));
-location.hash = '#v=coast,havoysund&g=1&s=abc'; print('read:', JSON.stringify(St.readHash()));
+location.hash = '#v=mountains,havoysund&g=1&s=abc'; print('read:', JSON.stringify(St.readHash()));
 location.hash = '#s=5'; print('read old link:', JSON.stringify(St.readHash()));
 location.hash = ''; print('read empty:', JSON.stringify(St.readHash()));
 // a plan link pasted as text, with words around it

@@ -56,7 +56,7 @@
  .opts{margin:0 14px 12px;border:1px solid #d5dae0;border-radius:10px;background:#fff;overflow:hidden}
  .opts h2{margin:0;padding:8px 12px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line);font-weight:600}
  .vb{display:flex;gap:10px;align-items:flex-start;width:100%;padding:9px 12px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
- .vb:last-child{border-bottom:0} .vb:hover{background:#f6f4fd} .vb:focus-visible{outline:2px solid var(--alt);outline-offset:-2px}
+ .vb:last-child{border-bottom:0} .vb.sub{padding-left:30px} .vb:hover{background:#f6f4fd} .vb:focus-visible{outline:2px solid var(--alt);outline-offset:-2px}
  .vb .sw{flex:none;width:30px;height:18px;border-radius:9px;background:#c5ccd6;position:relative;margin-top:2px;transition:background .15s}
  .vb .sw::after{content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .15s}
  .vb[aria-pressed=true]{background:#f3effe} .vb[aria-pressed=true] .sw{background:var(--alt)} .vb[aria-pressed=true] .sw::after{left:14px}
@@ -84,8 +84,9 @@ const D=/*DATA*/;
 const ALT='#7c3aed';
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>n.toLocaleString('en');
-const sgn=(n,u)=>(n>0?'+':n<0?'−':'±')+fmt(Math.abs(n))+(u?' '+u:'');
+const sgn=(n,u)=>(n=Math.round(n),(n>0?'+':n<0?'−':'±')+fmt(Math.abs(n))+(u?' '+u:''));
 const map=L.map('map');
+map.createPane('ghost').style.zIndex=350;          // the dotted lines of what is switched off lie under the route, so that a click on the route is a click on the route
 const kv=n=>L.tileLayer(`https://cache.kartverket.no/v1/wmts/1.0.0/${n}/default/webmercator/{z}/{y}/{x}.png`,{maxZoom:18,attribution:'© Kartverket'});
 const base={'Topographic':kv('topo'),'Grey':kv('topograatone'),'Light':L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'})};
 base['Topographic'].addTo(map);L.control.layers(base,null,{position:'topright'}).addTo(map);
@@ -94,17 +95,23 @@ const all=L.featureGroup().addTo(map),ghost=L.featureGroup().addTo(map);
 const pins={r:L.layerGroup().addTo(map),d:L.layerGroup().addTo(map),h:L.layerGroup().addTo(map),e:L.layerGroup().addTo(map)},tid={r:'tR',d:'tD',h:'tH',e:'tE'};
 const active=new Set();let gravel=false;
 try{const h=location.hash;(h.match(/v=([\w,]+)/)||[,''])[1].split(',').forEach(id=>{if(id==='gravel')gravel=true;else if(D.variants.some(v=>v.id===id))active.add(id)});if(/[#&]g=1/.test(h))gravel=true}catch(e){}
+D.variants.forEach(o=>{if(o.of&&active.has(o.id))active.add(o.of)});       // an option brings the alternative it belongs to
 const partOf=n=>D.parts.find(p=>n>=p[0]&&n<=p[1]);
-const overlaps=(a,b)=>a.first<=b.last&&b.first<=a.last;
+const overlaps=(a,b)=>(a.of||null)===(b.of||null)&&a.first<=b.last&&b.first<=a.last;
+const byId=id=>D.variants.find(v=>v.id===id);
 const eff=(s,g)=>g&&s.g?Object.assign({},s,s.g,{gm:1}):s;
-function sequence(act=active,g=gravel){const out=[];let i=1;const B=D.gblock;
-  const blockOK=g&&!D.variants.some(v=>act.has(v.id)&&v.first<=B.last&&B.first<=v.last);
-  while(i<=D.main.length){const v=D.variants.find(v=>act.has(v.id)&&v.first===i);
-    if(v){v.stages.forEach(s=>out.push({s:eff(s,g),alt:v,part:partOf(v.first)}));i=v.last+1}
-    else if(blockOK&&i===B.first){B.stages.forEach(s=>out.push({s:Object.assign({gm:1},s),alt:null,part:partOf(i)}));i=B.last+1}
-    else{out.push({s:eff(D.main[i-1],g),alt:null,part:partOf(i)});i++}}
-  return out}
-const tot=q=>({n:q.length,km:q.reduce((a,x)=>a+x.s.km,0),asc:q.reduce((a,x)=>a+x.s.asc,0),unp:q.reduce((a,x)=>a+x.s.unp,0)});
+// An alternative replaces a run of stages of the default route, or (v.of) of another alternative: such an option counts only while that one is on.
+function sequence(act=active,g=gravel){const B=D.gblock;
+  const expand=(stages,owner,alt,part)=>{const out=[];let i=1;
+    const subs=D.variants.filter(v=>(v.of||null)===owner&&act.has(v.id));
+    const blockOK=g&&(B.of||null)===owner&&!subs.some(v=>v.first<=B.last&&B.first<=v.last);
+    while(i<=stages.length){const v=subs.find(v=>v.first===i),p=part||partOf(i);
+      if(v){out.push(...expand(v.stages,v.id,v,part||partOf(v.first)));i=v.last+1}
+      else if(blockOK&&i===B.first){B.stages.forEach(s=>out.push({s:Object.assign({gm:1},s),alt,part:p}));i=B.last+1}
+      else{out.push({s:eff(stages[i-1],g),alt,part:p});i++}}
+    return out};
+  return expand(D.main,null,null,null)}
+const tot=q=>({n:q.length,km:q.reduce((a,x)=>a+x.s.kmx,0),asc:q.reduce((a,x)=>a+x.s.asc,0),unp:q.reduce((a,x)=>a+x.s.unpx,0)});          // km as fractions: rounded where they are shown
 const days=n=>`${sgn(n)} day${Math.abs(n)===1?'':'s'}`;
 function pin(k,ll,title,popup){const mk=L.marker(ll,{icon:L.divIcon({className:'pin '+k,html:'<i></i>',iconSize:[15,15],iconAnchor:[7,7]}),title,riseOnHover:true});mk.bindPopup(popup,{maxWidth:260});mk.addTo(pins[k]);return mk}
 function showPin(k,ll,mk){if(!map.hasLayer(pins[k]))document.getElementById(tid[k]).click();map.setView(ll,Math.max(map.getZoom(),11));mk.openPopup()}
@@ -164,24 +171,27 @@ function render(){
     btn.onclick=()=>{const was=btn.getAttribute('aria-expanded')==='true';if(open&&open!==toggle)open(false);toggle(!was);open=was?null:toggle;map.closePopup();
       if(!was){if(!map.hasLayer(pins.e))document.getElementById('tE').click();map.fitBounds(L.latLngBounds(H.bus),{padding:[30,30]})}};
     list.appendChild(btn);list.appendChild(panel)}
-  const base=tot(sequence(new Set(),gravel));D.variants.forEach(v=>{const t=tot(sequence(new Set([v.id]),gravel));v._d={km:t.km-base.km,asc:t.asc-base.asc,unp:t.unp-base.unp,n:t.n-base.n};
-    const repl=v.first===v.last?`stage ${v.first}`:`stages ${v.first}–${v.last}`;
-    document.querySelector(`.vb[data-id=${v.id}] .vd`).textContent=`${sgn(v._d.km,'km')} · ${sgn(v._d.asc,'m')} · ${days(v._d.n)}${gravel?` · ${sgn(v._d.unp,'km')} gravel`:''} · replaces ${repl}`});
+  D.variants.forEach(v=>{const base=tot(sequence(new Set(v.of?[v.of]:[]),gravel)),t=tot(sequence(new Set(v.of?[v.of,v.id]:[v.id]),gravel));v._d={km:t.km-base.km,asc:t.asc-base.asc,unp:t.unp-base.unp,n:t.n-base.n};
+    const town=(s,k)=>s.name.split(' – ')[k].split(' (')[0],P=v.of?byId(v.of):null;
+    const repl=`${town((P?P.stages:D.main)[v.first-1],0)} to ${town((P?P.stages:D.main)[v.last-1],1)}${P?` on ${P.title}`:''}`;          // by towns: the numbers in the list move when alternatives are switched
+    document.querySelector(`.vb[data-id=${v.id}] .vd`).textContent=`${sgn(v._d.km,'km')} · ${sgn(v._d.asc,'m')} · ${days(v._d.n)}${gravel?` · ${sgn(v._d.unp,'km')} gravel`:''} · ${v.kind==='side'?`a side trip from ${v.town||town(D.main[v.first-1],0)}`:`replaces ${repl}`}`});
   {const a=tot(sequence(active,true)),b=tot(sequence(active,false));document.querySelector('#gmode .vd').textContent=`${sgn(a.unp-b.unp,'km')} gravel · ${sgn(a.km-b.km,'km')} · ${sgn(a.asc-b.asc,'m')} · ${days(a.n-b.n)}`}
-  D.variants.filter(v=>!active.has(v.id)).forEach(v=>{const g=L.featureGroup();
-    v.stages.forEach(s=>eff(s,gravel).segs.forEach(x=>{if(!x.f)L.polyline(x.c,{color:ALT,weight:3,opacity:.55,dashArray:'2 7'}).addTo(g)}));
+  D.variants.filter(v=>!active.has(v.id)&&(!v.of||active.has(v.of))).forEach(v=>{const g=L.featureGroup();
+    v.stages.forEach(s=>eff(s,gravel).segs.forEach(x=>{if(!x.f)L.polyline(x.c,{color:ALT,weight:3,opacity:.55,dashArray:'2 7',pane:'ghost'}).addTo(g)}));
     g.bindTooltip(`Alternative: ${v.title} (${sgn(v._d.km,'km')}, ${days(v._d.n)}). Click to switch on.`,{sticky:true});
     g.on('click',()=>setVariant(v.id,true));g.addTo(ghost)});
-  const km=seq.reduce((a,x)=>a+x.s.km,0),asc=seq.reduce((a,x)=>a+x.s.asc,0);
-  document.getElementById('sum').textContent=`${seq.length} stages · ${fmt(km)} km · ${fmt(asc)} m climbing · ${seq.reduce((a,x)=>a+x.s.lm.length,0)} landmarks and detours · ${seq.reduce((a,x)=>a+x.s.huts.length,0)} backup cabins · ${fmt(seq.reduce((a,x)=>a+x.s.unp,0))} km gravel. Click a day to open it.`;
+  const km=Math.round(seq.reduce((a,x)=>a+x.s.kmx,0)),asc=seq.reduce((a,x)=>a+x.s.asc,0);
+  document.getElementById('sum').textContent=`${seq.length} stages · ${fmt(km)} km · ${fmt(asc)} m climbing · ${seq.reduce((a,x)=>a+x.s.lm.length,0)} landmarks and detours · ${seq.reduce((a,x)=>a+x.s.huts.length,0)} backup cabins · ${fmt(Math.round(seq.reduce((a,x)=>a+x.s.unpx,0)))} km gravel. Click a day to open it.`;
   document.querySelectorAll('.vb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==='gravel'?gravel:active.has(b.dataset.id)));
   try{const h=[active.size?'v='+[...active].join(','):'',gravel?'g=1':''].filter(Boolean).join('&');history.replaceState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}
 }
-function setVariant(id,on){const v=D.variants.find(v=>v.id===id);
-  if(on){D.variants.forEach(o=>{if(o!==v&&active.has(o.id)&&overlaps(o,v))active.delete(o.id)});active.add(id)}else active.delete(id);
+function setVariant(id,on){const v=byId(id);
+  // an option switches on the alternative it belongs to; whatever replaces the same stages goes off
+  if(on)(v.of?[byId(v.of),v]:[v]).forEach(w=>{D.variants.forEach(o=>{if(o!==w&&active.has(o.id)&&overlaps(o,w))active.delete(o.id)});active.add(w.id)});
+  else active.delete(id);
+  D.variants.forEach(o=>{if(o.of&&!active.has(o.of))active.delete(o.id)});
   render();}
-D.variants.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='vb';b.dataset.id=v.id;b.setAttribute('aria-pressed','false');
-  const repl=v.first===v.last?`stage ${v.first}`:`stages ${v.first}–${v.last}`;
+D.variants.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='vb'+(v.of?' sub':'');b.dataset.id=v.id;b.setAttribute('aria-pressed','false');
   b.innerHTML=`<span class="sw"></span><span><span class="vt">${esc(v.title)}</span><span class="vd"></span><span class="vx">${esc(v.blurb)}</span></span>`;
   b.onclick=()=>setVariant(v.id,!active.has(v.id));vlist.appendChild(b)});
 {const b=document.createElement('button');b.type='button';b.className='vb';b.dataset.id='gravel';b.setAttribute('aria-pressed','false');

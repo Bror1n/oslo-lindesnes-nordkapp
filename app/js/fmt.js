@@ -4,6 +4,8 @@ export const num = v => nf.format(Math.round(v) || 0);                  // "|| 0
 export const km1 = v => (v >= 100 ? nf.format(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(v % 1 === 0 && v >= 10 ? 0 : 1));
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const signed = (v, unit = '') => { const r = Math.round(v) || 0; return (r > 0 ? '+' : r < 0 ? '−' : '±') + nf.format(Math.abs(r)) + (unit ? ' ' + unit : ''); };
+// A stage by its towns, "from – to". A day that ends where it began (a loop out from a town and back) is named by where it goes.
+export const legName = st => (st.from === st.to && st.via ? `${st.from}: ${st.via}` : `${st.from} – ${st.to}`);
 export const plural = (n, one, many) => `${nf.format(n)} ${n === 1 ? one : (many || one + 's')}`;
 
 // Dates are plain "YYYY-MM-DD" strings; noon UTC keeps them clear of time-zone edges.

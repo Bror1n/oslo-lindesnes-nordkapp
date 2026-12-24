@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" creator="rute/tools/build.py (BRouter, OpenStreetMap data)" xmlns="http://www.topografix.com/GPX/1/1">
-<metadata><name>Lysefjord and the North Sea Road, gravel mode</name></metadata>
+<metadata><name>Up Lysefjord to Setesdal, gravel mode</name></metadata>
 <trk><name>01 Lindesnes fyr – Flekkefjord</name>
 <trkseg>
 <trkpt lat="57.98251" lon="7.04676"><ele>37</ele></trkpt>
@@ -6821,7 +6821,7 @@
 <trkpt lat="58.45150" lon="6.00077"><ele>2</ele></trkpt>
 </trkseg>
 </trk>
-<trk><name>03 Egersund – Lauvvik (Jæren)</name>
+<trk><name>03 Egersund – Lauvvik (Jæren coast)</name>
 <trkseg>
 <trkpt lat="58.45150" lon="6.00077"><ele>2</ele></trkpt>
 <trkpt lat="58.45152" lon="6.00079"><ele>2</ele></trkpt>

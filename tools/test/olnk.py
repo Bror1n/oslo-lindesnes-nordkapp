@@ -21,6 +21,9 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from playwright.sync_api import sync_playwright
 
 import tempfile
+# On a machine that is busy with other work the app starts slowly in the test browser. OLNK_PATIENCE=4 waits four
+# times as long for it before a step counts as failed. It changes how long the rig waits, never what is checked.
+PATIENCE = max(1, int(os.environ.get('OLNK_PATIENCE', '1') or 1))
 HERE = os.path.dirname(os.path.abspath(__file__))
 REAL = os.path.abspath(os.path.join(HERE, '..', '..'))          # the site: the folder that holds app/
 ROOT = REAL
@@ -210,7 +213,7 @@ class App:
         """Open the app. hash like '#v=main&g=0&s=12'. The service worker is skipped unless App(sw=True)."""
         q = '' if self.sw else '?nosw'
         self.page.goto(self.base + path + q + hash, wait_until='load')
-        self.page.wait_for_function("document.querySelector('#view') && !document.querySelector('#view .loading')", timeout=20000)
+        self.page.wait_for_function("document.querySelector('#view') && !document.querySelector('#view .loading')", timeout=20000 * PATIENCE)
         if self._gps0:
             self.set_gps(*self._gps0, wait=0)
         if wait_map:
@@ -250,11 +253,11 @@ class App:
     def tap(self, selector, settle=True, **kw):
         """Tap (phone) or click (desktop) the first element that matches a CSS or Playwright selector."""
         loc = self.page.locator(selector).first
-        loc.scroll_into_view_if_needed(timeout=5000)
+        loc.scroll_into_view_if_needed(timeout=5000 * PATIENCE)
         if DEVICES[self.device].get('has_touch'):
-            loc.tap(timeout=5000, **kw)
+            loc.tap(timeout=5000 * PATIENCE, **kw)
         else:
-            loc.click(timeout=5000, **kw)
+            loc.click(timeout=5000 * PATIENCE, **kw)
         if settle:
             self.settle()
         return self

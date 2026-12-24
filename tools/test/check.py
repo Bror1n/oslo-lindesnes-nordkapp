@@ -2,7 +2,16 @@
 import sys, os, json, time, traceback
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import olnk
-from olnk import App
+from olnk import App as _App
+
+
+def App(*a, **k):
+    """Most checks below were written when the inland route was the default. They keep riding that route (it is now the
+    alternative "mountains"), so that their stage numbers and dates stay true. default_route=True gives the app as a new
+    user gets it, on the coast route: the blocks at the end use that."""
+    if not k.pop('default_route', False):
+        st = dict(k.get('state') or {}); st.setdefault('variants', ['mountains']); k['state'] = st
+    return _App(*a, **k)
 ROOT = olnk.SNAP if False else None
 args = sys.argv[1:]
 root = olnk.ROOT if (args and args[0] == 'snap') else olnk.REAL
@@ -38,10 +47,14 @@ def _():
         a.sheet('full'); t = a.text('#view')
         check('totals shown', '3,594' in t and '34,610' in t, t[:200])
         check('39 stage rows', a.page.locator('#view button.row').count() == 39, a.page.locator('#view button.row').count())
-        a.tap('details.alts summary'); a.tap('[data-act=variant][data-id=coast]')
-        check('coast alternative gives 43 stages', a.app_state()['stages'] == 43, a.app_state()['stages'])
-        check('link carries the choice', 'v=coast' in a.app_state()['hash'], a.app_state()['hash'])
-        a.tap('[data-act=variant][data-id=coast]'); a.tap('[data-act=gravel]')
+        check('the list of alternatives is closed until asked for, and names what is on', a.js("() => !document.querySelector('details.alts').open") and 'Over the mountains' in a.text('details.alts summary'), a.text('details.alts summary'))
+        a.tap('details.alts summary'); a.page.wait_for_timeout(200)
+        a.tap('[data-act=variant][data-id=mountains]')
+        check('without the mountain alternative the coast route has 43 stages', a.app_state()['stages'] == 43, a.app_state()['stages'])
+        check('link carries the choice', 'v=main' in a.app_state()['hash'], a.app_state()['hash'])
+        a.tap('[data-act=variant][data-id=mountains]')
+        check('link carries the choice (2)', 'v=mountains' in a.app_state()['hash'], a.app_state()['hash'])
+        a.tap('[data-act=gravel]')
         check('gravel mode gives 40 stages', a.app_state()['stages'] == 40, a.app_state()['stages'])
         a.tap('[data-act=gravel]')
         check('back to 39', a.app_state()['stages'] == 39)
@@ -53,7 +66,7 @@ def _():
 @block('stage view')
 def _():
     with App(device='phone', root=root, out=OUT) as a:
-        a.goto('#v=main&g=0&s=12'); a.sheet('full')
+        a.goto('#v=mountains&g=0&s=12'); a.sheet('full')
         t = a.text('#view')
         check('stage heading', 'Haugastøl – Flåm' in t and 'Stage 12 of 39' in t, t[:160])
         check('profile is drawn', a.js("() => { const c = document.querySelector('.profile canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 400) if (d[i]) n++; return n; }") > 50)
@@ -67,7 +80,7 @@ def _():
         a.tap('[aria-label="Next stage"]'); check('next stage', a.app_state()['stage']['n'] == 13)
         a.tap('[aria-label="Previous stage"]'); check('previous stage', a.app_state()['stage']['n'] == 12)
         a.tap('[data-act=wx]', settle=False)
-        a.page.wait_for_function("document.querySelector('#wx table') || /No forecast|could not|offline/.test((document.querySelector('#wx') || {}).textContent || '')", timeout=20000)
+        a.page.wait_for_function("document.querySelector('#wx table') || /No forecast|could not|offline/.test((document.querySelector('#wx') || {}).textContent || '')", timeout=20000 * olnk.PATIENCE)
         w = a.text('#wx'); check('weather shows a table or says why not', ('°C' in w) or ('No forecast' in w), w[:160])
         txt = 'Book a cabin at Finse'
         a.page.locator('#note').fill(txt); a.page.wait_for_timeout(900)
@@ -86,8 +99,9 @@ def _():
         check('on tour the app opens on today\'s stage', s['stage'] and s['stage']['n'] == 3, s['stage'])
         a.tap('#tabs [data-view=stage]'); a.sheet('full')
         b = a.page.locator('#book li.boat button.body').first; b.scroll_into_view_if_needed(); b.tap()
-        a.page.wait_for_function("(document.querySelector('.depbox') || {}).textContent && !/Looking up/.test(document.querySelector('.depbox').textContent)", timeout=25000)
-        d = a.text('.depbox'); check('departures listed', 'Departures' in d and a.page.locator('.deps li').count() >= 1, d[:200])
+        a.page.wait_for_function("(document.querySelector('.depbox') || {}).textContent && !/Looking up/.test(document.querySelector('.depbox').textContent)", timeout=25000 * olnk.PATIENCE)
+        d = a.text('.depbox'); # (on a day when the live timetable has no boat at all, Christmas Eve for one, the row says so in plain words)
+        check('departures listed, or said to be none', ('Departures' in d and a.page.locator('.deps li').count() >= 1) or 'No departures found in the next 24 hours' in d, d[:200])
 
 @block('plan')
 def _():
@@ -126,7 +140,7 @@ def _():
 @block('measure')
 def _():
     with App(device='phone', root=root, out=OUT) as a:
-        a.goto('#v=main&g=0&s=4'); lat, lon = a.pos_on_route(3, 60)
+        a.goto('#v=mountains&g=0&s=4'); lat, lon = a.pos_on_route(3, 60)
         a.js("async ([lat, lon]) => { const m = (await import('/app/js/map.js')).getMap(); m.jumpTo({ center: [lon, lat], zoom: 11 }); }", [lat, lon]); a.settle(600)
         a.js(EMIT, ['measure-toggle', None]); a.page.wait_for_timeout(200)
         a.tap_map_at(*a.pos_on_route(3, 58.6)); a.tap_map_at(*a.pos_on_route(3, 61.6))
@@ -151,8 +165,10 @@ def _():
 @block('links and backup')
 def _():
     with App(device='phone', root=root, out=OUT) as a:
-        a.goto('#v=coast&g=1&s=9'); s = a.app_state()
-        check('a link opens route choices and stage', s['saved']['variants'] == ['coast'] and s['saved']['gravel'] is True and s['stage']['n'] == 9, (s['saved']['variants'], s['stage']))
+        a.goto('#v=havoysund&g=1&s=9'); s = a.app_state()
+        check('a link opens route choices and stage', s['saved']['variants'] == ['havoysund'] and s['saved']['gravel'] is True and s['stage']['n'] == 9, (s['saved']['variants'], s['stage']))
+        a.page.goto('about:blank'); a.goto('#v=geiranger&g=0'); s = a.app_state()
+        check('a link with an option of an alternative brings the alternative', s['saved']['variants'] == ['mountains', 'geiranger'], s['saved']['variants'])
         a.page.goto('about:blank'); a.goto('#v=nonsense&g=7&s=999'); s = a.app_state(); check('a broken link is cleaned', s['saved']['variants'] == [] and s['sel'] is None, s['hash'])
         a.page.evaluate("() => { Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true }); }")
         a.tap('#tabs [data-view=tools]'); a.sheet('full')
@@ -161,7 +177,7 @@ def _():
         check('backup file', d.get('app') == 'oslo-lindesnes-nordkapp' and 'state' in d)
         with a.page.expect_download() as dl: a.tap('[data-act=gpx-all]', settle=False)
         p2 = os.path.join(OUT, 'route.gpx'); dl.value.save_as(p2); g = open(p2, encoding='utf-8').read()
-        check('GPX of the route', g.count('<trk>') == 39 and '<trkpt' in g, g.count('<trk>'))
+        check('GPX of the route', g.count('<trk>') == a.app_state()['stages'] == 43 and '<trkpt' in g, g.count('<trk>'))          # the broken link above left the default route
         d['state']['notes'] = {'Oslo – Tønsberg': 'restored note'}; json.dump(d, open(p, 'w'))
         a.page.locator('#restorefile').set_input_files(p); a.page.wait_for_timeout(500)
         check('restore asks first', a.app_state()['saved']['notes'].get('Oslo – Tønsberg') != 'restored note' and 'In the file' in a.text('.restore'), a.text('.restore')[:160])
@@ -173,7 +189,7 @@ def _():
 @block('desktop')
 def _():
     with App(device='desktop', root=root, out=OUT) as a:
-        a.goto('#v=main&g=0&s=28')
+        a.goto('#v=mountains&g=0&s=28')
         w = a.js("() => document.getElementById('panel').getBoundingClientRect().width")
         check('panel is a column on the left', 400 < w < 470, w)
         t = a.text('#view'); check('stage 28 starts with the boat', t.find('Bodø – Moskenes') < t.find('Moskenes', t.find('Along the way')) + 40 and 'Bodø – Moskenes' in t)
@@ -184,10 +200,10 @@ def _():
     with App(device='phone', root=root, out=OUT, sw=True) as a:
         a.goto()
         a.page.evaluate("async () => { await navigator.serviceWorker.ready; }")
-        a.page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=40000)
+        a.page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=40000 * olnk.PATIENCE)
         a.page.wait_for_timeout(1500)
         a.offline = 'hard'
-        a.page.reload(wait_until='load'); a.page.wait_for_function("document.querySelector('#view') && !document.querySelector('#view .loading')", timeout=20000)
+        a.page.reload(wait_until='load'); a.page.wait_for_function("document.querySelector('#view') && !document.querySelector('#view .loading')", timeout=20000 * olnk.PATIENCE)
         a.sheet('full'); check('starts with no network', a.page.locator('#view button.row').count() == 39, a.text('#view')[:120])
         a.page.locator('#view button.row').nth(4).tap(); a.page.wait_for_timeout(600)
         check('stage and road book offline', a.page.locator('#book > li').count() > 5 and a.app_state()['stage']['n'] == 5)
@@ -213,7 +229,7 @@ def _():
         a.tap('#tabs [data-view=info]'); a.page.wait_for_timeout(400); info = a.text('#view')
         check('info: bike shops and time on board', 'Bike shops on your route' in info and '3 h 15' in info, info[:120])
     with App(device='phone', root=root, out=OUT) as a:
-        a.goto('#v=main&g=0&s=39'); a.sheet('full'); a.page.wait_for_timeout(600)
+        a.goto('#v=mountains&g=0&s=39'); a.sheet('full'); a.page.wait_for_timeout(600)
         check('subsea tunnel in the figures', '1,280' in a.text('.facts') and 'under the sea' in a.text('#book'), a.text('.facts'))
         check('descents and climbs listed', 'Climb of 220 m' in a.text('#book'), a.text('#book')[:200])
         a.sheet('peek')
@@ -289,7 +305,7 @@ def _():
 @block('second review round: links, restore, start-up')
 def _():
     with App(device='phone', root=root, out=OUT, tour=True) as a:
-        a.goto('#v=coast&g=0&d=2027-07-10&r=Bergen'); a.page.wait_for_timeout(2500)
+        a.goto('#v=main&g=0&d=2027-07-10&r=Bergen'); a.page.wait_for_timeout(2500)
         # asked in a message (which goes by itself after a while, and then gives way to the next one) and kept until it is answered
         kept = a.js("async () => { const { A } = await import('/app/js/app.js'); return A.planOffer; }")
         check('a plan link: the offer of its dates is not lost to another message', kept and kept['start'] == '2027-07-10' and kept['rest'] == ['Bergen'], kept)
@@ -303,7 +319,7 @@ def _():
         a.goto(); a.sheet('full'); a.tap('#tab-tools')
         a.page.fill('#planlink', 'https://example.org/app/#v=geiranger&g=1&d=2027-07-09&r=Lom%7CTrondheim'); a.page.dispatch_event('#planlink', 'change'); a.page.wait_for_timeout(800)
         s = a.app_state()
-        check('a pasted plan link sets the route and offers the dates', s['saved']['variants'] == ['geiranger'] and s['saved']['gravel'] is True and 'has its own dates' in a.text('#toast'), [s['saved']['variants'], a.text('#toast')])
+        check('a pasted plan link sets the route and offers the dates', s['saved']['variants'] == ['mountains', 'geiranger'] and s['saved']['gravel'] is True and 'has its own dates' in a.text('#toast'), [s['saved']['variants'], a.text('#toast')])
         p = os.path.join(OUT, 'other-phone.json')
         json.dump({'app': 'oslo-lindesnes-nordkapp', 'saved': 'last week', 'state': {'maps': {'Oslo – Tønsberg': {'b': 'topo', 'd': '2027-07-01', 'n': 900, 'f': 0}}, 'text': 1.3}}, open(p, 'w'))
         a.page.locator('#restorefile').set_input_files(p); a.page.wait_for_timeout(500)
@@ -319,8 +335,143 @@ def _():
         check('the app\'s own address from yesterday opens today\'s stage', h.endswith('s=9') and s['stage']['n'] == 10, [h, s['stage']])
         a.sheet('full'); a.tap('#tab-info'); a.page.wait_for_timeout(300)
         a.page.goto('about:blank')                       # a fresh start on the link, not only a new part after the #
-        a.goto('#v=main&g=0&s=20'); s = a.app_state()
+        a.goto('#v=mountains&g=0&s=20'); s = a.app_state()
         check('a link to a stage wins over the tab that was open', s['view'] == 'stage' and s['stage']['n'] == 20, [s['view'], s['stage']])
+        check('no errors', not errs(a), errs(a)[:3])
+
+@block('check of the fixes: the plan offer, the position lines')
+def _():
+    import urllib.parse
+    OFFER = "async () => { const { A } = await import('/app/js/app.js'); return A.planOffer; }"
+    with App(device='phone', root=root, out=OUT, tour=True) as a:
+        a.goto()
+        link = a.js("async () => { const { planLink } = await import('/app/js/state.js'); const P = await import('/app/js/plan.js'); return planLink(P.startDate(), P.restList()); }")
+        a.page.goto('about:blank'); a.goto(link[link.index('#'):]); a.page.wait_for_timeout(1500)
+        check('a link to the very same plan offers nothing', a.js(OFFER) is None, a.js(OFFER))
+        a.page.goto('about:blank'); a.goto('#' + link.split('#')[1].split('&d=')[0] + '&d=2027-07-06&r=' + urllib.parse.quote('Trondheim|Nowhere')); a.page.wait_for_timeout(1500)
+        o = a.js(OFFER)
+        check('other dates are offered, and a town that is on no route is left out', o and o['start'] == '2027-07-06' and o['rest'] == ['Trondheim'], o)
+        a.sheet('full'); a.tap('#tab-plan'); a.page.wait_for_timeout(600)
+        r = a.js("() => { const v = document.getElementById('view'), b = v.querySelector('.restore'); const br = b.getBoundingClientRect(), vr = v.getBoundingClientRect(); return [v.scrollTop, br.top >= vr.top - 2 && br.bottom <= vr.bottom]; }")
+        check('the Plan tab opens on the offer, also with a stage open', r[0] == 0 and r[1], r)
+        a.tap('#view [data-act=plan-keep]', settle=False); a.page.wait_for_timeout(500)
+        check('"Keep mine" takes the offer and its message away', a.js(OFFER) is None and (a.js("() => document.getElementById('toast').hidden") or 'own dates' not in a.text('#toast')), a.text('#toast'))
+        check('no errors', not errs(a), errs(a)[:3])
+    with App(device='phone', root=root, out=OUT, tour=True) as a:
+        a.goto(); a.js(EMIT, ['locate', None]); a.ride_to(8, 10, speed=5, accuracy=8); a.page.wait_for_timeout(900)
+        a.sheet('full'); a.tap('#tab-tools'); a.page.wait_for_timeout(400)
+        a.js("() => { window.__b = document.querySelector('#gpswhere button'); window.__b.focus(); }")
+        a.ride_to(8, 14, speed=5, accuracy=900); a.page.wait_for_timeout(900)
+        check('the position line follows after its button was pressed, and the button stays the same element', 'within 900 m' in a.text('#gpswhere') and a.js("() => window.__b === document.querySelector('#gpswhere button')"), a.text('#gpswhere'))
+        f = a.js("async () => { const { A } = await import('/app/js/app.js'); const f = A.seq[9].st.ferries[0]; return [f.a[0], f.a[1]]; }")
+        a.tap('[data-act=sos]'); a.set_gps(f[0], f[1], accuracy=10); a.page.wait_for_timeout(900); t = a.text('#soswhere')
+        check('at a quay the emergency card names the boat, not a distance along the stage', 'At the ferry quay in' in t and 'km from' not in t, t[:300])
+        check('no errors', not errs(a), errs(a)[:3])
+
+@block('the coast as the default route, and options of an alternative')
+def _():
+    with App(device='phone', root=root, out=OUT, default_route=True) as a:
+        a.goto(); a.sheet('full'); t = a.text('#view'); s = a.app_state()
+        check('a new user gets the coast route: 43 stages', s['stages'] == 43 and s['saved']['variants'] == [] and a.page.locator('#view button.row').count() == 43, [s['stages'], s['saved']['variants']])
+        st = a.stages()
+        check('through Bergen and along the west coast to Trondheim', [x['name'] for x in st][11] == 'Våge – Bergen' and st[22]['name'] == 'Krokstadøra – Trondheim' and st[42]['name'] == 'Repvåg – Nordkapp', [x['name'] for x in st][10:13])
+        check('totals of the default route', '3,89' in t and '43' in t, t[:260])
+        a.tap('details.alts summary'); t = a.text('details.alts')
+        check('the mountain route is offered as an alternative, with its options under it', 'Over the mountains' in t and a.page.locator('details.alts .sw.opt').count() == 3 and 'Havøysund' in t, t[:400])
+        # an option switches its alternative on with it
+        a.tap('[data-act=variant][data-id=geiranger]', settle=False); a.page.wait_for_timeout(700); s = a.app_state()
+        check('an option brings the alternative it belongs to', s['saved']['variants'] == ['mountains', 'geiranger'] and s['stages'] == 43, [s['saved']['variants'], s['stages']])
+        check('and says so', 'was switched on too' in a.text('#toast'), a.text('#toast'))
+        names = [x['name'] for x in a.stages()]
+        check('the route then goes over the mountains and by Geiranger', 'Haugastøl – Flåm (Rallarvegen)' in names and 'Lom – Geiranger' in names and 'Våge – Bergen' not in names, names[5:9])
+        # the alternative off: its options go with it
+        a.tap('[data-act=variant][data-id=mountains]', settle=False); a.page.wait_for_timeout(700); s = a.app_state()
+        check('switching the alternative off takes its options with it', s['saved']['variants'] == [] and s['stages'] == 43, [s['saved']['variants'], s['stages']])
+        # gravel mode on the default route has no mountain gravel days; with the mountain route it has
+        a.tap('[data-act=gravel]'); n1 = a.app_state()['stages']
+        a.tap('[data-act=variant][data-id=mountains]', settle=False); a.page.wait_for_timeout(700); n2 = a.app_state()['stages']
+        check('the four gravel days belong to the mountain route', n1 == 43 and n2 == 40, [n1, n2])
+        check('no errors', not errs(a), errs(a)[:3])
+    with App(device='phone', root=root, out=OUT, default_route=True, tour=True) as a:
+        a.goto(); s = a.app_state()
+        check('on tour the default route opens on its stage of the day', s['stage'] and s['stage']['n'] == 9 and s['stage']['name'].startswith('Lauvvik'), s['stage'])
+        a.sheet('full'); a.page.wait_for_timeout(2500); t = a.text('#todaybox')
+        check('the day has its boat', 'boat' in t and 'Lauvvik – Oanes' in t, t[:300])
+        check('no errors', not errs(a), errs(a)[:3])
+    # choices saved by the earlier version: the old "coast" is the default now, and an option brings the mountain route
+    with App(device='phone', root=root, out=OUT, default_route=True, state={'variants': ['coast']}) as a:
+        a.goto(); s = a.app_state()
+        check('a saved "coast" becomes the default route', s['stages'] == 43 and s['saved']['variants'] == [], [s['stages'], s['saved']['variants']])
+    with App(device='phone', root=root, out=OUT, default_route=True, state={'variants': ['nigardsbreen']}) as a:
+        a.goto(); s = a.app_state()
+        check('a saved option keeps its route', s['saved']['variants'] == ['mountains', 'nigardsbreen'] and s['stages'] == 39, [s['stages'], s['saved']['variants']])
+        check('no errors', not errs(a), errs(a)[:3])
+
+@block('more optional routes: the list, switching, side trips, fallbacks')
+def _():
+    VAR = "async ([id, on, say]) => { const { bus } = await import('/app/js/bus.js'); bus.emit('variant', { id, on, say }); }"
+    with App(device='phone', root=root, out=OUT, default_route=True) as a:
+        a.goto(); a.sheet('full'); a.tap('details.alts summary'); a.page.wait_for_timeout(300)
+        caps = a.js("() => [...document.querySelectorAll('details.alts .altgrp')].map(e => e.textContent)")
+        check('the alternatives stand under the stretch of the route they belong to', caps == ['Lindesnes to Bergen', 'Bergen to Trondheim', 'Trondheim to Bodø', 'Lofoten to Nordkapp', 'If a boat does not sail'], caps)
+        ids = a.js("() => [...document.querySelectorAll('details.alts .sw:not(.opt)')].map(e => e.dataset.id)")
+        check('the mountain route first, then south to north, the fallbacks last', ids[0] == 'mountains' and ids.index('lista') < ids.index('hjorundfjord') < ids.index('vega') < ids.index('lofoten') < ids.index('stamsund') and ids[-3:] == ['stamsund', 'harstad', 'risoyhamn'], ids)
+        t = a.text('details.alts')
+        check('a side trip says where it leaves from', 'A side trip from Lauvvik and back there' in t and 'A side trip from Åheim and back there' in t and 'A side trip from Sortland and back there' in t, [x for x in t.split('\n') if 'side trip' in x][:3])
+        check('an option says what its figures are compared with', 'compared with Over the mountains' in t)
+        # a side trip keeps every stage of the default
+        a.tap('[data-act=variant][data-id=lysevegen]', settle=False); a.page.wait_for_timeout(700)
+        names = [x['name'] for x in a.stages()]
+        check('the Lysefjord side trip adds two days and leaves nothing out', len(names) == 45 and names[8:11] == ['Lysebotn – Sinnes (Lysevegen)', 'Sinnes – Lauvvik (Hunnedalen)', 'Lauvvik – Hjelmeland (Ryfylke)'] and names.count('Lauvvik – Hjelmeland (Ryfylke)') == 1, names[7:12])
+        # a loop day is named by where it goes
+        a.tap('[data-act=variant][data-id=vestkapp]', settle=False); a.page.wait_for_timeout(700)
+        rows = a.js("() => [...document.querySelectorAll('#view button.row .nm')].map(e => e.textContent)")
+        check('a loop day is named by where it goes', 'Åheim: Vestkapp and back' in rows and 'Åheim – Åheim' not in rows, [r for r in rows if 'heim' in r])
+        # the mountain route with an option on, then an alternative on the same stretch: both go, and it says so
+        a.tap('[data-act=variant][data-id=geiranger]', settle=False); a.page.wait_for_timeout(700)
+        s = a.app_state()['saved']['variants']
+        check('an option brings the mountain route, and the side trips on its stretch go', 'mountains' in s and 'geiranger' in s and 'lysevegen' not in s and 'vestkapp' not in s, s)
+        a.tap('[data-act=variant][data-id=runde]', settle=False); a.page.wait_for_timeout(700)
+        s = a.app_state()['saved']['variants']; msg = a.text('#toast')
+        check('an alternative on the same stretch switches the mountain route and its option off', s == ['runde'], s)
+        check('and the message names both', 'Over the mountains' in msg and 'Geiranger' in msg and 'switched off' in msg.lower().replace('switched off 2', 'switched off'), msg)
+        # the two ways round the Andenes ferry replace the same stage: one at a time
+        a.tap('[data-act=variant][data-id=risoyhamn]', settle=False); a.page.wait_for_timeout(600)
+        names = [x['name'] for x in a.stages()]
+        check('the fallback from Andenes comes after the stage to Andenes', names[names.index('Sortland – Andenes') + 1] == 'Andenes – Risøyhamn', names[names.index('Sortland – Andenes'):][:3])
+        a.tap('[data-act=variant][data-id=harstad]', settle=False); a.page.wait_for_timeout(600)
+        s = a.app_state()['saved']['variants']
+        check('the two fallbacks for the same boat are not on together', 'harstad' in s and 'risoyhamn' not in s, s)
+        check('no errors', not errs(a), errs(a)[:3])
+    with App(device='phone', root=root, out=OUT, default_route=True) as a:
+        a.goto()
+        # from the map: the figures are what the switch does to the trip as it is
+        before = a.app_state()['stages']
+        info = a.js("async () => { const V = await import('/app/js/views.js'); return V.switchText('lysefjord'); }")
+        a.js(VAR, ['lysefjord', True, True]); a.page.wait_for_timeout(800)
+        msg = a.text('#toast'); after = a.app_state()['stages']
+        # (the option alone adds 111 km and two days to the mountain route; with that route coming on too the trip gets shorter)
+        check('switched on from the map, an option gives the figures of what really changes', info.startswith('−') and '−2 days' in info and info in msg and 'was switched on too' in msg and after == before - 2, [info, msg, before, after])
+        # an Undo of an earlier switch is withdrawn by a later one
+        a.js(VAR, ['havoysund', True, True]); a.page.wait_for_timeout(500)
+        a.js(VAR, ['vega', True, False]); a.page.wait_for_timeout(13500)
+        check('a later switch withdraws the Undo of an earlier one', a.js("() => document.getElementById('toast').hidden") or 'Undo' not in a.text('#toast'), a.text('#toast'))
+        # with the mountain route on, the coast is still found, with the way back
+        a.sheet('full'); a.tap('#tab-route'); a.page.fill('#find', 'Bergen'); a.page.wait_for_timeout(500)
+        t = a.text('#found')
+        check('a town on the stretch that was replaced is found, and says so', 'Bergen' in t and 'is switched on instead' in t, t[:300])
+        check('no errors', not errs(a), errs(a)[:3])
+    # a choice saved before the coast was the default, opened at the address the old version wrote
+    with App(device='phone', root=root, out=OUT, default_route=True, state={'variants': ['coast']}) as a:
+        a.goto('#v=coast&g=0'); a.page.wait_for_timeout(1800)
+        check('an old saved choice at its own old address gets no "another choice of route"', a.js("() => document.getElementById('toast').hidden") or 'another choice' not in a.text('#toast'), a.text('#toast'))
+    with App(device='phone', root=root, out=OUT, default_route=True, tour=True) as a:
+        a.goto(); a.sheet('full'); a.page.wait_for_timeout(1500)
+        rows = a.js("() => [...document.querySelectorAll('#book li .t')].slice(0, 3).map(e => e.textContent.trim())")
+        check('a stage that starts on a boat starts riding at the landing quay, by name', any(r.startswith('Oanes') for r in rows) and not any(r == 'Lauvvik' for r in rows), rows)
+        a.goto('#v=&g=0&s=32'); a.page.wait_for_timeout(1200)
+        t = a.text('#view')
+        check('the Nappstraum tunnel is said to be closed to bikes while it is rebuilt', 'Nappstraum tunnel' in t and 'closed to bikes' in t and 'driven through' in t, t[:400])
         check('no errors', not errs(a), errs(a)[:3])
 
 bad = [r for r in results if not r[1]]

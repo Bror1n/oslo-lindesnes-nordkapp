@@ -13,7 +13,7 @@ export const stale = () => !!A.gps && (A.track === 'error' || (tracking() && Dat
 const far = farText;
 // Off the route: only said when the position is good enough to know, and never on a boat.
 // (What it is comes before the name: the name of an alternative can be long, and a narrow line cuts off its end.)
-export const offRoute = g => (g.alt ? `on an alternative that is switched off: ${g.alt.title}` : g.off > 150 && !g.rough && !g.ferry ? `${far(g.off)} off the route` : '');
+export const offRoute = g => (g.alt ? (g.alt.back ? `on ${g.alt.title}, where “${g.alt.by}” is switched on` : `on an alternative that is switched off: ${g.alt.title}`) : g.off > 150 && !g.rough && !g.ferry ? `${far(g.off)} off the route` : '');
 // Riding a stage on another day than the plan has it. Only said to a rider who is under way on the stage: not to one
 // who has arrived, stands at a quay or by the first houses, and never on a rest day.
 export function offPlan() {

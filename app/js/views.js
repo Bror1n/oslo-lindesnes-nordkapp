@@ -1,10 +1,10 @@
 // The panel: Route, Plan, Tools and Info tabs. (The Stage tab lives in stageview.js.)
 import { A, isSheet } from './app.js';
 import { S, save, exportState, importState, readBackup, snapshot, putBack, isYmd, planLink, readHash } from './state.js';
-import { D, P, sequence, totals, overlaps, stagePois } from './data.js';
+import { D, P, sequence, totals, overlaps, tidyVariants, stagePois } from './data.js';
 import { weekText } from './hours.js';
 import { bus } from './bus.js';
-import { esc, num, signed, plural, dShort, dDay, dWk, dLong, hm, hours, addDays, download, toDate, todayYmd, daysBetween, mins, seaText, IOS } from './fmt.js';
+import { esc, num, signed, plural, dShort, dDay, dWk, dLong, hm, hours, addDays, download, toDate, todayYmd, daysBetween, mins, seaText, IOS, legName } from './fmt.js';
 import { startDate, restSet, restList, restCount, rideHours, daylight, calendar, dayClock, seasonNotes, altaVisit } from './plan.js';
 import { find } from './search.js';
 import { iconUrl } from './icons.js';
@@ -51,11 +51,12 @@ export function render() {
   A.left = null;
   const key = viewKey(), mark = focusMark(root);
   ({ route: renderRoute, stage: renderStage, plan: renderPlan, tools: renderTools, info: renderInfo })[A.view](root);
-  const top = key === lastKey ? cur : key.startsWith('stage:') ? 0 : tops[key] || 0;
+  // dates from a link wait for an answer at the top of the Plan tab: opened while they wait, the tab shows them
+  const offer = key === 'plan' && key !== lastKey && !!A.planOffer;
+  const top = offer ? 0 : key === lastKey ? cur : key.startsWith('stage:') ? 0 : tops[key] || 0;
   if (peek) { A.peek = { key, top }; root.scrollTop = 0; } else root.scrollTop = top;
   // a list that is opened with a stage chosen shows that stage
-  if (!peek && key === 'plan' && A.planOffer) root.scrollTop = 0;          // dates from a link wait for an answer at the top
-  else if (!peek && key !== lastKey && (key === 'route' || key === 'plan')) {
+  if (!peek && !offer && key !== lastKey && (key === 'route' || key === 'plan')) {
     const row = root.querySelector('[aria-current=true]');
     if (row) { const r = row.getBoundingClientRect(), v = root.getBoundingClientRect(); if (r.top < v.top + 40 || r.bottom > v.bottom) row.scrollIntoView({ block: 'center' }); }
   }
@@ -74,7 +75,9 @@ const days = n => `${signed(n)} ${Math.abs(n) === 1 ? 'day' : 'days'}`;
 // ---------- Route ----------
 function variantDelta(v) {
   const known = id => D.variants.find(x => x.id === id);
-  const others = S.variants.filter(id => id !== v.id && known(id) && !overlaps(known(id), v));
+  // weighed against the same choice without it; an option of an alternative is weighed with that alternative on
+  let others = S.variants.filter(id => id !== v.id && known(id) && !overlaps(known(id), v));
+  if (v.of && !others.includes(v.of)) others = others.filter(id => !overlaps(known(id), known(v.of))).concat(v.of);
   const sa = sequence([...others, v.id], S.gravel), sb = sequence(others, S.gravel);
   const a = totals(sa), b = totals(sb);
   // days on the calendar, not stages: a rest day can come or go with the towns the alternative passes
@@ -92,7 +95,7 @@ function todayLine() {
   const rest = cal.slice(k + 1).find(x => x.type === 'rest' && !(c.type === 'rest' && x.after === c.after)), toRest = rest ? daysBetween(today, rest.date) : 0;
   const prog = `<div class="progress" role="img" aria-label="${Math.round(100 * done / all)} per cent of the distance is behind you"><i style="width:${(100 * done / all).toFixed(1)}%"></i></div><p class="today plain">Day ${k + 1} of ${cal.length}. ${num(done)} km behind you, ${num(all - done)} km to ${esc(A.seq[A.seq.length - 1].st.to)}.${
     rest ? ` Rest day in ${esc(rest.after.st.to)} ${toRest === 1 ? 'tomorrow' : 'in ' + toRest + ' days'}.` : ''}</p>`;
-  if (c.type === 'ride') return go(c.it, `<b>Today:</b> stage ${c.it.n}, ${esc(c.it.st.from)} – ${esc(c.it.st.to)}, ${Math.round(c.it.st.km)} km`) + prog;
+  if (c.type === 'ride') return go(c.it, `<b>Today:</b> stage ${c.it.n}, ${esc(legName(c.it.st))}, ${Math.round(c.it.st.km)} km`) + prog;
   // a rest day: the line opens the rest-day screen. The next riding day is tomorrow only on the last rest day in a town.
   const nx = cal.slice(k + 1).find(x => x.type === 'ride');
   return `<button type="button" class="today" data-act="today"><b>Today:</b> rest day in ${esc(c.after.st.to)}${c.of > 1 ? ` (${c.nth} of ${c.of})` : ''}.${
@@ -108,10 +111,29 @@ function foundHtml(q) {
   return hits.map((e, k) => `<button type="button" class="hit" data-act="found" data-k="${k}">${icon(e)}<span class="t">${esc(e.t)}</span><span class="x">${esc(e.sub)}</span></button>`).join('');
 }
 // What an alternative adds or takes away, in a line: "+329 km, +3,900 m, +4 days, +14 ferries".
-export function variantText(v) {
-  const d = variantDelta(v);
-  return `${signed(d.km, 'km')}, ${signed(d.asc, 'm')} climbing, ${days(d.days)}${Math.abs(d.unp) >= 1 ? `, ${signed(d.unp, 'km')} gravel` : ''}${
-    d.fer ? `, ${signed(d.fer)} ${Math.abs(d.fer) === 1 ? 'ferry' : 'ferries'}` : ''}${d.bus ? `, ${signed(d.bus)} bus` : ''}${Math.abs(d.tun) >= 3 ? `, ${signed(d.tun)} tunnels` : ''}`;
+const deltaText = d => `${signed(d.km, 'km')}, ${signed(d.asc, 'm')} climbing, ${days(d.days)}${Math.abs(d.unp) >= 1 ? `, ${signed(d.unp, 'km')} gravel` : ''}${
+  d.fer ? `, ${signed(d.fer)} ${Math.abs(d.fer) === 1 ? 'ferry' : 'ferries'}` : ''}${d.bus ? `, ${signed(d.bus)} bus` : ''}${Math.abs(d.tun) >= 3 ? `, ${signed(d.tun)} tunnels` : ''}`;
+// What an alternative adds, against the stretch it takes the place of (an option: against the alternative it belongs to).
+export function variantText(v) { return deltaText(variantDelta(v)); }
+// What switching an alternative on does to the list of choices: the alternative it is an option of comes on with it,
+// and whatever replaces the same stages goes off, together with its own options.
+// -> { list, parent (the alternative that comes on with it, or null), off: [ids that go off] }
+export function switchOn(id, list = S.variants) {
+  const find = x => D.variants.find(q => q.id === x), v = find(id), off = [];
+  let out = list.filter(o => find(o));
+  if (!v) return { list: tidyVariants(out), parent: null, off };
+  const parent = v.of && !out.includes(v.of) ? find(v.of) : null;
+  for (const w of parent ? [parent, v] : [v]) {
+    const c = out.filter(o => o !== w.id && overlaps(find(o), w));
+    out = out.filter(o => { const gone = c.includes(o) || c.includes(find(o).of); if (gone && !off.includes(o)) off.push(o); return !gone; });
+    if (!out.includes(w.id)) out.push(w.id);
+  }
+  return { list: tidyVariants(out), parent, off };
+}
+// The same in figures: what a tap on "Switch it on" does to the trip as it is now.
+export function switchText(id) {
+  const sa = sequence(switchOn(id).list, S.gravel), a = totals(sa), b = totals(A.seq);
+  return deltaText({ km: a.km - b.km, asc: a.asc - b.asc, days: calendar(sa).length - A.cal.length, unp: a.unp - b.unp, fer: a.ferries - b.ferries, bus: a.buses - b.buses, tun: a.tunnels - b.tunnels });
 }
 function renderRoute(root) {
   const t = totals(A.seq), cal = A.cal;
@@ -134,25 +156,43 @@ function renderRoute(root) {
       st.unp >= 1 ? `<span class="chip gravel">${Math.round(st.unp)} km gravel</span>` : '',
       nBoat ? `<span class="chip ferry">${plural(nBoat, 'ferry', 'ferries')}</span>` : '', nBus ? `<span class="chip ferry">${plural(nBus, 'bus', 'buses')}</span>` : '',
       it.date === today ? '<span class="chip now">today</span>' : '', S.notes[st.name] ? '<span class="chip">note</span>' : '',
-      it.alt ? '<span class="chip">alternative</span>' : '', it.gm && !it.alt ? '<span class="chip">rerouted</span>' : '',
+      it.alt ? '<span class="chip">alternative</span>' : '', it.gm ? '<span class="chip">rerouted</span>' : '',
       S.done[st.name] ? '<span class="chip done">ridden</span>' : ''].filter(Boolean).join('');
     list += `<button type="button" class="row${it.alt ? ' alt' : ''}${S.done[st.name] ? ' done' : ''}" data-act="select" data-i="${k}" data-fly="1" data-open="1"${A.sel === k ? ' aria-current="true"' : ''}>
-      <span class="num">${it.n}</span><span class="nm">${esc(st.from)} – ${esc(st.to)}</span>
+      <span class="num">${it.n}</span><span class="nm">${esc(legName(st))}</span>
       <svg class="spark" viewBox="0 0 64 28" preserveAspectRatio="none" aria-hidden="true"><path d="${sparkPath(st)}" fill="currentColor"/></svg>
       <span class="nums"><b>${Math.round(st.km)}</b> km<br><b>${num(st.asc)}</b> m</span>
       <span class="meta">${chips}</span></button>`;
     const rd = restAfter.get(it);
     if (rd) list += `<div class="restrow">${rd.length === 1 ? `Rest day in ${esc(st.to)}, ${esc(dShort(rd[0]))}` : `${rd.length} rest days in ${esc(st.to)}, ${esc(dShort(rd[0]))} to ${esc(dShort(rd[rd.length - 1]))}`}</div>`;
   });
-  const alts = D.variants.map(v => {
-    const on = S.variants.includes(v.id), d = variantDelta(v);
-    const repl = v.first === v.last ? `stage ${v.first}` : `stages ${v.first} to ${v.last}`;
-    return `<button type="button" class="sw" data-act="variant" data-id="${v.id}" aria-pressed="${on}"><span class="knob"></span><span>
+  // An alternative says which stretch it takes the place of, by its towns (stage numbers move when alternatives are switched).
+  // The options of an alternative stand under it, a step in.
+  const altRow = v => {
+    const on = S.variants.includes(v.id), parent = v.of ? D.variants.find(x => x.id === v.of) : null;
+    const base = parent ? parent.stages : D.main, a = base[v.first - 1], b = base[v.last - 1];
+    // (a side trip leaves a town and comes back to it: it takes the place of nothing)
+    const instead = v.kind === 'side' ? `A side trip from ${esc(v.town || a.from)} and back there. Nothing of the route is left out.`
+      : `Instead of ${v.first === v.last ? `the stage ${esc(a.from)} – ${esc(a.to)}` : `the stages from ${esc(a.from)} to ${esc(b.to)}`}${parent ? ` on ${esc(parent.title)}` : ''}.`;
+    // what else a tap on it would change: said in words, because the figures are those of the alternative alone
+    const title = o => D.variants.find(x => x.id === o).title, goes = on ? [] : switchOn(v.id).off.filter(o => !D.variants.find(x => x.id === o).of).map(title);
+    return `<button type="button" class="sw${parent ? ' opt' : ''}" data-act="variant" data-id="${v.id}" aria-pressed="${on}"><span class="knob"></span><span>
       <span class="t">${esc(v.title)}</span>
-      <span class="delta">${variantText(v)}</span>
-      <span class="d">${esc(v.blurb)} Replaces main ${repl}.</span></span></button>
-      ${on && v.notes.length ? `<ul class="note info">${v.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}`;
-  }).join('');
+      <span class="delta">${variantText(v)}${parent ? ` <span class="vs">compared with ${esc(parent.title)}</span>` : ''}</span>
+      <span class="d">${esc(v.blurb)} ${instead}${parent && !S.variants.includes(parent.id) ? ` Switching it on also switches on ${esc(parent.title)}.` : ''}${
+        goes.length ? ` Switching it on switches off ${esc(goes.join(' and '))}, which ${goes.length === 1 ? 'replaces' : 'replace'} the same stages.` : ''}</span></span></button>`;
+  };
+  const altNotes = v => (S.variants.includes(v.id) && v.notes.length ? `<ul class="note info">${v.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : '');
+  // an alternative with its own notes, then its options (each with its notes when it is on)
+  const block = v => altRow(v) + altNotes(v) + D.variants.filter(c => c.of === v.id).map(c => altRow(c) + altNotes(c)).join('');
+  // They stand in the order of the route, under the stretch of it they belong to. One that spans several stretches
+  // stands first, and what to ride when a boat does not sail comes last.
+  const tops = D.variants.filter(v => !v.of).slice().sort((x, y) => x.first - y.first || y.last - x.last), stretches = D.altGroups || [];
+  const grp = v => (v.kind === 'fallback' ? 'fb' : stretches.findIndex(g => v.first >= g.first && v.last <= g.last));
+  let alts = tops.filter(v => grp(v) === -1).map(block).join('');
+  stretches.forEach((g, k) => { const its = tops.filter(v => grp(v) === k); if (its.length) alts += `<h3 class="altgrp">${esc(g.name)}</h3>${its.map(block).join('')}`; });
+  const spare = tops.filter(v => grp(v) === 'fb');
+  if (spare.length) alts += `<h3 class="altgrp">If a boat does not sail</h3>${spare.map(block).join('')}`;
   const q = (A.find || '').trim();
   root.innerHTML = `
     <div class="h"><h2>Oslo – Lindesnes – Nordkapp</h2><span class="aside">${esc(dDay(first))} to ${esc(dDay(last))} ${last.slice(0, 4)}</span></div>
@@ -169,7 +209,10 @@ function renderRoute(root) {
       <span class="delta">${signed(g1.unp - g0.unp, 'km')} gravel, ${signed(g1.km - g0.km, 'km')}, ${signed(g1.asc - g0.asc, 'm')}, ${days(gdays)}</span>
       <span class="d">Moves the route onto gravel roads where that makes sense, also on the alternatives you switch on.</span></span></button>
     ${S.gravel ? `<ul class="note info">${gravelNotes().map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
-    <details class="alts"${S.variants.length || A.altsOpen ? ' open' : ''}><summary><span class="sm"><span>Alternative routes</span><span class="aside">${S.variants.length ? S.variants.length + ' on' : 'none on'}</span></span></summary>${alts}</details>
+    <details class="alts"${A.altsOpen ? ' open' : ''}><summary><span class="sm"><span>Alternative routes</span><span class="aside">${S.variants.length ? S.variants.length + ' on' : 'none on'}</span></span>${
+      // the list is long, so it opens only when asked: closed, it names what is switched on
+      D.variants.filter(v => S.variants.includes(v.id)).map(v => `<span class="onlist">${esc(v.title)}</span>`).join('')}</summary>
+      <p class="altintro">Optional routes, from south to north. Each takes the place of a stretch of the route, or is a side trip from it. The figures say what it adds.</p>${alts}</details>
     ${list}</div>`;
   const det = root.querySelector('.alts');
   det.addEventListener('toggle', () => { A.altsOpen = det.open; });
@@ -195,7 +238,7 @@ function restoreHtml() {
   const r = A.restore;
   if (!r) return '';
   const c = r.state, n = o => Object.keys(o || {}).length;
-  const route = s => `${s.gravel ? 1 : 0}|${s.variants.slice().sort().join()}`;
+  const route = s => `${s.gravel ? 1 : 0}|${tidyVariants(s.variants || []).slice().sort().join()}`;          // (a file from before the coast was the default names it differently)
   const line = (s, label, extra = '') => `${label}: ${plural(n(s.notes), 'note')}, ${plural(n(s.done), 'ridden stage')}, start ${esc(dShort(s.start || D.startDefault))}${extra}`;
   const newNotes = Object.keys(c.notes).filter(k => !S.notes[k]).length, newDone = Object.keys(c.done).filter(k => !S.done[k]).length, newTodo = Object.keys(c.todo || {}).filter(k => !S.todo[k]).length;
   return `<div class="restore" role="group" aria-label="Restore a backup">
@@ -205,8 +248,9 @@ function restoreHtml() {
     <p class="small muted" style="margin:8px 0 0">Adding brings ${plural(newNotes, 'note')}, ${plural(newDone, 'ridden mark')} and ${plural(newTodo, 'ticked errand')} that this device does not have, and changes nothing else. Replacing also takes the file's dates, route and settings. Saved maps stay as they are on this device either way.</p></div>`;
 }
 function gravelNotes() {
-  const block = A.seq.some(it => String(it.st.id).startsWith('gb'));
-  const over = D.variants.filter(v => S.variants.includes(v.id) && overlaps(v, { first: D.gblock.first, last: D.gblock.last }));
+  // the four gravel days belong to one list of stages (the mountain route): they are only spoken of while that list is in use
+  const B = D.gblock, block = A.seq.some(it => String(it.st.id).startsWith('gb'));
+  const over = !B.of || S.variants.includes(B.of) ? D.variants.filter(v => S.variants.includes(v.id) && overlaps(v, B)) : [];
   return [D.gravelNotes[0], block ? D.gravelNotes[1].replace(/ With the Nigardsbreen.*$/, '') :
     over.length ? `The four Jotunheimen gravel days are not used while ${over.map(v => v.title).join(' and ')} is switched on.` : ''].filter(Boolean);
 }
@@ -215,7 +259,7 @@ function gravelNotes() {
 const START_MIN = '2026-01-01', START_MAX = '2039-12-31';
 // What the chosen dates run into: a road or a boat outside its usual season, and the days that need the shops in Alta open.
 function dateChecks() {
-  const out = [], seq = A.seq, name = it => `Stage ${it.n}, ${it.st.from} – ${it.st.to}`, spare = spareDays();
+  const out = [], seq = A.seq, name = it => `Stage ${it.n}, ${legName(it.st)}`, spare = spareDays();
   if (spare != null && spare < 0) out.push({ k: seq.length - 1, text: `${spareText()} Start earlier, drop a rest day, or move the flight.` });
   else if (spare === 0) out.push({ k: seq.length - 1, text: `${spareText()} One lost day on the road and the flight is missed.` });
   seq.forEach((it, k) => seasonNotes(it.st, it.date).forEach(t => out.push({ k, text: `${name(it)}: ${t}` })));
@@ -283,7 +327,7 @@ function planBody() {
     const ck = dayClock(st, c.date);
     const shop = P.ready && !P.stale ? dayNotes(st, { ymd: c.date, km: st.km, clockAt: ck.at }, D.notes[st.name] || []).map(n => n.short).join(', ') : '';
     return `<tr${A.sel === k ? ' aria-current="true"' : ''}>${day(c)}
-      <td class="st"><button type="button" data-act="select" data-i="${k}" data-fly="1" data-open="1">${it.n}. ${esc(st.from)} – ${esc(st.to)}</button><br>
+      <td class="st"><button type="button" data-act="select" data-i="${k}" data-fly="1" data-open="1">${it.n}. ${esc(legName(st))}</button><br>
         ${shop ? `<span class="hint">${esc(shop[0].toUpperCase() + shop.slice(1))}</span><br>` : ''}${S.notes[st.name] ? `<span class="mynote">${esc(S.notes[st.name].length > 70 ? S.notes[st.name].slice(0, 70) + '…' : S.notes[st.name])}</span><br>` : ''}
         ${ck.boat ? `<span class="wk">+ ${hours(ck.boat)} for the ${st.ferries.every(x => x.bus) ? 'bus' : st.ferries.length > 1 ? 'boats' : 'boat'}</span><br>` : ''}
         ${k < A.seq.length - 1 ? `<button type="button" class="restbtn" id="rest-${k}" data-act="rest" data-name="${esc(st.to)}" aria-pressed="${on}"${on ? ` aria-label="Rest day after this stage. Remove it"` : ''}>${on ? (nRest.get(st.to) > 1 ? nRest.get(st.to) + ' rest days after ×' : 'rest day after ×') : 'add a rest day'}</button>${
@@ -352,8 +396,11 @@ function gpsNums() {
     : '<p class="small muted" style="margin:0 0 10px">Shows where you are on the route, how far is left today, and what comes next. Your position is kept on this device only. While tracking is on, the weather service is asked about rain for the square kilometre you are in.</p>';
   const old = !tracking() ? `<p class="small warn" style="margin:0 0 8px">Tracking is off. This is where you were at ${hm(new Date(g.seen))}.</p>`
     : stale() ? `<p class="small warn" style="margin:0 0 8px">No GPS signal since ${hm(new Date(g.seen))}. The app keeps trying.</p>` : '';
-  const alt = g.alt ? `<p style="margin:0 0 8px">You are on <b>${esc(g.alt.title)}</b>, an alternative that is switched off.</p>
-    <div class="btns" style="margin:0 0 10px"><button class="btn primary" data-act="variant" data-id="${esc(g.alt.id)}" aria-pressed="false">Switch it on</button></div>` : '';
+  // (back: on a stretch that an alternative, which is switched on, has taken the place of)
+  const alt = !g.alt ? '' : g.alt.back ? `<p style="margin:0 0 8px">You are on <b>${esc(g.alt.title)}</b>, where “${esc(g.alt.by)}” is switched on instead.</p>
+    <div class="btns" style="margin:0 0 10px"><button class="btn primary" data-act="variant" data-id="${esc(g.alt.id)}" aria-pressed="true">Switch back to it</button></div>`
+    : `<p style="margin:0 0 8px">You are on <b>${esc(g.alt.title)}</b>, an alternative that is switched off.</p>
+    <div class="btns" style="margin:0 0 10px"><button class="btn primary" data-act="variant" data-id="${esc(g.alt.id)}" aria-pressed="false">Switch it on</button></div>`;
   if (g.i == null) return old + (alt || '<p style="margin:0 0 10px">You are more than 30 km from the route.</p>');
   const it = A.seq[g.i], st = it.st, today = todayYmd();
   // riding a stage on another day than planned: offer to move the plan, so that dates, forecasts and departures fit again
@@ -397,11 +444,18 @@ const dm = (v, pos, neg) => { const a = Math.abs(v), d = Math.floor(a), m = (a -
 function sosWhere() {
   const g = A.gps;
   if (!g) return `<p style="margin:0 0 8px">No position yet. ${tracking() ? 'The app is looking for it.' : 'Switch on Find me on the route below, or read the position off the map.'}</p>`;
-  const it = g.i != null ? A.seq[g.i] : null, age = Math.round((Date.now() - g.seen) / 60000);
-  return `<p style="margin:0 0 6px"><b class="n" style="font-size:calc(19px*var(--ts,1));user-select:all;-webkit-user-select:all">${g.lat.toFixed(5)}, ${g.lon.toFixed(5)}</b></p>
-    <p class="small" style="margin:0 0 6px">${dm(g.lat, 'N', 'S')}, ${dm(g.lon, 'E', 'W')}${g.acc ? `. Within ${g.acc >= 1000 ? (g.acc / 1000).toFixed(1) + ' km' : Math.round(g.acc) + ' m'}` : ''}${age >= 2 ? `. <b class="warn">Read ${age} min ago</b>` : ''}.</p>
-    ${it ? `<p style="margin:0 0 8px">To say on the phone: “${placeByBoat(g) ? esc(placeByBoat(g)[0].toUpperCase() + placeByBoat(g).slice(1)) + '.' : `On the cycle route between ${esc(it.st.from)} and ${esc(it.st.to)}, about ${Math.round(g.km)} km from ${esc(it.st.from)} and ${Math.round(it.st.km - g.km)} km from ${esc(it.st.to)}.`}”</p>` : ''}
+  const s = sosParts(g);
+  return `<p style="margin:0 0 6px"><b class="n" style="font-size:calc(19px*var(--ts,1));user-select:all;-webkit-user-select:all">${s.ll}</b></p>
+    <p class="small sosdm" style="margin:0 0 6px">${s.dm}</p>
+    <p class="sossay" style="margin:0 0 8px">${s.say}</p>
     <div class="btns" style="margin:0 0 4px"><button class="btn" data-act="share-where">Send where I am</button></div>`;
+}
+// The three lines of the emergency box that change with the position (the button under them does not).
+function sosParts(g) {
+  const it = g.i != null ? A.seq[g.i] : null, age = Math.round((Date.now() - g.seen) / 60000), boat = placeByBoat(g);
+  return { ll: `${g.lat.toFixed(5)}, ${g.lon.toFixed(5)}`,
+    dm: `${dm(g.lat, 'N', 'S')}, ${dm(g.lon, 'E', 'W')}${g.acc ? `. Within ${g.acc >= 1000 ? (g.acc / 1000).toFixed(1) + ' km' : Math.round(g.acc) + ' m'}` : ''}${age >= 2 ? `. <b class="warn">Read ${age} min ago</b>` : ''}.`,
+    say: !it ? '' : `To say on the phone: “${boat ? esc(boat[0].toUpperCase() + boat.slice(1)) + '.' : `On the cycle route between ${esc(it.st.from)} and ${esc(it.st.to)}, about ${Math.round(g.km)} km from ${esc(it.st.from)} and ${Math.round(it.st.km - g.km)} km from ${esc(it.st.to)}.`}”` };
 }
 function sosHtml() {
   const call = (n, t, l) => `<a class="btn sosnum" href="tel:${n}"><b>${t}</b><span>${l}</span></a>`;
@@ -495,8 +549,16 @@ function renderTools(root) {
     file.value = '';
   };
 }
-export function refreshTools() {
+// sosOnly: with tracking off nothing moves but the age of the last position on the emergency card, so only that is
+// written (the list of what comes next has buttons, and is left alone).
+export function refreshTools(sosOnly) {
   if (A.view !== 'tools') return;
+  const sos = document.getElementById('soswhere');
+  if (sos) {
+    const n = sos.querySelector('b.n');
+    if (n && A.gps) { const s = sosParts(A.gps); n.textContent = s.ll; sos.querySelector('.sosdm').innerHTML = s.dm; sos.querySelector('.sossay').innerHTML = s.say; } else sos.innerHTML = sosWhere();
+  }
+  if (sosOnly) return;
   const nums = document.getElementById('gpsnums'), btns = document.getElementById('gpsbtns'), m = document.getElementById('measurecard');
   if (nums) nums.innerHTML = gpsNums();
   if (btns) { const b = gpsBtns(); if (btns.dataset.sig !== b.sig) { btns.dataset.sig = b.sig; btns.innerHTML = b.html; } }
@@ -507,8 +569,6 @@ export function refreshTools() {
     const n = where.querySelector('b.n'), acc = where.querySelector('.acc');
     if (n && acc && A.gps) { n.textContent = `${A.gps.lat.toFixed(5)}, ${A.gps.lon.toFixed(5)}`; acc.textContent = accText(A.gps); } else where.innerHTML = whereRow();
   }
-  const sos = document.getElementById('soswhere');
-  if (sos && !sos.contains(document.activeElement)) sos.innerHTML = sosWhere();
   // the measure card has buttons: it is only drawn again when something about it has changed, never under a finger for nothing
   const sig = [Mz.on, Mz.a && Mz.a.km, Mz.b && Mz.b.km, tracking() && A.gps && A.gps.i != null].join('|');
   if (m && m.dataset.sig !== sig) { m.dataset.sig = sig; m.innerHTML = measureCard(); }
@@ -557,7 +617,7 @@ function renderInfo(root) {
     <p class="pad small muted" style="margin:0">Tap a crossing for the next departures. The time is the time on board. Passengers ride free on most public road ferries, but check that a bike counts.</p><hr class="sep">
 
     <div class="h"><h2>Long tunnels</h2><span class="aside">${tunnels.length} of 500 m or more</span></div>
-    ${tunnels.length ? `<table class="plan"><tbody>${tunnels.slice(0, 40).map(x => `<tr><td class="n">${x.it.n}</td><td class="st"><button type="button" data-act="goto" data-i="${x.k}" data-ll="${x.t.ll.join(',')}">${esc(x.t.n)}</button>${x.t.sea ? `<br><span class="wk">${esc(seaText(x.t))}</span>` : ''}</td><td>${(x.t.len / 1000).toFixed(1)} km${x.t.own ? '<br><span class="wk">own bike lane</span>' : x.t.lit === false ? '<br><span class="wk">not lit</span>' : ''}</td></tr>`).join('')}</tbody></table>`
+    ${tunnels.length ? `<table class="plan"><tbody>${tunnels.slice(0, 40).map(x => `<tr><td class="n">${x.it.n}</td><td class="st"><button type="button" data-act="goto" data-i="${x.k}" data-ll="${x.t.ll.join(',')}">${esc(x.t.n)}</button>${x.t.note ? `<br><span class="wk warn">${esc(x.t.note)}</span>` : x.t.sea ? `<br><span class="wk">${esc(seaText(x.t))}</span>` : ''}</td><td>${(x.t.len / 1000).toFixed(1)} km${x.t.own ? '<br><span class="wk">own bike lane</span>' : x.t.lit === false ? '<br><span class="wk">not lit</span>' : ''}</td></tr>`).join('')}</tbody></table>`
       : '<p class="pad muted" style="margin:0">None on this choice of route, or the tunnel list has not loaded.</p>'}
     <p class="pad small muted" style="margin:0">From OpenStreetMap. Lights on and a reflective vest in every tunnel. Tunnel rules change, so check vegkart.no before you go.</p><hr class="sep">
 

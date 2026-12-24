@@ -81,7 +81,8 @@ def merge_stage(stage):
                 gr[-1][1] = b
             else:
                 gr.append([a, b])
-        iv = [(a * sc, b * sc, GRAVEL) for a, b in gr if b - a >= 200] + [(a * sc, b * sc, FERRY) for a, b in seg.get("fer_r", [])]
+        # (a "ferry" of a few metres is the end of a road on a quay, where the track touches the boat's line: not a crossing)
+        iv = [(a * sc, b * sc, GRAVEL) for a, b in gr if b - a >= 200] + [(a * sc, b * sc, FERRY) for a, b in seg.get("fer_r", []) if b - a >= 100]
         iv.sort()
         ivi = 0
         types = []

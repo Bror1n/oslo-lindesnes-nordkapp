@@ -1,5 +1,5 @@
 // The map: base layers, the route with its surfaces, markers, and the clicks on them.
-import { D, P, runs, FERRY, stagePois, posAt, climbBetween } from './data.js';
+import { D, P, runs, FERRY, stagePois, posAt, climbBetween, startName } from './data.js';
 import { S, save } from './state.js';
 import { isSheet } from './app.js';
 import { bus } from './bus.js';
@@ -275,7 +275,7 @@ function padding(wide) {
   if (isSheet()) {
     const sheet = document.getElementById('app').dataset.sheet;
     const vis = sheet === 'half' ? (h - 54) * 0.54 : sheet === 'full' ? 0 : peekPx();
-    p = { top: 64, bottom: vis + 46, left: wide ? 48 : 28, right: wide ? 104 : 56 };       // clear of the scale bar and the map credits, which sit just above the panel
+    p = { top: 64, bottom: vis + 46, left: wide ? 60 : 28, right: wide ? 104 : 56 };          // (left: room for the name of the westernmost town, Bergen)       // clear of the scale bar and the map credits, which sit just above the panel
   }
   const fit = (a, b, size) => { const sum = p[a] + p[b], max = Math.max(0, size - 90); if (sum > max) { p[a] *= max / sum; p[b] *= max / sum; } };
   fit('top', 'bottom', h); fit('left', 'right', w);          // never more than the map has
@@ -522,7 +522,9 @@ export function setRoute(seqNow, ghosts) {
       const c = []; climbBetween(st, t.km, t.km + t.len / 1000, c); if (c.length > 1) tunl.push({ type: 'Feature', properties: { i }, geometry: { type: 'LineString', coordinates: c } }); });
     // the towns where stages start (and where the trip ends); r 0 = the ones that divide the trip: first, last, and where a part or a rest day begins
     const key = i === 0 || it.part !== seq[i - 1].part || seq[i - 1].rest;
-    towns.push(pt(st.lon[b], st.lat[b], { n: st.from, r: key ? 0 : 1 }));
+    // (a stage named by the town its first boat leaves from has its name there, at the quay; one named by where the boat lands, at the landing)
+    const dep = startName(st) !== st.from ? 0 : b;
+    towns.push(pt(st.lon[dep], st.lat[dep], { n: st.from, r: key ? 0 : 1 }));
     if (i === seq.length - 1) towns.push(pt(st.lon[st.n - 1], st.lat[st.n - 1], { n: st.to, r: 0, e: 1 }));
     st.ferries.forEach(f => { reg.ferry.push({ f, i }); fer.push(pt((f.a[1] + f.b[1]) / 2, (f.a[0] + f.b[0]) / 2, { r: reg.ferry.length - 1, n: f.n })); });
   });
@@ -672,7 +674,7 @@ function featureHtml(f) {
   }
   if (id === 'tunnel' || id === 'tunnel-long') {
     const { t, i } = reg.tunnel[p.r];
-    return `<h4>${esc(t.n)}</h4><span class="x">Tunnel, ${tunLen(t.len)}${t.lit === true ? ', lit' : t.lit === false ? ', not lit' : ''}</span><p>${t.sea ? `It goes ${seaText(t)}.<br>` : ''}${t.ban ? 'Tagged as closed to bikes in OpenStreetMap. Check before you rely on it.' : t.own ? 'Bikes have their own lane or tube here.' : 'Lights on and a reflective vest.'}</p>${stageLine(i)}${goBtn(i)}`;
+    return `<h4>${esc(t.n)}</h4><span class="x">Tunnel, ${tunLen(t.len)}${t.lit === true ? ', lit' : t.lit === false ? ', not lit' : ''}</span><p>${t.sea ? `It goes ${seaText(t)}.<br>` : ''}${t.note ? `<b>${esc(t.note)}</b>` : t.ban ? 'Tagged as closed to bikes in OpenStreetMap. Check before you rely on it.' : t.own ? 'Bikes have their own lane or tube here.' : 'Lights on and a reflective vest.'}</p>${stageLine(i)}${goBtn(i)}`;
   }
   if (id === 'ferry') {
     const { f: fy, i } = reg.ferry[p.r];
@@ -713,9 +715,10 @@ function onClick(e) {
   }
   const g = map.queryRenderedFeatures(box, { layers: ['ghost-hit'].filter(id => map.getLayer(id)) });
   if (g.length) {
-    const v = g[0].properties;
+    // (where two grey lines lie under the finger, the stretch that was replaced comes first: the way back)
+    const v = (g.find(x => x.properties.back) || g[0]).properties;
     if (measuring) { bus.emit('mapclick', ll); return; }
-    openPopup(e.lngLat, v.back ? `<h4>The main route</h4><span class="x">Replaced by an alternative that is switched on</span><button class="go" data-variant="${esc(v.v)}" data-off="1">Switch back to the main route</button>`
+    openPopup(e.lngLat, v.back ? `<h4>${esc(v.t)}</h4><span class="x">Replaced here by an alternative that is switched on</span><button class="go" data-variant="${esc(v.v)}" data-off="1">Switch back to it</button>`
       : `<h4>${esc(v.t)}</h4><span class="x">Alternative route, switched off${ghostInfo ? '. ' + esc(ghostInfo(v.v)) : ''}</span><button class="go" data-variant="${esc(v.v)}">Switch it on</button>`);
     return;
   }

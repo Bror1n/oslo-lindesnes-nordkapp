@@ -4,7 +4,7 @@ from stages import STAGES, FERRIES
 geo=json.load(open(os.path.join(HERE,'geocache.json')))
 cache_p=os.path.join(HERE,'segcache2.json')
 segc=json.load(open(cache_p)) if os.path.exists(cache_p) else {}
-from variants import VARIANTS, V_FERRIES, GRAVEL_BLOCK
+from variants import VARIANTS, V_FERRIES, GRAVEL_BLOCK, FERRY_VIA
 ferry=set(FERRIES)|set(V_FERRIES)
 def hav(a,b):
     R=6371000; la1,lo1,la2,lo2=map(math.radians,(a[1],a[0],b[1],b[0]))
@@ -84,7 +84,9 @@ def route_stages(STAGES,prev=None,gravel=False):
             a=a.replace("fast:",""); b=b.replace("fast:","")
             if (a,b) in ferry:
                 A,B=geo[a],geo[b]
-                st["segs"].append({"ferry":True,"coords":[[A['lon'],A['lat']],[B['lon'],B['lat']]]}); st["ferries"].append(f"{a} – {b}"); continue
+                # a boat that does not sail straight (round a headland, up a fjord with a bend) is drawn through its own points
+                via=FERRY_VIA.get((a,b)) or [p for p in reversed(FERRY_VIA.get((b,a),[]))]
+                st["segs"].append({"ferry":True,"coords":[[A['lon'],A['lat']]]+[[lo,la] for la,lo in via]+[[B['lon'],B['lat']]]}); st["ferries"].append(f"{a} – {b}"); continue
             r=brouter(a,b,prof)
             if not r["ok"]: print("FAIL",name,":",a,"->",b,r["err"]); continue
             if gravel:

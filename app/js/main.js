@@ -2,20 +2,20 @@
 import { bus } from './bus.js';
 import { A, isSheet } from './app.js';
 import { S, save, readHash, writeHash } from './state.js';
-import { D, P, loadRoute, loadPois, sequence, overlaps, nearest, posAt } from './data.js';
+import { D, P, loadRoute, loadPois, sequence, tidyVariants, nearest, posAt } from './data.js';
 import { calendar } from './plan.js';
 import * as M from './map.js';
-import { render, initViews, refreshTools, refreshPlan, whereText, viewKey, variantText, applyText, mapsLine } from './views.js';
+import { render, initViews, refreshTools, refreshPlan, whereText, viewKey, switchOn, switchText, applyText, mapsLine } from './views.js';
 import { setProfileCursor, setProfileRider, openFerryRow, keepAlerts } from './stageview.js';
 import { Mz, toggleMeasure, measureClick, resetMeasure, measureLine } from './measure.js';
 import { onPosition, resetLocate } from './locate.js';
 import { stageTiles, stageSet, saveTiles, clearSaved, usage, offlineBase } from './offline.js';
 import { LABELS, iconUrl } from './icons.js';
-import { todayYmd, num, esc, hm, dShort, addDays, IOS } from './fmt.js';
+import { todayYmd, num, esc, hm, dShort, addDays, IOS, legName } from './fmt.js';
 import { startDate, restSet, restList } from './plan.js';
 import { tracking, stale, offRoute, roughText, dur } from './ride.js';
-import { aheadText } from './ahead.js';
-import { nextBoats, boatDay, fittedAt } from './boats.js';
+import { aheadText, kmText } from './ahead.js';
+import { nextBoats, boatDay, fittedAt, boatsText } from './boats.js';
 import { rainSoon, stageWeather, stageAlerts, keepWeather } from './weather.js';
 import { departures } from './ferries.js';
 import { dayClock } from './plan.js';
@@ -27,18 +27,20 @@ let mapReady = false;
 
 // ---------- route choices ----------
 // Drawn faintly beside the chosen route: the alternatives that are switched off, and for each one that is on,
-// the main stages it has taken the place of (so that the two can be compared, and switched back, on the map).
+// the stages it has taken the place of (so that the two can be compared, and switched back, on the map). An option of
+// an alternative takes the place of stages of that alternative.
 function ghosts() {
-  const eff = s => (S.gravel && s.g ? s.g : s);
-  return D.variants.map(v => (S.variants.includes(v.id)
-    ? { id: v.id, title: 'Main route', back: true, stages: D.main.slice(v.first - 1, v.last).map(eff) }
-    : { id: v.id, title: v.title, stages: v.stages.map(eff) }));
+  const eff = s => (S.gravel && s.g ? s.g : s), find = id => D.variants.find(x => x.id === id);
+  // (never where the chosen route itself rides: a side trip repeats a stage of the default, an option shares stages with it)
+  // A stage is drawn once: the stretches that were replaced first, and an alternative that is off gives way where one of those already runs.
+  const drawn = new Set(A.seq.map(it => it.st.name)), free = L => L.filter(s => !drawn.has(s.name) && drawn.add(s.name)).map(eff);
+  const on = D.variants.filter(v => S.variants.includes(v.id)).map(v => { const parent = v.of ? find(v.of) : null;
+    return { id: v.id, title: parent ? parent.title : 'The default route', back: true, stages: free((parent ? parent.stages : D.main).slice(v.first - 1, v.last)) }; });
+  const off = D.variants.filter(v => !S.variants.includes(v.id)).map(v => ({ id: v.id, title: v.title, stages: free(v.stages) }));
+  return [...on, ...off].filter(g => g.stages.length);
 }
-// Only alternatives that exist, and never two that replace the same stages.
-function cleanVariants() {
-  const find = id => D.variants.find(x => x.id === id);
-  S.variants = S.variants.filter((id, k, all) => find(id) && !all.slice(0, k).some(o => find(o) && overlaps(find(o), find(id))));
-}
+// Only alternatives that exist, never two that replace the same stages, and an option together with the alternative it belongs to.
+function cleanVariants() { S.variants = tidyVariants(S.variants); }
 function recompute() {
   const old = A.sel != null && A.seq[A.sel] ? A.seq[A.sel] : null;
   A.seq = sequence(S.variants, S.gravel);
@@ -61,7 +63,7 @@ function select(i, { fly = false, open = false } = {}) {
   if (open) { A.view = 'stage'; if (isPhone() && sheet() === 'peek') setSheet('half'); }
   if (mapReady) { M.setSelected(A.sel); M.setCursor(null); M.closePopup(); if (fly && A.sel != null) M.fitStage(A.seq[A.sel].st); }
   writeHash(A.sel != null ? A.seq[A.sel].n : null);
-  document.title = A.sel != null ? `${A.seq[A.sel].n}. ${A.seq[A.sel].st.from} – ${A.seq[A.sel].st.to} · Oslo – Lindesnes – Nordkapp` : 'Oslo – Lindesnes – Nordkapp';
+  document.title = A.sel != null ? `${A.seq[A.sel].n}. ${legName(A.seq[A.sel].st)} · Oslo – Lindesnes – Nordkapp` : 'Oslo – Lindesnes – Nordkapp';
   if (A.offNote && (A.sel == null || A.seq[A.sel].st.name !== A.offNote.name)) A.offNote = null;
   noteAt(); keepSession();
   render();
@@ -98,7 +100,7 @@ function newDay() {
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
   newDay();
-  gpsBar();
+  gpsBar(); if (A.gps) refreshTools(!tracking());          // (the age of the last position is right at once after the phone was locked)
   if (hiddenAt && Date.now() - hiddenAt > 20 * 60000 && A.view === 'stage' && !/^(TEXTAREA|INPUT)$/.test((document.activeElement || {}).tagName || '')) render();     // after a while away the forecast and the boats are asked again
   hiddenAt = 0;
 });
@@ -195,15 +197,24 @@ function gpsBar() {
   bar.classList.toggle('lost', lost);
   // with the panel open on a view that shows the same numbers (the Tools tab, the rider's own stage) the bar would only repeat them
   bar.classList.toggle('covered', A.view === 'tools' || (A.view === 'stage' && g.i != null && g.i === A.sel));
-  if (g.i == null || !A.seq[g.i]) { bar.classList.remove('off'); l1.textContent = g.alt ? 'On an alternative that is switched off' : 'More than 30 km from the route'; l2.textContent = lost ? `No GPS signal since ${hm(new Date(g.seen))}` : g.alt ? g.alt.title : ''; return; }
+  if (g.i == null || !A.seq[g.i]) { bar.classList.remove('off'); l1.textContent = g.alt ? (g.alt.back ? 'On a stretch that is switched off' : 'On an alternative that is switched off') : 'More than 30 km from the route';
+    l2.textContent = lost ? `No GPS signal since ${hm(new Date(g.seen))}` : g.alt ? (g.alt.back ? `${g.alt.title[0].toUpperCase() + g.alt.title.slice(1)}, replaced by ${g.alt.by}` : g.alt.title) : ''; return; }
   const it = A.seq[g.i], left = it.st.km - g.km, off = offRoute(g);
   bar.classList.toggle('off', !!off && !lost);          // off the route: the bar itself changes colour, the one thing a rider must notice without looking for it
   if (g.ferry) { l1.innerHTML = `<b>On the boat</b> to ${esc(g.ferry.n.split(' – ').pop())}`; l2.textContent = left > 0.5 ? `Then ${Math.round(left)} km to ${it.st.to}` : `${it.st.to} is on the other side`; return; }
   if (g.arrived) { l1.innerHTML = `<b>In ${esc(it.st.to)}</b>`; l2.textContent = S.done[it.st.name] ? `Stage ${it.n} is ridden` : `Stage ${it.n} ridden? Open to mark it`; return; }
   // the name of the town gives way when the line is too narrow: the distance and the time left are what the bar is for
-  l1.innerHTML = `<b>${left.toFixed(1)} km</b><span class="to">to ${esc(it.st.to)}</span><span class="r">${num(Math.round(g.up / 10) * 10)} m up · ${g.late ? 'no boat left' : dur(g.left || 0)}</span>`;
+  l1.innerHTML = `<b>${left.toFixed(1)} km</b><span class="to">to ${esc(it.st.to)}</span><span class="r"><span class="up">${num(Math.round(g.up / 10) * 10)} m up · </span>${g.late ? 'no boat' : dur(g.left || 0)}</span>`;
   // (the name of an alternative comes early in the line: at large text the end of the line is cut)
-  l2.textContent = lost ? `No GPS signal since ${hm(new Date(g.seen))}` : g.alt ? `Switched-off alternative: ${g.alt.title}` : off ? `You are ${off}` : roughText(g) || (g.items && g.items[0] ? 'Next: ' + aheadText(g.items[0]) : `Stage ${it.n}, ${it.st.name}`);
+  l2.textContent = lost ? `No GPS signal since ${hm(new Date(g.seen))}` : g.alt ? (g.alt.back ? `Switched off here: ${g.alt.title}` : `Switched-off alternative: ${g.alt.title}`) : off ? `You are ${off}` : roughText(g) || (g.items && g.items[0] ? nextLine(g.items[0]) : `Stage ${it.n}, ${it.st.name}`);
+}
+// The second line of the bar. At a quay the boat times come first: on a narrow line the end is cut, and the times are
+// what the glance is for.
+function nextLine(o) {
+  const boats = o.ferry && !o.bus ? boatsText(A.deps && A.deps[o.t], hm) : '';
+  if (o.k === 'quay') return boats ? `${boats} · ${o.t}` : `At the quay: ${o.t}`;
+  if (o.k === 'ferry' && boats) return `Ferry in ${kmText(o.d)}. ${boats} · ${o.t}`;
+  return 'Next: ' + aheadText(o);
 }
 // Measuring is a mode: taps on the map mean something else while it is on. A bar under the tabs says so on every tab,
 // says what the next tap does, shows the result, and stops it.
@@ -364,20 +375,25 @@ bus.on('config', () => { cleanVariants(); recompute(); noteAt(); render(); });
 bus.on('dates', o => { A.cal = calendar(A.seq); if (!(o && o.soft && refreshPlan())) render(); });
 bus.on('gravel', on => { S.gravel = on; save(); recompute(); noteAt(); render(); });
 bus.on('variant', ({ id, on, say }) => {
-  const v = D.variants.find(x => x.id === id);
+  const find = x => D.variants.find(q => q.id === x), v = find(id);
   if (!v) return;
-  const before = S.variants.slice();
+  untoast('route-undo');          // an Undo of an earlier switch would take this one back too
+  const before = S.variants.slice(), said = [];
+  let what = '';
   if (on) {
-    const clash = S.variants.filter(o => overlaps(D.variants.find(x => x.id === o), v));
-    S.variants = S.variants.filter(o => !clash.includes(o)).concat(id);
-    if (clash.length) {
-      const names = clash.map(o => D.variants.find(x => x.id === o).title);
-      toast(names.length === 1 ? `“${names[0]}” was switched off: it replaces the same stages.` : `Switched off ${names.length} alternatives that replace the same stages: ${names.join('; ')}.`);
-    }
-  } else S.variants = S.variants.filter(o => o !== id);
+    // an option switches on the alternative it belongs to; whatever replaces the same stages is switched off, with its options
+    what = switchText(id);          // what the switch does to the trip as it is: worked out before it is made
+    const sw = switchOn(id);
+    S.variants = sw.list;
+    if (sw.parent) said.push(`“${sw.parent.title}” was switched on too: this is an option of it.`);
+    const names = sw.off.map(o => find(o).title);
+    if (names.length) said.push(names.length === 1 ? `“${names[0]}” was switched off: it replaces the same stages.` : `Switched off ${names.length} that replace the same stages: ${names.join('; ')}.`);
+  } else S.variants = tidyVariants(S.variants.filter(o => o !== id && find(o).of !== id));          // an alternative that goes off takes its options with it
+  if (said.length && !say) toast(said.join(' '));
   save(); recompute(); noteAt(); render();
   // switched from the map: say what it did, with a way back
-  if (say) toast(on ? `${v.title} is on: ${variantText(v)}.` : 'Back on the main route there.', { label: 'Undo', run: () => { S.variants = before; save(); recompute(); noteAt(); render(); } });
+  if (say) toast(on ? `${v.title} is on: ${what}.${said.length ? ' ' + said.join(' ') : ''}` : `Back on ${v.of ? find(v.of).title : 'the default route'} there.`,
+    { label: 'Undo', run: () => { S.variants = before; save(); recompute(); noteAt(); render(); } }, 'route-undo');
 });
 bus.on('mapclick-route', ({ i, lat, lon }) => {
   if (Mz.on) { measureClick(lat, lon, i); return; }
@@ -386,7 +402,7 @@ bus.on('mapclick-route', ({ i, lat, lon }) => {
   if (A.sel !== i) select(i, { open: A.view === 'stage' });
   M.setCursor(r.lat, r.lon);
   setProfileCursor(r.km, true);
-  if (A.view !== 'stage' || isPhone()) M.showPopupAt(r.lat, r.lon, `<h4>Stage ${it.n}, ${esc(it.st.from)} – ${esc(it.st.to)}</h4>
+  if (A.view !== 'stage' || isPhone()) M.showPopupAt(r.lat, r.lon, `<h4>Stage ${it.n}, ${esc(legName(it.st))}</h4>
     <span class="x">km ${r.km.toFixed(1)} of ${Math.round(it.st.km)}, ${num(p.ele)} m above sea level${p.gravel ? ', gravel' : ''}</span><button class="go" data-go="${i}">Open this stage</button>`);
 });
 bus.on('mapclick', ({ lat, lon }) => { if (Mz.on) measureClick(lat, lon); });
@@ -443,7 +459,7 @@ function rememberTracking(on) {
 bus.on('gps-state', s => {
   const was = A.track;
   A.track = s; A.follow = s === 'lock';
-  if (s === 'off') { resetLocate(); setProfileRider(null); }
+  if (s === 'off') { resetLocate(); setProfileRider(null); }          // (what was seen of today's ride is kept: tracking may be switched on again at the quay)
   if (was === 'off' && s !== 'off') trackStart = Date.now();
   if ((was === 'off') !== (s === 'off')) rememberTracking(s !== 'off');
   gpsBar(); refreshTools(); bus.emit('ride');
@@ -483,7 +499,7 @@ bus.on('gps-error', e => {
   if (e && e.code === 1) { A.denied = true; refreshTools(); toast('Location access was refused. The Tools tab says how to allow it.'); }
   else if (!A.gps || A.gps.seen < trackStart) toast('No position yet. GPS needs open sky. The app keeps trying.');
 });
-setInterval(() => { newDay(); if (tracking() && A.gps) { gpsBar(); refreshTools(); bus.emit('ride'); } }, 10000);     // notices a new day, and a position that has gone stale
+setInterval(() => { newDay(); if (A.gps) { if (tracking()) { gpsBar(); bus.emit('ride'); } refreshTools(!tracking()); } }, 10000);     // notices a new day, and a position that has gone stale
 async function resumeTracking() {
   let t = 0;
   try { t = +localStorage.getItem('olnk.track') || 0; } catch (e) { /* no storage */ }
@@ -503,7 +519,7 @@ bus.on('found', e => {
   if (!mapReady) { if (e.i != null) select(e.i, { open: true }); return; }
   if (isPhone()) setSheet('peek');
   if (e.variant) {                       // it lies on an alternative that is switched off
-    if (e.ll) { M.flyTo(e.ll[0], e.ll[1], 9); M.showPopupAt(e.ll[0], e.ll[1], `<h4>${esc(e.t)}</h4><span class="x">${esc(e.sub)}</span><button class="go" data-variant="${esc(e.variant)}">Switch it on</button>`); }
+    if (e.ll) { M.flyTo(e.ll[0], e.ll[1], 9); M.showPopupAt(e.ll[0], e.ll[1], `<h4>${esc(e.t)}</h4><span class="x">${esc(e.sub)}</span><button class="go" data-variant="${esc(e.variant)}"${e.off ? ' data-off="1"' : ''}>${e.off ? 'Switch back to it' : 'Switch it on'}</button>`); }
     return;
   }
   if (A.sel !== e.i) select(e.i, {});
@@ -525,14 +541,15 @@ bus.on('share-where', async () => {
 // A link from another rider can carry a start date and rest days. They are only taken over when the user says so:
 // asked in a message, and kept as a box at the top of the Plan tab until it is answered. -> true when there was something to offer
 function offerPlan(h) {
-  const towns = new Set(A.seq.slice(0, -1).map(it => it.st.to));
+  // (a town that ends no stage on any choice of route is a slip of the link, and is left out)
+  const towns = new Set([...D.main, ...D.gblock.stages, ...D.variants.flatMap(v => v.stages)].map(s => s.to));
   const rest = h.rest ? h.rest.filter(t => towns.has(t)) : null, sameStart = !h.start || h.start === startDate();
   const sameRest = !rest || rest.slice().sort().join('|') === restList().sort().join('|');
   if (sameStart && sameRest) return false;
   A.planOffer = { start: sameStart ? null : h.start, rest: sameRest ? null : rest };
   untoast('plan-offer');
   toast(`This link has its own dates: start ${dShort(h.start || startDate())}${rest && !sameRest ? ', and other rest days' : ''}. The Plan tab keeps the offer.`, { label: 'Use them', run: () => bus.emit('plan-use') }, 'plan-offer');
-  if (A.view === 'plan') renderSoon();
+  if (A.view === 'plan') { renderSoon(); $('view').scrollTop = 0; }
   return true;
 }
 bus.on('plan-use', () => {
@@ -553,7 +570,8 @@ bus.on('plan-keep', () => { A.planOffer = null; untoast('plan-offer'); render();
 bus.on('plan-link', h => {
   const before = { variants: S.variants.slice(), gravel: S.gravel };
   let changed = false;
-  if (h.variants && h.variants.slice().sort().join() !== S.variants.slice().sort().join()) { S.variants = h.variants; changed = true; }
+  const want = h.variants ? tidyVariants(h.variants) : null;          // (an old link names the choices as they were then)
+  if (want && want.slice().sort().join() !== tidyVariants(S.variants).slice().sort().join()) { S.variants = want; changed = true; }
   if ('gravel' in h && h.gravel !== S.gravel) { S.gravel = h.gravel; changed = true; }
   if (changed) {
     cleanVariants(); save(); recompute(); noteAt(); render();
@@ -707,7 +725,13 @@ async function boot() {
   applyText();
   initViews(); initTabs(); initSheet();
   $('recentre').addEventListener('click', () => M.startLocate());
-  M.setGhostInfo(id => { const v = D.variants.find(x => x.id === id); return v ? variantText(v) : ''; });
+  // what a tap on "Switch it on" would do to the trip as it is now, with whatever comes on or goes off with it
+  M.setGhostInfo(id => {
+    const title = o => D.variants.find(x => x.id === o).title;
+    if (!D.variants.some(x => x.id === id)) return '';
+    const sw = switchOn(id);
+    return `${switchText(id)}${sw.parent ? `, together with “${sw.parent.title}”, which comes on with it` : ''}${sw.off.length ? `. It takes the place of “${sw.off.map(title).join('” and “')}”` : ''}`;
+  });
   try { await loadRoute(); }
   catch (e) {
     if (isPhone()) $('app').dataset.sheet = 'half';          // so that the button below is on the screen
@@ -716,7 +740,7 @@ async function boot() {
     return;
   }
   const h = readHash();
-  const mine = { variants: S.variants.slice(), gravel: S.gravel };
+  const mine = { variants: tidyVariants(S.variants), gravel: S.gravel };          // (a choice saved before the coast became the default is read as what it means now)
   if (h.variants) S.variants = h.variants;
   if ('gravel' in h) S.gravel = h.gravel;
   cleanVariants();

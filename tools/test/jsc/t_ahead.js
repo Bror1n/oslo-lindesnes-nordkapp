@@ -7,7 +7,7 @@ const { calendar } = await import(J + 'plan.js');
 const { ahead, glance, stretch, kmText, shopDay } = await import(J + 'ahead.js');
 const { find } = await import(J + 'search.js');
 await loadRoute(); await loadPois();
-A.seq = sequence([], false); A.cal = calendar(A.seq);
+A.seq = sequence(['mountains'], false); A.cal = calendar(A.seq);          // the inland route: the stage numbers these tests were written with
 let fails = 0; const ok = (n, c, d) => { if (!c) { fails++; print('FAIL', n, d === undefined ? '' : JSON.stringify(d)); } };
 const line = o => `   ${kmText(o.d).padStart(8)}  ${o.k.padEnd(7)} ${o.t}${o.hours ? ' [' + o.hours + ']' : ''}${o.eta ? ' eta ' + o.eta.toISOString().slice(11, 16) + 'Z' : ''}  (stage ${A.seq[o.i].n} km ${o.km.toFixed(1)})`;
 // stage 9 (index 8), km 19, Thursday 15 July 2027 at 10:30 Norwegian time

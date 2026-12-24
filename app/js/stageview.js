@@ -3,7 +3,7 @@ import { A, isSheet } from './app.js';
 import { S, save } from './state.js';
 import { D, posAt, stagePois, P } from './data.js';
 import { bus } from './bus.js';
-import { esc, num, dLong, dShort, dWk, hm, hours, todayYmd, ymdOslo, daysBetween, osloTime, addDays, farText } from './fmt.js';
+import { esc, num, dLong, dShort, dWk, hm, hours, todayYmd, ymdOslo, daysBetween, osloTime, addDays, farText, legName } from './fmt.js';
 import { boatDay, fittedClock, takeBoat } from './boats.js';
 import { rideHours, daylight, dayClock, leaveMin, sunText, seasonNotes } from './plan.js';
 import { makeProfile, SLOPE_LEGEND } from './profile.js';
@@ -87,8 +87,8 @@ export function renderStage(root) {
         <button class="iconbtn" data-act="select" data-i="${A.sel - 1}" data-fly="1" aria-label="Previous stage" ${A.sel === 0 ? 'disabled' : ''}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button class="iconbtn" data-act="select" data-i="${A.sel + 1}" data-fly="1" aria-label="Next stage" ${A.sel === A.seq.length - 1 ? 'disabled' : ''}><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
-      <h2>${esc(st.from)} – ${esc(st.to)}</h2>
-      ${st.via ? `<span class="via">${esc(st.via)}</span>` : ''}
+      <h2>${esc(legName(st))}</h2>
+      ${st.via && st.from !== st.to ? `<span class="via">${esc(st.via)}</span>` : ''}
     </div>
     ${lead.map(t => `<p class="pad small" style="margin:0;padding-top:6px;padding-bottom:0">${t}</p>`).join('')}
     ${tags ? `<div class="tags">${tags}</div>` : ''}
@@ -124,7 +124,7 @@ export function renderStage(root) {
         <button class="btn" data-act="fit">Show on map</button>
       </div>
       <p class="small muted" id="offmsg" style="margin:10px 0 0">${A.offNote && A.offNote.name === st.name ? A.offNote.html : ''}</p>
-      ${A.sel < A.seq.length - 1 ? `<button class="btn nextstage" data-act="select" data-i="${A.sel + 1}" data-fly="1"><span class="muted">Next:</span> stage ${A.seq[A.sel + 1].n}, ${esc(A.seq[A.sel + 1].st.from)} – ${esc(A.seq[A.sel + 1].st.to)}</button>` : ''}
+      ${A.sel < A.seq.length - 1 ? `<button class="btn nextstage" data-act="select" data-i="${A.sel + 1}" data-fly="1"><span class="muted">Next:</span> stage ${A.seq[A.sel + 1].n}, ${esc(legName(A.seq[A.sel + 1].st))}</button>` : ''}
     </div>`;
   prof = makeProfile(root.querySelector('.profile'), (km, p) => { if (km == null) M.setCursor(null); else M.setCursor(p.lat, p.lon); });
   prof.setStage(st);
@@ -186,7 +186,10 @@ async function showBoats() {
   const rows = r.legs.map((l, k) => {
     const name = `<b>${esc(l.f.n)}</b>`;
     if (l.after) return `<li>${name}<br><span class="muted">Not timed: it comes after a boat that has gone for the day.</span></li>`;
-    if (l.unknown) return `<li>${name}<br>${l.f.bus ? 'A bus, not a boat.' : l.empty ? 'No departures found for that day: the timetable may not be out yet, or the crossing does not sail then.' : 'No timetable for this crossing here.'} Check it yourself. You are there about ${hm(l.arrive)}.</li>`;
+    if (l.unknown) return `<li>${name}<br>${l.f.bus ? 'A bus, not a boat.' : l.empty ? 'No departures found for that day: the timetable may not be out yet, or the crossing does not sail then.'
+      : l.hole ? 'No connection, and the boat times kept on the phone do not cover the hour you are there.'
+      : l.noanswer ? 'No answer from the timetable, and no boat times are kept on the phone for this crossing.' : 'No timetable for this crossing here.'} ${
+      !l.f.bus && (D.ferryNotes || {})[l.f.n] ? esc(D.ferryNotes[l.f.n]) + ' ' : 'Check it yourself. '}You are there about ${hm(l.arrive)}.</li>`;
     if (l.none) return `<li>${name}<br>You are at the quay about ${hm(l.arrive)}. <span class="warn">${l.missed || l.next ? `<b>No more boats that day.</b>${l.missed ? ` The last one leaves at ${hm(l.missed.dep)}.` : ''}${l.next ? ` The next one is at ${onDay(l.next, l.arrive)}.` : ''}`
       : '<b>No departure found after that.</b> The crossing may run in season only, or on request. Check before you rely on it.'}</span></li>`;
     // the boat just missed: worth saying when leaving a little earlier in the morning would catch it
@@ -198,7 +201,8 @@ async function showBoats() {
   box.innerHTML = `<div class="h"><h2>The boats ${day === today ? 'today' : 'on ' + esc(dShort(day))}</h2><span class="aside">${start}</span></div>
     <ul class="boats">${rows}</ul>
     <p class="pad small muted" style="margin:0;padding-top:8px">${r.kept ? `<b class="warn">No connection. These are the times as they were ${agoText(r.kept)}.</b> ` : ''}${
-      !r.end ? '' : r.rough ? `<b style="color:var(--ink)">In by about ${hm(r.end)}</b>, with the usual allowance where there is no timetable. `
+      !r.end ? '' : r.legs.some(l => l.empty) ? `<b style="color:var(--ink)">In by about ${hm(r.end)}</b> if that boat sails, with the usual allowance for it. `
+      : r.rough ? `<b style="color:var(--ink)">In by about ${hm(r.end)}</b>, with the usual allowance where ${r.legs.some(l => l.hole || l.noanswer) ? 'the times are not known' : 'there is no timetable'}. `
       : `<b style="color:var(--ink)">In by about ${hm(r.end)}</b> with the boats, against ${hm(r.riding)} on riding time alone. `}Timetables from Entur. They can change, and a full boat or bad weather can add a wait.</p>`;
   tlFor(st.name + day).boats = r.legs.map(l => `${esc(l.f.n)} ${l.dep ? `<b>${hm(l.dep)}</b>${l.wait >= 30 ? ` (${span(l.wait)} wait)` : ''}` : l.none ? '<span class="warn">no boat left</span>' : ''}`.trim()).join(', ');
   const tb = document.getElementById('tl-boats');
@@ -305,7 +309,7 @@ function renderToday() {
   todayKm = riding() ? Math.floor(A.gps.km) : -1;
   const prev = A.sel > 0 ? A.seq[A.sel - 1] : null;
   if (ahead === 0 && prev && !S.done[prev.st.name] && !riding())
-    rows.push(`<div class="tl ask">Stage ${prev.n}, ${esc(prev.st.from)} – ${esc(prev.st.to)}: ridden? <button type="button" class="btn sm" data-act="done-prev">Yes, ridden</button></div>`);
+    rows.push(`<div class="tl ask">Stage ${prev.n}, ${esc(legName(prev.st))}: ridden? <button type="button" class="btn sm" data-act="done-prev">Yes, ridden</button></div>`);
   rows.push(line('daybox', `<b>${clk.from ? (riding() ? 'From here' : 'Leaving now') : 'Leave ' + hm(clk.start)}</b>, <span id="tl-in">${inHtml()}</span>`));
   // what the forecast and the boats said when they came in is kept (tl), so that a redraw of this box does not lose it
   const kept = tlFor(st.name + day);
@@ -319,7 +323,8 @@ function renderToday() {
   }
   const tun = st.tunnels.filter(t => t.len >= 300 && t.km + t.len / 1000 > km0), len = t => (t.len >= 1000 ? (t.len / 1000).toFixed(1) + ' km' : t.len + ' m');
   if (tun.length) { const big = tun.slice().sort((a, b) => b.len - a.len)[0]; rows.push(line('book', `<b>${plural(tun.length, 'tunnel')}</b>${tun.length === 1 ? ` of ${len(big)}` : `, the longest ${len(big)}`} at km ${Math.round(big.km)}${
-    tun.filter(t => t.sea).map(t => `. ${esc(t.n)} goes ${t.sea} m under the sea, then up at ${esc(t.grade)}`).join('')}${tun.some(t => t.ban) ? '. <span class="warn">One is tagged as closed to bikes</span>' : ''}`)); }
+    tun.filter(t => t.sea && !t.note).map(t => `. ${esc(t.n)} goes ${t.sea} m under the sea, then up at ${esc(t.grade)}`).join('')}${
+    tun.filter(t => t.note).map(t => `. <span class="warn">${esc(t.n)}: ${esc(t.note)}</span>`).join('')}${tun.some(t => t.ban && !t.note) ? '. <span class="warn">One is tagged as closed to bikes</span>' : ''}`)); }
   if (!S.done[st.name]) rows.push(`<div class="tl ask"><button type="button" class="btn sm" data-act="ready">Get ${ahead === 0 ? 'today' : 'tomorrow'} ready for no coverage</button><span class="small muted" id="readymsg" role="status">${
     readyNote(st, day)}</span></div>`);
   // a day off is taken in the town where the riders are: where the stage before ended (this stage may begin across a boat)
@@ -382,7 +387,7 @@ function renderRest(root, c) {
     <div class="stagehead"><span class="kicker">Today, ${esc(dLong(c.date))}</span><h2 style="grid-column:1/3">Rest day in ${esc(name)}${c.of > 1 ? ` (${c.nth} of ${c.of})` : ''}</h2></div>
     <div class="pad btns" style="padding-top:8px"><button class="btn" data-act="town-map">Show ${esc(name)} on the map</button><button class="btn" data-act="rest-skip" data-name="${esc(name)}">Ride today after all</button></div>
     ${nx ? `<div class="h"><h2>${c.nth === c.of ? 'Tomorrow' : 'Next stage'}</h2><span class="aside">${esc(dShort(nx.date))}</span></div>
-    <button type="button" class="row" data-act="select" data-i="${k + 1}" data-fly="1" data-open="1"><span class="num">${nx.n}</span><span class="nm">${esc(nx.st.from)} – ${esc(nx.st.to)}</span>
+    <button type="button" class="row" data-act="select" data-i="${k + 1}" data-fly="1" data-open="1"><span class="num">${nx.n}</span><span class="nm">${esc(legName(nx.st))}</span>
       <span class="nums"><b>${Math.round(nx.st.km)}</b> km<br><b>${num(nx.st.asc)}</b> m</span><span class="meta"><span>about ${hours(rideHours(nx.st))} riding</span>${nBoat ? `<span class="chip ferry">${plural(nBoat, 'boat')}</span>` : ''}${nBus ? `<span class="chip ferry">${plural(nBus, 'bus', 'buses')}</span>` : ''}</span></button>
     <div class="pad btns"><button class="btn" data-act="offline-next" data-i="${k + 1}">Save the maps of the next 3 stages</button></div><p class="pad small muted" id="offmsg" style="margin:0;padding-top:0"></p>` : ''}
     <div class="h"><h2>In ${esc(name)}</h2><span class="aside">${esc(dWk(c.date))}</span></div>
@@ -474,7 +479,7 @@ function renderBook() {
   const items = buildBook(st, S.book, bookDay(it));
   el.innerHTML = items.map((b, i) => {
     const sym = b.kind === 'end' || b.kind === 'top' || b.kind === 'climb' || b.kind === 'descent' || b.kind === 'walk' ? `<span class="dot"${b.kind !== 'end' ? ' style="width:12px;height:12px;left:5px;top:11px;border-width:2px"' : ''}></span>` : symbolHtml(b.kind);
-    const body = `<span class="t">${esc(b.t)}${b.off ? ` <span class="off">${esc(b.off)}</span>` : ''}</span>${b.x ? `<span class="x">${esc(b.x)}</span>` : ''}${
+    const body = `<span class="t">${esc(b.t)}${b.off ? ` <span class="off">${esc(b.off)}</span>` : ''}</span>${b.x ? `<span class="x${b.warn ? ' warn' : ''}">${esc(b.x)}</span>` : ''}${
       b.h ? `<span class="x hrs${b.h.warn ? ' warn' : ''}">${esc(b.h.text)}</span>` : ''}`;
     const folds = b.ferry || (b.members && b.members.length > 1);          // rows that open a list under themselves
     return `<li class="s-${b.surface}${b.kind === 'end' ? ' end' : ''}${b.kind === 'ferry' ? ' boat' : ''}" data-b="${i}"><span class="km">${b.km >= 99.95 ? Math.round(b.km) : b.km.toFixed(1)}</span><span class="rail">${sym}</span>` +
@@ -706,7 +711,8 @@ export function stageAction(act, el) {
   if (act === 'wx') { showWeather(); return true; }
   if (act === 'done') {
     const was = S.done[st.name];
-    if (was) delete S.done[st.name]; else S.done[st.name] = it.date < todayYmd() ? it.date : todayYmd();
+    // (a stage of an earlier day counts as ridden on its day, unless the rider is on it or at its end right now)
+    if (was) delete S.done[st.name]; else S.done[st.name] = it.date < todayYmd() && !(riding() && Date.now() - A.gps.seen < 30 * 60000) ? it.date : todayYmd();
     save(); bus.emit('render');
     if (!was) bus.emit('toast', [`Stage ${it.n} is marked as ridden.`, { label: 'Undo', run: () => { delete S.done[st.name]; save(); bus.emit('render'); } }]);
     return true;

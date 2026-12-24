@@ -144,6 +144,8 @@ export function makeProfile(box, onHover) {
     const rest = cursorKm != null && riderKm != null && cursorKm > riderKm + 0.1
       ? `<span>${(cursorKm - riderKm).toFixed(1)} km from you</span>` : `<span>${(st.km - at).toFixed(1)} km to go</span>`;
     read.innerHTML = `<b>km ${at.toFixed(1)}</b>&ensp;${num(p.ele)} m&ensp;${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)} %${p.gravel ? '&ensp;gravel' : ''}&ensp;${rest}`;
+    // the line has one row above the profile: where it does not fit (large text, a narrow phone), what is left to go gives way
+    if (read.scrollWidth > read.clientWidth + 1) read.lastElementChild.remove();
   }
 
   function kmFromEvent(e) {

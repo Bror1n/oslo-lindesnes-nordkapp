@@ -6,7 +6,7 @@ const { A } = await import(J + 'app.js');
 const { calendar, clockAt } = await import(J + 'plan.js');
 const { dayNotes } = await import(J + 'roadbook.js');
 await loadRoute(); await loadPois();
-for (const [v, g] of [[[], false], [['coast'], false]]) {
+for (const [v, g] of [[[], false], [['mountains'], false]]) {
   A.seq = sequence(v, g); A.cal = calendar(A.seq);
   print('=== route', v.join('+') || 'main');
   let n = 0;

@@ -10,7 +10,7 @@ HOME={
  "points":[
   ("main","Honningsvåg bus stop",70.9803,25.9778,"Bus to Alta","Snelandia bus to Alta with a change in Olderfjord. Take the first departure of the day. Bike space is not guaranteed."),
   ("main","Olderfjord",70.4779,25.0640,"Bus change","Change of bus between Honningsvåg and Alta."),
-  ("main","Utover AS, Alta",69.96688,23.27704,"Bike boxes","Bike and ski workshop at Markveien 37. Call two to three weeks ahead and ask them to save one carton per bike. Confirm when you ride through on stage 36."),
+  ("main","Utover AS, Alta",69.96688,23.27704,"Bike boxes","Bike and ski workshop at Markveien 37. Call two to three weeks ahead and ask them to save one carton per bike. Confirm when you ride through Alta on the way north."),
   ("main","XXL Alta",69.96383,23.26970,"Bike boxes","Sports store at Bjørn Wirkolas vei 17 with a bike department. Second place to ask for cartons. Sport 1 Alta is the third."),
   ("main","Alta airport",69.97716,23.35951,"Fly home","SAS, Norwegian and Widerøe. Book the bike as sports equipment when you buy the ticket. Max 23 kg on Norwegian and Widerøe."),
   ("alt","Honningsvåg quay",70.9825,25.9712,"Fallback: ship to Tromsø","Southbound coastal express, early morning departure, Tromsø late the same evening. Bike 250 kr, booked by phone."),

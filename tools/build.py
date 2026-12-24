@@ -1,6 +1,6 @@
 import json, os, math, html, re, sys
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.dirname(HERE); sys.path.insert(0,HERE)
-from landmarks import LANDMARKS, VLANDMARKS
+from landmarks import landmarks_for
 from variants import VARIANTS, GRAVEL_BLOCK, GRAVEL_NOTES
 from subsea import extra_up
 st=json.load(open(os.path.join(HERE,'routed.json')))
@@ -97,7 +97,8 @@ def pieces(g):
 def entry(s,landmarks,huts):
     segs=[x for g in s["segs"] for x in pieces(g)]
     crossings=sum(1 for i,x in enumerate(segs) if x["f"] and (i==0 or not segs[i-1]["f"]))     # boats, not legs with a boat
-    return {"name":s["name"],"km":round(s["km"]),"asc":int(round(s["asc_br"]+extra_up(s["name"]),-1)),"unp":round(s["unpaved_km"]),"ferries":crossings,
+    # kmx, unpx: one decimal, for sums over stages (adding up whole kilometres drifts a kilometre or two from the app)
+    return {"name":s["name"],"km":round(s["km"]),"kmx":round(s["km"],1),"asc":int(round(s["asc_br"]+extra_up(s["name"]),-1)),"unp":round(s["unpaved_km"]),"unpx":round(s["unpaved_km"],1),"ferries":crossings,
             "lm":lms(landmarks,s),"huts":huts,"segs":segs}
 gr=json.load(open(os.path.join(HERE,'routed_gravel.json')))
 def with_g(E,S,GS):
@@ -105,26 +106,31 @@ def with_g(E,S,GS):
     gh=huts_for(GS)
     for e,s,g,h in zip(E,S,GS,gh):
         if abs(s["km"]-g["km"])>0.05 or abs(s["unpaved_km"]-g["unpaved_km"])>0.05:
-            ge=entry(g,[],h); e["g"]={k:ge[k] for k in("km","asc","unp","ferries","huts","segs")}
+            ge=entry(g,[],h); e["g"]={k:ge[k] for k in("km","kmx","asc","unp","unpx","ferries","huts","segs")}
 eff=lambda e:dict(e,**e["g"]) if "g" in e else e
 mh=huts_for(st)
-main=[entry(s,LANDMARKS.get(i,[]),mh[i-1]) for i,s in enumerate(st,1)]
+main=[entry(s,landmarks_for(s["name"]),mh[i-1]) for i,s in enumerate(st,1)]
 names=[s["name"] for s in st]
 with_g(main,st,gr["main"])
-ba=names.index(GRAVEL_BLOCK["first"])+1; bb=names.index(GRAVEL_BLOCK["last"])+1
-bh=huts_for(gr["block"]); BE=[entry(s,VLANDMARKS.get(s["name"],[]),bh[i]) for i,s in enumerate(gr["block"])]
-gmain=[eff(e) for e in main[:ba-1]]+BE+[eff(e) for e in main[bb:]]      # gravel mode with no variant switched on
+bh=huts_for(gr["block"]); BE=[entry(s,landmarks_for(s["name"]),bh[i]) for i,s in enumerate(gr["block"])]
+BOF=GRAVEL_BLOCK.get("of")            # the alternative whose stages the gravel days replace (None: the default route's)
+VE={}                                 # the stage entries of each alternative
 variants=[]
-for v in VARIANTS:
+for v in VARIANTS:                    # an option ("of") comes after the alternative it belongs to
     S=vr[v["id"]]; vh=huts_for(S)
-    a=names.index(v["first"])+1; b=names.index(v["last"])+1
-    E=[entry(s,VLANDMARKS.get(s["name"]) or (LANDMARKS.get(names.index(s["name"])+1,[]) if s["name"] in names else []),vh[i]) for i,s in enumerate(S)]
+    base=VE[v["of"]] if v.get("of") else main; bn=[e["name"] for e in base]
+    a=bn.index(v["first"])+1; b=bn.index(v["last"])+1
+    E=[entry(s,landmarks_for(s["name"]),vh[i]) for i,s in enumerate(S)]
     with_g(E,S,gr["variants"][v["id"]])
-    repl=main[a-1:b]
-    variants.append({"id":v["id"],"title":v["title"],"blurb":v["blurb"],"first":a,"last":b,"stages":E,
-        "dkm":sum(e["km"] for e in E)-sum(e["km"] for e in repl),"dasc":sum(e["asc"] for e in E)-sum(e["asc"] for e in repl),"ddays":len(E)-len(repl)})
+    VE[v["id"]]=E; repl=base[a-1:b]
+    variants.append(dict({"id":v["id"],"title":v["title"],"blurb":v["blurb"],"first":a,"last":b,"stages":E,
+        "dkm":int(math.floor(sum(e["kmx"] for e in E)-sum(e["kmx"] for e in repl)+0.5)),"dasc":sum(e["asc"] for e in E)-sum(e["asc"] for e in repl),"ddays":len(E)-len(repl)},**({"of":v["of"]} if v.get("of") else {}),**({"kind":v["kind"]} if v.get("kind") else {}),**({"town":v["town"]} if v.get("town") else {})))
+bbase=VE[BOF] if BOF else main; bbn=[e["name"] for e in bbase]
+ba=bbn.index(GRAVEL_BLOCK["first"])+1; bb=bbn.index(GRAVEL_BLOCK["last"])+1
+gbase=[eff(e) for e in bbase[:ba-1]]+BE+[eff(e) for e in bbase[bb:]]      # the list the gravel days belong to, in gravel mode
+gmain=gbase if not BOF else [eff(e) for e in main]                          # gravel mode with no alternative switched on
 b_end=next(i for i,s in enumerate(st,1) if s["name"].endswith("Trondheim"))
-DATA={"main":main,"variants":variants,"gblock":{"first":ba,"last":bb,"stages":BE},"parts":[[1,5,"A · Oslo – Lindesnes","#c2410c"],[6,b_end,"B · Lindesnes – Trondheim","#15803d"],[b_end+1,len(main),"C · Trondheim – Nordkapp","#1d4ed8"]]}
+DATA={"main":main,"variants":variants,"gblock":dict({"first":ba,"last":bb,"stages":BE},**({"of":BOF} if BOF else {})),"parts":[[1,5,"A · Oslo – Lindesnes","#c2410c"],[6,b_end,"B · Lindesnes – Trondheim","#15803d"],[b_end+1,len(main),"C · Trondheim – Nordkapp","#1d4ed8"]]}
 
 # ---------- getting home: bus line follows the last stages back to Alta ----------
 from home import HOME
@@ -158,9 +164,11 @@ for i,s in enumerate(st,1): open(os.path.join(ROOT,'stages',f'{i:02d}_{slug(s["n
 open(os.path.join(ROOT,'oslo-lindesnes-nordkapp.gpx'),'w').write(gpx(list(enumerate(st,1)),"Oslo – Lindesnes – Nordkapp"))
 for v in VARIANTS:
     open(os.path.join(ROOT,'variants',f'{v["id"]}.gpx'),'w').write(gpx(list(enumerate(vr[v["id"]],1)),v["title"]))
-    if any("g" in e for e in next(x for x in variants if x["id"]==v["id"])["stages"]):
-        open(os.path.join(ROOT,'variants',f'{v["id"]}-gravel.gpx'),'w').write(gpx(list(enumerate(gr["variants"][v["id"]],1)),v["title"]+", gravel mode"))
-open(os.path.join(ROOT,'variants','gravel.gpx'),'w').write(gpx(list(enumerate(gr["main"][:ba-1]+gr["block"]+gr["main"][bb:],1)),"Oslo – Lindesnes – Nordkapp, gravel mode"))
+    G=gr["variants"][v["id"]]
+    if v["id"]==BOF: G=G[:ba-1]+gr["block"]+G[bb:]             # the gravel days belong to this alternative
+    if v["id"]==BOF or any("g" in e for e in next(x for x in variants if x["id"]==v["id"])["stages"]):
+        open(os.path.join(ROOT,'variants',f'{v["id"]}-gravel.gpx'),'w').write(gpx(list(enumerate(G,1)),v["title"]+", gravel mode"))
+open(os.path.join(ROOT,'variants','gravel.gpx'),'w').write(gpx(list(enumerate(gr["main"] if BOF else gr["main"][:ba-1]+gr["block"]+gr["main"][bb:],1)),"Oslo – Lindesnes – Nordkapp, gravel mode"))
 
 # ---------- map ----------
 t=open(os.path.join(HERE,'kart.template.html')).read()
@@ -172,13 +180,24 @@ def lm_lines(e):
 def hut_rows(label,e):
     return [f'| {label} | {"["+h["n"]+"]("+h["w"]+")" if h["w"] else h["n"]} | {h["c"]} | {h["d"]} | {h["e"]} | {h["cap"]} | {"yes" if h["lock"] else ""} | {h["op"]} |' for h in e["huts"]]
 sgn=lambda x:f'+{x}' if x>0 else (f'−{-x}' if x<0 else '±0')
-vm=["## Alternative routes","",f"{[0,'One','Two','Three','Four','Five','Six','Seven'][len(variants)]} variants can replace part of the main route. Variants that cover the same stages cannot be combined. Switch them on in [kart.html](kart.html) to see the line and the new totals. Each has its own GPX in [variants/](variants/).","",
-    "| Variant | Replaces stages | Distance | Climbing | Days |","|---|---|--:|--:|--:|"]
-for v,V in zip(variants,VARIANTS):
-    vm.append(f'| {v["title"]} | {v["first"]}–{v["last"]}' .replace(f'{v["first"]}–{v["first"]}',str(v["first"]))+f' | {sgn(v["dkm"])} km | {sgn(v["dasc"])} m | {sgn(v["ddays"])} |')
+tops=[v for v in variants if not v.get("of")]; opts=[v for v in variants if v.get("of")]
+titleof={v["id"]:v["title"] for v in variants}
+num=lambda n:[0,'One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'][n] if n<=12 else str(n)
+town=lambda e,k:e["name"].split(" – ")[k].split(" (")[0]
+rng=lambda v:(f'{town(VE[v["of"]][v["first"]-1],0)} to {town(VE[v["of"]][v["last"]-1],-1)} on {titleof[v["of"]]}' if v.get("of")
+              else f'none: a side trip from {v.get("town") or town(main[v["first"]-1],0)}' if v.get("kind")=="side"
+              else (f'{v["first"]}–{v["last"]}' if v["first"]!=v["last"] else str(v["first"])))
+vm=["## Alternative routes","",f"{num(len(tops))} alternative{'s' if len(tops)!=1 else ''} can replace part of the default route. Alternatives that cover the same stages cannot be combined."
+    +(f" {num(len(opts))} more are options of another alternative: they replace stages of that one and count only while it is switched on." if opts else "")
+    +" Switch them on in the [app](app/) to see the line and the new totals. Each has its own GPX in [variants/](variants/).","",
+    "| Alternative | Replaces stages | Distance | Climbing | Days |","|---|---|--:|--:|--:|"]
+for v in variants:
+    vm.append(f'| {v["title"]} | {rng(v)} | {sgn(v["dkm"])} km | {sgn(v["dasc"])} m | {sgn(v["ddays"])} |')
 vm.append("")
 for v,V in zip(variants,VARIANTS):
     vm+=[f'### {v["title"]}',"",v["blurb"],""]
+    if v.get("of"):
+        base=VE[v["of"]]; vm+=[f'An option of **{titleof[v["of"]]}**: it replaces the stages from {base[v["first"]-1]["name"].split(" – ")[0]} to {base[v["last"]-1]["name"].split(" – ")[-1].split(" (")[0]} of that alternative.',""]
     for n in V.get("notes",[]): vm.append(f'- {n}')
     if V.get("notes"): vm.append("")
     vm+=["| Stage | km | Climb m | Gravel km | Ferries |","|---|--:|--:|--:|--:|"]
@@ -188,33 +207,43 @@ for v,V in zip(variants,VARIANTS):
         if e["lm"]: vm+=[f'**{e["name"]}**',""]+lm_lines(e)+[""]
     hr=[r for e in v["stages"] for r in hut_rows(e["name"],e)]
     if hr: vm+=["Backup cabins:","","| Stage | Cabin | Type | Off track km | Altitude m | Beds | DNT key | Run by |","|---|---|---|--:|--:|--:|:-:|---|"]+hr+[""]
-T=lambda L:(sum(e["km"] for e in L),sum(e["asc"] for e in L),sum(e["unp"] for e in L))
+import math
+R=lambda x:int(math.floor(x+0.5))            # halves go up, as in the app (Python's round goes to the even number)
+TX=lambda L:(sum(e["kmx"] for e in L),sum(e["asc"] for e in L),sum(e["unpx"] for e in L))            # sums as fractions: subtract first, then round
+T=lambda L:(R(TX(L)[0]),TX(L)[1],R(TX(L)[2]))
 tm,tg=T(main),T(gmain)
-vm+=["## Gravel mode","","A switch on the map that moves the route onto gravel roads wherever that makes sense. It also applies to any alternative route that is switched on.","",
-     f'With no alternative switched on: {tg[2]} km gravel instead of {tm[2]} km, {sgn(tg[0]-tm[0])} km, {sgn(tg[1]-tm[1])} m climbing, {sgn(len(gmain)-len(main))} day. GPX in [variants/gravel.gpx](variants/gravel.gpx).',""]
+dd=len(gmain)-len(main)
+vm+=["## Gravel mode","","A switch that moves the route onto gravel roads wherever that makes sense. It also applies to any alternative route that is switched on.","",
+     f'With no alternative switched on: {tg[2]} km gravel instead of {tm[2]} km, {sgn(R(TX(gmain)[0]-TX(main)[0]))} km, {sgn(tg[1]-tm[1])} m climbing, '+("the same number of days" if dd==0 else f"{sgn(dd)} day{'s' if abs(dd)!=1 else ''}")+'. GPX in [variants/gravel.gpx](variants/gravel.gpx).',""]
 vm+=[f'- {n}' for n in GRAVEL_NOTES]
-vm+=["","Main route stages that change in gravel mode:","","| Stage | km | Climb m | Gravel km | Without gravel mode |","|---|--:|--:|--:|--:|"]
+vm+=["","Stages of the default route that change in gravel mode:","","| Stage | km | Climb m | Gravel km | Without gravel mode |","|---|--:|--:|--:|--:|"]
 for i,e in enumerate(main,1):
-    if i==ba:
+    if not BOF and i==ba:
         for x in BE: vm.append(f'| {x["name"]} | {x["km"]} | {x["asc"]} | {x["unp"]} | new, replaces stages {ba}–{bb} |')
-    if "g" in e and not ba<=i<=bb: vm.append(f'| {i}. {e["name"]} | {e["g"]["km"]} | {e["g"]["asc"]} | {e["g"]["unp"]} | {e["km"]} km, {e["unp"]} km gravel |')
+    if "g" in e and (BOF or not ba<=i<=bb): vm.append(f'| {i}. {e["name"]} | {e["g"]["km"]} | {e["g"]["asc"]} | {e["g"]["unp"]} | {e["km"]} km, {e["unp"]} km gravel |')
 vm.append("")
+if BOF:
+    vm+=[f'On the alternative **{titleof[BOF]}**, gravel mode also replaces its stages {ba}–{bb} ({bbase[ba-1]["name"].split(" – ")[0]} to {bbase[bb-1]["name"].split(" – ")[-1]}) with {num(len(BE)).lower()} days on mountain gravel roads:',"",
+         "| Stage | km | Climb m | Gravel km |","|---|--:|--:|--:|"]+[f'| {x["name"]} | {x["km"]} | {x["asc"]} | {x["unp"]} |' for x in BE]+[""]
 for e in BE:
     if e["lm"]: vm+=[f'**{e["name"]}**',""]+lm_lines(e)+[""]
 hr=[r for e in BE for r in hut_rows(e["name"],e)]
 if hr: vm+=["Backup cabins on the new stages:","","| Stage | Cabin | Type | Off track km | Altitude m | Beds | DNT key | Run by |","|---|---|---|--:|--:|--:|:-:|---|"]+hr+[""]
-vm+=["Alternative routes in gravel mode:","","| Variant | Gravel km | Gravel km in gravel mode | Distance change | Stages rerouted | GPX |","|---|--:|--:|--:|--:|---|"]
+vm+=["Alternative routes in gravel mode:","","| Alternative | Gravel km | Gravel km in gravel mode | Distance change | Stages rerouted | GPX |","|---|--:|--:|--:|--:|---|"]
 for v in variants:
-    E=v["stages"]; G=[eff(e) for e in E]; n=sum(1 for e in E if "g" in e)
-    vm.append(f'| {v["title"]} | {T(E)[2]} | {T(G)[2]} | {sgn(T(G)[0]-T(E)[0])} km | {n} | {"[variants/"+v["id"]+"-gravel.gpx](variants/"+v["id"]+"-gravel.gpx)" if n else "same track"} |')
+    E=v["stages"]; G=[eff(e) for e in E]; n=sum(1 for e in E if "g" in e); cell=str(n)
+    if v["id"]==BOF:          # the gravel days are part of this alternative in gravel mode
+        G=gbase; n=sum(1 for i,e in enumerate(E,1) if "g" in e and not ba<=i<=bb); dd_=len(BE)-(bb-ba+1)
+        cell=f'{n}, and {num(len(BE)).lower()} gravel days in place of {num(bb-ba+1).lower()} stages ({sgn(dd_)} day{"s" if abs(dd_)!=1 else ""})'
+    vm.append(f'| {v["title"]} | {T(E)[2]} | {T(G)[2]} | {sgn(R(TX(G)[0]-TX(E)[0]))} km | {cell} | {"[variants/"+v["id"]+"-gravel.gpx](variants/"+v["id"]+"-gravel.gpx)" if (n or v["id"]==BOF) else "same track"} |')
 vm.append("")
-md=["## Landmarks and detours by stage","","**On the route** needs no extra riding. **Detour** leaves the track, with the added distance or time in brackets. All of them are marked on [kart.html](kart.html).",""]
+md=["## Landmarks and detours by stage","","**On the route** needs no extra riding. **Detour** leaves the track, with the added distance or time in brackets. All of them are marked in the [app](app/).",""]
 for i,e in enumerate(main,1): md+=[f'### {i}. {e["name"]}',""]+lm_lines(e)+[""]
 md+=["## DNT cabins as backup","",
 "You are camping, so these are for bad weather, a mechanical or a rest. Cabins come from OpenStreetMap entries tagged as DNT or run by a local turistforening or turlag, within 5 km of the track in a straight line. The distance is not the walking distance. Anything more than about 1 km off the track is usually reached on foot.","",
 "- **Staffed lodge**: beds and meals in season, book ahead in July.","- **Self-service cabin**: beds, gas and a food store. Locked with the standard DNT key.","- **No-service cabin**: beds and a stove, bring your own food. Usually locked with the DNT key.","",
 "Get the DNT key before you leave. It needs a membership and a deposit, from a DNT office. Check each cabin on ut.no before relying on it, since some need booking and some are closed in parts of the summer.","",
-"The cabins are almost all in the mountain section, stages 8 to 18. On the coast north of Trondheim there are very few, so the backup there is a cabin at a campsite, which most campsites along Fv17, in Lofoten and on the E6 have.","",
+(f"The alternative {titleof[BOF]} has {sum(len(e['huts']) for e in VE[BOF])} cabins of its own, listed with it above. " if BOF else "")+f"The default route has the {sum(len(e['huts']) for e in main)} below. North of Trondheim there are few, so the backup there is a cabin at a campsite, which most campsites have.","",
 "| Stage | Cabin | Type | Off track km | Altitude m | Beds | DNT key | Run by |","|--:|---|---|--:|--:|--:|:-:|---|"]
 for i,e in enumerate(main,1): md+=hut_rows(i,e)
 md.append("")
@@ -235,7 +264,7 @@ r=r[:r.index(A_)]+A_+"\n"+"\n".join(tbl)+"\n"+B_+r[r.index(B_)+len(B_):]
 r=put(r,"LANDMARKS",md,"## Things that decide the route")
 r=put(r,"VARIANTS",vm,"<!-- LANDMARKS:START -->")
 open(p,'w').write(r)
-print("main",len(main),"stages",sum(e["km"] for e in main),"km; huts",sum(len(e["huts"]) for e in main),"landmarks",sum(len(e["lm"]) for e in main))
+print("main",len(main),"stages",T(main)[0],"km; huts",sum(len(e["huts"]) for e in main),"landmarks",sum(len(e["lm"]) for e in main))
 print("gravel mode main:",len(gmain),"stages",tg,"vs",tm)
 for v in variants: print("   g",v["id"],T(v["stages"]),"->",T([eff(e) for e in v["stages"]]),sum(1 for e in v["stages"] if "g" in e),"stages rerouted")
 for v in variants: print(" ",v["id"],"replaces",v["first"],v["last"],"dkm",v["dkm"],"dasc",v["dasc"],"ddays",v["ddays"],"huts",sum(len(e["huts"]) for e in v["stages"]),"lm",sum(len(e["lm"]) for e in v["stages"]))

@@ -7,7 +7,7 @@ const { calendar, rideHours } = await import(J + 'plan.js');
 const { boatDay } = await import(J + 'boats.js');
 const { hm } = await import(J + 'fmt.js');
 await loadRoute();
-A.seq = sequence([], false); A.cal = calendar(A.seq);
+A.seq = sequence(['mountains'], false); A.cal = calendar(A.seq);          // the inland route: the stage numbers these tests were written with
 let fails = 0; const ok = (n, c, d) => { if (!c) { fails++; print('FAIL', n, d === undefined ? '' : JSON.stringify(d)); } };
 // a pretend timetable: every boat leaves at the listed Norwegian times and takes `min` minutes
 const table = (times, min) => async (f, when) => times.map(t => { const [h, m] = t.split(':').map(Number); const dep = new Date(Date.UTC(2027, 6, 15, h - 2, m)); return { dep, arr: new Date(dep.getTime() + min * 60000), min, op: 'Test' }; }).filter(d => d.dep >= when).slice(0, 10);

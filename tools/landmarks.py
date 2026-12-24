@@ -1,4 +1,5 @@
-# Landmarks and detours per stage number.
+# Landmarks and detours per stage. LANDMARKS goes by the stage numbers of the first plan (the inland route, see
+# FIRST_PLAN at the end); VLANDMARKS by stage name. Use landmarks_for(name): it knows both.
 # (kind, name, geocode query or None, lat, lon, extra, text)
 # kind: "route" = on or right beside the track, "detour" = leaves the track. extra = added distance/time.
 R,D="route","detour"
@@ -130,13 +131,9 @@ VLANDMARKS={
    (R,"Jøssingfjord and Helleren","Helleren",58.318,6.344,"","Sheer-walled fjord where two old houses sit under a huge rock overhang."),
    (R,"Magma Geopark coast",None,58.343,6.294,"","Fv44 winds through bare, pale anorthosite hills, the same rock as the Moon's highlands."),
    (D,"Eigerøy lighthouse","Eigerøy fyr",58.433,5.868,"+16 km return and a 30 min walk","Cast-iron lighthouse on the open North Sea.")],
-"Egersund – Lauvvik (Jæren)":[
-   (R,"Jæren beaches",None,58.540,5.745,"","Norway's flattest coast. Sand beaches, dunes and stone walls for 60 km."),
-   (D,"Orrestranda","Orrestranda",58.740,5.520,"+8 km return","The longest sand beach in Norway, 5 km of dunes."),
-   (D,"Preikestolen","Preikestolen",58.986,6.190,"Ferry Lauvvik–Oanes, +44 km return and a 4 h hike","The flat rock platform 604 m straight above Lysefjord. Needs an extra day."),
-   (R,"Lysefjord by ferry",None,58.990,6.300,"","The boat from Lauvvik runs the whole 42 km fjord between 1,000 m walls, under Preikestolen and Kjerag."),
-   (D,"Flørli 4444","Flørli",59.014,6.430,"Ferry stop, 4–5 h","The world's longest wooden staircase, 4,444 steps up beside an old power station pipeline.")],
 "Lysebotn – Valle (Lysevegen, Suleskarvegen)":[
+   (R,"Lysefjord by ferry",None,58.990,6.300,"","The boat from Lauvvik runs the whole 42 km fjord between 1,000 m walls, under Preikestolen and Kjerag."),
+   (D,"Flørli 4444","Flørli",59.014,6.430,"Ferry stop, 4–5 h","The world's longest wooden staircase, 4,444 steps up beside an old power station pipeline."),
    (R,"Lysevegen",None,59.050,6.660,"","27 hairpins and a spiral tunnel, 900 m up from the fjord. Opens when the snow is cleared, normally late May."),
    (D,"Kjeragbolten","Kjeragbolten",59.034,6.577,"5–6 h hike from Øygardstøl at the top of the hairpins","The boulder wedged in a crack 984 m above the fjord."),
    (R,"Suleskarvegen",None,59.020,7.150,"","Southern Norway's highest road crossing, 1,050 m, over bare rock and lakes to Setesdal.")],
@@ -162,9 +159,11 @@ VLANDMARKS={
    (R,"Trollstigen","Trollstigen",62.456,7.666,"","Eleven hairpins at 9 % past Stigfossen waterfall, under the peaks Kongen, Dronninga and Bispen. You ride it downhill."),
    (D,"Trollveggen","Trollveggen",62.490,7.740,"+20 km return from Åndalsnes","Europe's tallest vertical rock face, 1,000 m of the 1,700 m wall is sheer."),
    (D,"Rampestreken","Rampestreken",62.563,7.705,"2–3 h hike from Åndalsnes","Steel ramp at 537 m above the town and Romsdalsfjorden.")],
-"Åndalsnes – Bud":[
-   (R,"Romsdalsfjorden",None,62.600,7.300,"","The south shore of the fjord, then the Vestnes–Molde ferry with the Romsdal Alps behind."),
-   (D,"Varden, Molde","Varden, Molde",62.752,7.150,"+8 km return, 400 m climb","The Molde panorama: 222 snow-capped peaks across the fjord."),
+"Åndalsnes – Molde":[
+   (R,"Romsdalsfjorden",None,62.674,7.485,"","Crossed on the Åfarnes–Sølsnes ferry, with the Romsdal Alps behind."),
+   (R,"Fannefjorden",None,62.77,7.55,"","Round the head of the fjord by Kleive and Hjelset, because the tunnel under it is closed to bikes."),
+   (D,"Varden, Molde","Varden, Molde",62.752,7.150,"+8 km return, 400 m climb","The Molde panorama: 222 snow-capped peaks across the fjord.")],
+"Molde – Bud":[
    (R,"Bud and Hustadvika",None,62.907,6.914,"","Fishing village on one of the most exposed stretches of the Norwegian coast.")],
 "Bud – Batnfjordsøra (Atlantic Road)":[
    (R,"Hustadvika coast road",None,62.960,7.100,"","National tourist route along low farmland and skerries facing open ocean."),
@@ -177,6 +176,157 @@ VLANDMARKS={
 "Rindal – Trondheim":[
    (R,"Orkla valley",None,63.200,9.700,"","Forest and farmland down to the fjord at Orkanger."),
    (R,"Orkdalsfjorden",None,63.305,9.850,"","Back at Trondheimsfjorden for the last 40 km into the city.")],
+"Lysebotn – Sinnes (Lysevegen)":[
+   (R,"Lysefjord by boat",None,59.0139,6.4262,"","42 km between 1,000 m walls, under Preikestolen and Kjerag."),
+   (D,"Flørli 4444","Flørli",59.014,6.430,"Ferry stop, 4–5 h","The world's longest wooden staircase, 4,444 steps up beside an old power station pipeline."),
+   (R,"Lysevegen",None,59.0457,6.6537,"","27 hairpins and a spiral tunnel: 630 m up in 8 km to the café at Øygardstøl. Opens when the snow is cleared, normally late May."),
+   (D,"Kjeragbolten","Kjeragbolten",59.034,6.577,"5–6 h hike from Øygardstøl at the top of the hairpins","The boulder wedged in a crack 984 m above the fjord."),
+   (R,"The Lysevegen plateau",None,59.0344,6.7399,"","Bare granite and small lakes at 930 m. Snow banks often last into July.")],
+"Sinnes – Lauvvik (Hunnedalen)":[
+   (R,"Hunnedalen",None,58.8836,6.6253,"","40 km of gentle descent from Sirdal to Byrkjedal."),
+   (D,"Gloppedalsura",None,58.7681,6.2789,"+4 km return from Byrkjedal","A scree of boulders as big as houses, dammed across the valley.")],
+"Ålesund – Hellesylt (Hjørundfjord)":[
+   (R,"Hjørundfjorden",None,62.261,6.5007,"","Fjord between the Sunnmøre Alps, crossed on the small ferry that calls at roadless Trandal."),
+   (R,"Norangsdalen",None,62.1093,6.7454,"","Narrow valley from Øye to Hellesylt under 1,500 m walls. The pass is at 329 m, and there are no tunnels.")],
+"Geiranger – Åndalsnes (boat from Hellesylt)":[
+   (R,"Geirangerfjorden by ferry","De syv systrene",62.107,7.094,"","UNESCO World Heritage fjord. About an hour on the car ferry, past the Seven Sisters and Suitor waterfalls."),
+   (R,"Ørnesvingen","Ørnesvingen",62.126,7.165,"","Top of the eleven Eagle Road hairpins, with the widest view of the fjord."),
+   (R,"Gudbrandsjuvet","Gudbrandsjuvet",62.330,7.470,"","Walkways over a 25 m deep slot gorge in Valldalen."),
+   (R,"Trollstigen","Trollstigen",62.456,7.666,"","Eleven hairpins at 9 % past Stigfossen waterfall, under the peaks Kongen, Dronninga and Bispen. You ride it downhill."),
+   (D,"Trollveggen","Trollveggen",62.490,7.740,"+20 km return from Åndalsnes","Europe's tallest vertical rock face, 1,000 m of the 1,700 m wall is sheer.")],
+"Brønnøysund – Vega":[
+   (D,"Torghatten","Torghatten",65.3983,12.0911,"+29 km return from Brønnøysund and a 30 min walk","The mountain with a hole straight through it. Fits before the ferry if you start early."),
+   (R,"Vega World Heritage Centre",None,65.7138,11.9143,"","On Gardsøy at Nes: the story of the eider-down islands, on UNESCO's list since 2004.")],
+"Vega – Sandnessjøen (Herøy, Dønna)":[
+   (R,"Alstahaug church and the Petter Dass museum",None,65.894,12.3979,"","Medieval church and the museum of the poet-priest, 400 m off the road between Tjøtta and Søvik."),
+   (R,"Herøy church",None,65.9731,12.2783,"","Stone church from the 12th century, called the Helgeland cathedral, 1 km from the ferry quay."),
+   (R,"De syv søstre from the sea side",None,66.03,12.45,"","The Seven Sisters seen whole across the sound from Herøy and Dønna.")],
+"Sandnessjøen – Lovund":[
+   (R,"Among the Lurøy islands",None,66.39,12.65,"","Up to two hours on the car ferry, which calls at small islands on request on the way out."),
+   (R,"Lundeura on Lovund",None,66.369,12.3644,"","Puffins by the thousand nest in the scree under Lovundfjellet, 15 minutes' walk from the village. They come ashore in the evening.")],
+"Lindesnes fyr – Borhaug (Farsund, Lista)":[
+   (R,"Lyngdalsfjorden cycle path",None,58.123,6.9791,"","The old road outside the tunnels, right on the water."),
+   (R,"Farsund",None,58.0948,6.8047,"","White harbour town. The old privateer village of Loshavn is 3 km to the south."),
+   (R,"The Lista beaches",None,58.0818,6.65,"","Flat moraine coast with long white beaches, on the route at Østhassel.")],
+"Borhaug – Flekkefjord (Åpta, Kvinesdal)":[
+   (R,"Lista fyr","Lista fyr",58.1093,6.5669,"","Granite lighthouse, 34 m high, and a bird station on the open North Sea."),
+   (R,"The north coast of Lista",None,58.1543,6.6264,"","About 11 km of gravel road above the sea towards Åpta."),
+   (R,"Fedafjorden",None,58.266,6.819,"","Narrow fjord followed along its west shore before the drop to Flekkefjord.")],
+"Hjelmeland – Sauda":[
+   (R,"Jøsenfjorden",None,59.250,6.170,"","Crossed on the Hjelmeland–Nesvik ferry, with steep fjord walls to the east."),
+   (R,"Erfjord and Sandsfjorden",None,59.400,6.230,"","The road climbs between small fjords and crosses Sandsfjorden on a high bridge."),
+   (R,"Svandalsfossen",None,59.625,6.2907,"","Waterfall of 180 m beside the road, with steps up along the spray.")],
+"Sauda – Odda (Saudafjellet, Røldalsfjellet)":[
+   (R,"Allmannajuvet",None,59.6562,6.4466,"","Gorge of the old zinc mines with Peter Zumthor's museum buildings, 7 km above Sauda."),
+   (R,"Saudafjellet",None,59.7568,6.7086,"","A narrow national tourist road to 974 m, with little traffic."),
+   (R,"The old road over Røldalsfjellet",None,59.8437,6.726,"","The old main road over the top at 1,066 m, instead of the tunnel."),
+   (R,"Låtefossen","Låtefossen",59.948,6.584,"","Twin 165 m waterfall that crosses under the road bridge.")],
+"Odda – Jondal (Sørfjorden, Utne)":[
+   (D,"Buerbreen","Buerbreen",60.030,6.420,"+14 km return from Odda and a 3 h hike","An arm of the Folgefonna glacier at the head of a green valley."),
+   (R,"Sørfjorden orchards",None,60.260,6.574,"","The quiet west side of the fjord through fruit farms under Folgefonna."),
+   (R,"Agatunet and Utne",None,60.424,6.6217,"","A cluster of old farmhouses at Aga, then Utne with its old hotel and the Hardanger folk museum."),
+   (R,"Utne to Jondal",None,60.3439,6.3803,"","Quiet tourist road round the tip of the Folgefonna peninsula, past Herand.")],
+"Tørvikbygd – Bergen (boat from Jondal)":[
+   (R,"The Hardangerfjord crossing",None,60.288,6.21,"","Twenty minutes on the ferry from Jondal, with the Folgefonna peninsula behind."),
+   (R,"Fusa",None,60.2411,5.7513,"","Lake and forest country between two fjords, then the ferry from Venjaneset to Hatvik."),
+   (R,"Bryggen, Bergen","Bryggen, Bergen",60.397,5.324,"","The Hanseatic wharf, UNESCO World Heritage, at the end of the stage."),
+   (D,"Fløyen","Fløyen",60.395,5.343,"Funicular or a 1 h walk","View over the city, the seven mountains and the islands to the west.")],
+"Ølen – Rosendal (Skånevik ferry)":[
+   (R,"Skånevik",None,59.7333,5.933,"","White wooden village on the fjord, where the ferry leaves."),
+   (R,"The Matre mountain road",None,59.8924,6.0198,"","Quiet county road from the fjord over 362 m to Rosendal."),
+   (D,"Baroniet Rosendal",None,59.9895,6.029,"+3 km return","Manor from 1665 with a rose garden under 1,400 m peaks, above the village.")],
+"Rosendal – Bergen (Gjermundshamn, Fusa)":[
+   (D,"Bondhusdalen",None,60.0865,6.2873,"+54 km return from Rosendal, an extra day","A gravel road to Bondhusvatnet, a lake under an arm of the Folgefonna glacier."),
+   (R,"The Hardangerfjord crossing",None,60.0614,5.9201,"","Twenty minutes on the ferry from Årsnes to Gjermundshamn, with the Folgefonna peninsula behind."),
+   (R,"Bryggen, Bergen","Bryggen, Bergen",60.397,5.324,"","The Hanseatic wharf, UNESCO World Heritage, at the end of the stage."),
+   (D,"Fløyen","Fløyen",60.395,5.343,"Funicular or a 1 h walk","View over the city, the seven mountains and the islands to the west.")],
+"Rutledal – Balestrand (Sognefjord)":[
+   (R,"Sognefjorden crossing",None,61.09,5.24,"","The ferry crosses the outer fjord, 205 km from its head at Skjolden."),
+   (R,"The north shore of Sognefjord",None,61.105,5.508,"","Norway's longest fjord, followed from its mouth to Nordeide."),
+   (R,"Balestrand",None,61.2102,6.5377,"","Fjord village in the middle of Sognefjord, reached on the evening boat.")],
+"Balestrand – Førde (Gaularfjellet)":[
+   (R,"Utsikten",None,61.3516,6.5188,"","Viewing platform over the hairpins, 700 m above Vetlefjorden."),
+   (R,"Likholefossen",None,61.3271,6.2729,"","Waterfall with a footbridge over the cascades, by the road."),
+   (R,"Rørvikfjellet",None,61.4023,6.226,"","Second pass at 545 m, with hairpins down to the Holsen lakes."),
+   (D,"Huldefossen","Huldefossen",61.47,5.96,"+16 km return from Førde","90 m waterfall at Mo, east of Førde.")],
+"Åheim – Åheim (Vestkapp and back)":[
+   (R,"Vestkapp",None,62.1867,5.126,"","The Kjerringa plateau almost 500 m straight above the Stad sea. The last 3 km climb 350 m."),
+   (R,"Ervik",None,62.166,5.1238,"","Sand beach facing the open sea, at the end of the road below Vestkapp."),
+   (D,"Hoddevik",None,62.1271,5.1636,"+29 km return with 575 m of climbing each way","Surf beach in a closed bowl of mountains."),
+   (D,"Selja monastery",None,62.0444,5.3474,"+21 km return from Kjøde, and a boat from Selje","Ruins of a monastery from about 1100 on the island of Selja.")],
+"Åheim – Runde":[
+   (R,"Vanylvsfjorden",None,62.1,5.58,"","Fjord road with the Stad peninsula across the water."),
+   (R,"Runde miljøsenter",None,62.399,5.6603,"","Environment centre with an exhibition and rooms, by the road just after the bridge."),
+   (R,"Lundeura, Runde",None,62.4042,5.6242,"","The puffin colony on the west cliffs, 2 km and 300 m up on the marked path from Goksøyr. Best after six in the evening.")],
+"Runde – Ålesund":[
+   (R,"Sunnmøre Alps",None,62.38,6.1,"","Seen from the Hareid–Sulesund ferry: sharp peaks rising straight from the fjords."),
+   (R,"Ålesund and Aksla","Fjellstua, Ålesund",62.474,6.165,"","Art Nouveau town rebuilt after the fire of 1904. 418 steps lead up Aksla for the view.")],
+"Trondheim – Steinkjer (north shore)":[
+   (R,"Leksvik to Mosvik",None,63.74,10.82,"","37 km above the fjord on a road with a few hundred cars a day."),
+   (R,"Skarnsundbrua",None,63.8435,11.0766,"","Cable-stayed bridge a kilometre long across the sound between Mosvik and Inderøy."),
+   (R,"Straumen, Inderøy",None,63.8716,11.2964,"","Village at the tidal stream, then the farmland of Inderøy on to Steinkjer.")],
+"Namsos – Kolvereid":[
+   (R,"The Lund ferry",None,64.80,11.62,"","Twenty-five minutes across the fjord to Hofles, where the coast road turns off towards Kolvereid.")],
+"Stokkvågen – Jektvik (boat from Lovund)":[
+   (R,"Arctic Circle",None,66.553,13.1,"","Crossed on the Kilboghamn–Jektvik ferry. A globe on the shore marks the line.")],
+"Repvåg – Skipsfjorden":[
+   (R,"Porsangerfjorden",None,70.85,25.72,"","Along the fjord under layered slate cliffs, then under the sound to Magerøya, the island of Nordkapp."),
+   (R,"Honningsvåg",None,70.9803,25.9778,"","The last town, with shops and the quay of the coastal ship.")],
+"Kolvereid – Leka":[
+   (R,"The coast road by Gravvik",None,64.9895,11.771,"","53 km of coast road with very little traffic."),
+   (R,"Herlaugshaugen",None,65.0922,11.734,"","One of Norway's largest burial mounds, at Skei beside the ferry."),
+   (R,"The Leka ring",None,65.0518,11.5529,"","28 km round the island. The red and yellow hills on the west side are a piece of ocean floor, Norway's geological national monument.")],
+"Leka – Brønnøysund":[
+   (R,"Bindalsfjorden and the Helgeland coast",None,65.18,12.124,"","From here the route runs between the sea and steep granite mountains."),
+   (D,"Torghatten","Torghatten",65.397,12.09,"+30 km return from Brønnøysund and a 30 min walk","The mountain with a 160 m long hole straight through it.")],
+"Jektvik – Ørnes (Engabreen)":[
+   (R,"Braset",None,66.7156,13.6711,"","Viewpoint facing the Engabreen glacier across the fjord. The ice comes down to about 100 m above the sea."),
+   (R,"Engabreen and the glacier lake",None,66.7031,13.7336,"","A gravel road from the boat quay along the lake, with a café in season. A path over rock leads on to the ice.")],
+"Moskenes – Uttakleiv (Nusfjord)":[
+   (R,"Å and Reine","Reine",67.932,13.089,"","The classic Lofoten picture. Red fishing cabins under vertical granite peaks."),
+   (D,"Reinebringen","Reinebringen",67.928,13.07,"2 h return on stone steps","448 m viewpoint over Reinefjorden."),
+   (R,"Ramberg beach","Ramberg, Flakstad",68.09,13.23,"","Wide white beach right beside the E10."),
+   (R,"Nusfjord",None,68.0352,13.3479,"","Preserved fishing village in a rock inlet, 6 km down a dead-end road."),
+   (R,"Haukland and Uttakleiv",None,68.2121,13.5213,"","Two white beaches side by side. Uttakleiv faces north-west, into the evening sun.")],
+"Uttakleiv – Eggum (Unstad)":[
+   (R,"Unstad",None,68.2673,13.5876,"","Surf beach in a bowl of mountains, reached through two short tunnels."),
+   (R,"Lofotr Viking Museum, Borg",None,68.2407,13.7569,"","Rebuilt chieftain's longhouse, 83 m long, beside the road."),
+   (R,"Eggum",None,68.3081,13.6844,"","Hamlet on the outer coast with a wartime radar fort and open sea to the north.")],
+"Eggum – Svolvær (Gimsøya)":[
+   (R,"Hov, Gimsøya",None,68.3398,14.1119,"","Flat north shore with a beach and an open horizon."),
+   (R,"Henningsvær","Henningsvær",68.153,14.201,"","Fishing village spread over small islands under Vågakallen."),
+   (D,"Trollfjorden","Trollfjorden",68.365,14.96,"Boat from Svolvær, 3 h","Fjord with a 100 m wide mouth and 1,000 m walls. Sea eagles on the way.")],
+"Sortland – Nyksund":[
+   (R,"The Nyksund road",None,68.96,15.03,"","10 km of gravel along the shore from Høydal, with nothing between you and the open sea."),
+   (R,"Nyksund",None,68.9952,15.0098,"","Fishing village abandoned in the 1970s and rebuilt by newcomers, on two islets joined by a breakwater.")],
+"Nyksund – Sortland (Stø)":[
+   (R,"Stø",None,69.0188,15.124,"","Harbour at the northern tip of Langøya. Whale and seal boats leave from here.")],
+"Skipsfjorden – Nordkapp (Gjesvær)":[
+   (R,"Gjesvær",None,71.0991,25.3771,"","Fishing village at the end of a 20 km road over the bare plateau of Magerøya."),
+   (D,"Gjesværstappan by boat",None,71.13,25.35,"Boat from Gjesvær, booked ahead","Bird islands with puffins, one of Norway's largest gannet colonies and sea eagles overhead."),
+   (R,"Nordkapp plateau","Nordkapp",71.1695,25.783,"","The 307 m cliff at 71°10'N and the end of the road."),
+   (D,"Knivskjellodden","Knivskjellodden",71.185,25.676,"18 km return hike, 5–6 h","The true northernmost point of the island, 1.5 km further north than Nordkapp.")],
+"Stamsund – Storfjord (coastal ship from Bodø)":[
+   (R,"Stamsund",None,68.1301,13.8492,"","Fishing village with a hostel and two shops, where the coastal ship lands.")],
+"Storfjord – Svolvær":[
+   (R,"Gimsøy",None,68.3,14.15,"","Flat island with open sea views and marshland."),
+   (R,"Henningsvær","Henningsvær",68.153,14.201,"","Fishing village spread over small islands under Vågakallen."),
+   (D,"Trollfjorden","Trollfjorden",68.365,14.96,"Boat from Svolvær, 3 h","Fjord with a 100 m wide mouth and 1,000 m walls. Sea eagles on the way.")],
+"Sortland – Harstad":[
+   (R,"Kvæfjord",None,68.7726,16.1716,"","Green farming fjord west of Harstad, on a road with little traffic."),
+   (D,"Trondenes church",None,68.823,16.563,"+6 km return from the quay in Harstad","Medieval stone church on a headland north of the town.")],
+"Andenes – Risøyhamn":[
+   (R,"The east coast of Andøya",None,69.1063,15.9639,"","Flat road along Andfjorden through Dverberg, the side of the island the default does not ride.")],
+"Finnsnes – Botnhamn (boat from Harstad)":[
+   (R,"Bergsbotn","Bergsbotn",69.44,17.468,"","44 m viewing platform over Bergsfjorden."),
+   (R,"Tungeneset","Tungeneset",69.494,17.398,"","Boardwalk over the rocks facing Okshornan, the 'Devil's Jaw'."),
+   (R,"Ersfjordstranda","Ersfjordstranda",69.483,17.43,"","White beach at the head of a steep-sided fjord."),
+   (D,"Segla","Segla",69.505,17.6,"+24 km return to Fjordgård and a 3 h hike","The 639 m sail-shaped peak that drops vertically into Mefjorden.")],
+"Finnsnes – Botnhamn (coastal ship from Risøyhamn)":[
+   (R,"Bergsbotn","Bergsbotn",69.44,17.468,"","44 m viewing platform over Bergsfjorden."),
+   (R,"Tungeneset","Tungeneset",69.494,17.398,"","Boardwalk over the rocks facing Okshornan, the 'Devil's Jaw'."),
+   (R,"Ersfjordstranda","Ersfjordstranda",69.483,17.43,"","White beach at the head of a steep-sided fjord."),
+   (D,"Segla","Segla",69.505,17.6,"+24 km return to Fjordgård and a 3 h hike","The 639 m sail-shaped peak that drops vertically into Mefjorden.")],
 "Skaidi – Havøysund":[
    (R,"Havøysund tourist route",None,70.800,24.950,"","Bare rock, sea and sky. Shattered slate cliffs and almost no traffic."),
    (R,"Selvika",None,70.860,24.780,"","Concrete ramp winding down to a beach, one of the tourist route's art stops."),
@@ -269,3 +419,54 @@ VLANDMARKS={
    (R,"Slådalsvegen",None,61.990,8.980,"","Gravel toll road over the mountain at about 1,250 m. Jotunheimen behind, Dovrefjell and Rondane ahead."),
    (R,"Lesja",None,62.118,8.864,"","Wide farming valley at 600 m, on the watershed between east and west.")],
 }
+
+# The stage names behind the numbers of LANDMARKS: the order of the first plan, which went inland from Lindesnes.
+FIRST_PLAN = [
+ "Oslo – Tønsberg",
+ "Tønsberg – Kragerø",
+ "Kragerø – Arendal",
+ "Arendal – Mandal",
+ "Mandal – Lindesnes fyr",
+ "Lindesnes fyr – Evje",
+ "Evje – Valle",
+ "Valle – Haukeligrend",
+ "Haukeligrend – Røldal",
+ "Røldal – Eidfjord",
+ "Eidfjord – Haugastøl",
+ "Haugastøl – Flåm (Rallarvegen)",
+ "Flåm – Lærdal (Aurlandsfjellet)",
+ "Lærdal – Tyinkrysset (Kongevegen over Filefjell)",
+ "Tyinkrysset – Turtagrø (Tindevegen)",
+ "Turtagrø – Lom (Sognefjellet)",
+ "Lom – Dombås",
+ "Dombås – Berkåk (Dovrefjell)",
+ "Berkåk – Trondheim",
+ "Trondheim – Steinkjer",
+ "Steinkjer – Namsos",
+ "Namsos – Foldereid",
+ "Foldereid – Brønnøysund",
+ "Brønnøysund – Sandnessjøen",
+ "Sandnessjøen – Jektvik",
+ "Jektvik – Ørnes",
+ "Ørnes – Bodø",
+ "Moskenes – Leknes (Lofoten)",
+ "Leknes – Svolvær",
+ "Svolvær – Sortland",
+ "Sortland – Andenes",
+ "Gryllefjord – Botnhamn (Senja)",
+ "Brensholmen – Tromsø",
+ "Tromsø – Olderdalen (Lyngen)",
+ "Olderdalen – Burfjord",
+ "Burfjord – Alta",
+ "Alta – Skaidi",
+ "Skaidi – Repvåg",
+ "Repvåg – Nordkapp",
+]
+_BY_NAME = dict(VLANDMARKS)
+for _i, _n in enumerate(FIRST_PLAN, 1):
+    _BY_NAME.setdefault(_n, LANDMARKS.get(_i, []))
+
+
+def landmarks_for(name):
+    """the landmarks and detours of a stage, whichever list the stage is in"""
+    return _BY_NAME.get(name, [])

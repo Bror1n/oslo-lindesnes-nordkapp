@@ -6,10 +6,10 @@ Optional inputs, used when present: osm_cache.json (app_osm.py) and entur_cache.
 import json, os, re, sys, math, datetime, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
 OUT = os.path.join(ROOT, 'app', 'data')
-from landmarks import LANDMARKS, VLANDMARKS
+from landmarks import landmarks_for
 from variants import VARIANTS, GRAVEL_BLOCK, GRAVEL_NOTES
 from home import HOME
-from app_notes import STAGE_NOTES, REST_AFTER, START_DATE, FERRY_NAMES, DETOUR_FROM, ROAD_SEASON, FERRY_SEASON, FERRY_NOTES
+from app_notes import STAGE_NOTES, REST_AFTER, START_DATE, FERRY_NAMES, DETOUR_FROM, ROAD_SEASON, FERRY_SEASON, FERRY_NOTES, TUNNEL_NOTES, NO_TIMETABLE
 from subsea import SUBSEA, ON_STAGE
 import app_geo as G
 
@@ -196,14 +196,37 @@ def _tunnels(t):
             for q in range(n):
                 dense.append((la1 + (la2 - la1) * q / n, lo1 + (lo2 - lo1) * q / n))
         dense.append(pts[-1])
-        ok = []
+        ok = []                         # (metres into the tunnel, ride metres on the track)
+        off, prev = 0.0, None
         for la, lo in dense:
+            if prev:
+                off += G.hav(prev[0], prev[1], la, lo)
+            prev = (la, lo)
             r = t.project(la, lo, 3)
             if r:
-                ok.append(r[1])
+                ok.append((off, r[1]))
+        L = off
         if len(ok) >= 0.9 * len(dense) and ok:
-            hits.append({"a": min(ok), "b": max(ok), "n": w.get("name") or "", "lit": w.get("lit"), "bic": w.get("bicycle"),
-                         "ref": w.get("ref") or "", "hw": w.get("highway")})
+            ms = sorted(m for _, m in ok)
+            # A tunnel the track goes through twice (out to a dead end and back): its points fall on either pass, far
+            # apart on the track. Each pass is then put back whole from the points that fell on it.
+            groups = [[ms[0]]]
+            for m in ms[1:]:
+                if m - groups[-1][-1] <= max(300, L):
+                    groups[-1].append(m)
+                else:
+                    groups.append([m])
+            for grp in groups:
+                a_, b_ = grp[0], grp[-1]
+                if len(groups) > 1:
+                    mine = [(x, m) for x, m in ok if a_ <= m <= b_]
+                    cand = []
+                    for sign in (1, -1):               # ridden the way the tunnel is drawn, or against it
+                        es = sorted(m - (x if sign > 0 else L - x) for x, m in mine)
+                        cand.append((es[-1] - es[0], es[len(es) // 2]))
+                    a_ = max(0.0, min(cand)[1]); b_ = a_ + L
+                hits.append({"a": a_, "b": b_, "n": w.get("name") or "", "lit": w.get("lit"), "bic": w.get("bicycle"),
+                             "ref": w.get("ref") or "", "hw": w.get("highway")})
     hits.sort(key=lambda h: h["a"])
     merged = []
     for h in hits:
@@ -233,17 +256,20 @@ def tunnels_for(t):
             d["ban"] = True
         if m["n"] in SUBSEA:
             d["sea"], d["grade"] = SUBSEA[m["n"]][0], SUBSEA[m["n"]][2]        # metres below sea level, and the gradient of the ramps in words
+        if m["n"] in TUNNEL_NOTES:
+            d["note"] = TUNNEL_NOTES[m["n"]]
         out.append(d)
     return out
 
 
 QUAY_NAMES = {"Risør Øisangbrygga": "Risør", "Lærdalsøyri": "Lærdal"}
 # Minutes on board for crossings that the timetable service has no boats for in winter (they sail in summer only).
-CROSSING_MIN = {"Andenes – Gryllefjord": 100, "Øysang – Risør": 15, "Lauvvik – Oanes": 10}
+CROSSING_MIN = {"Andenes – Gryllefjord": 100, "Øysang – Risør": 15, "Lauvvik – Oanes": 10, "Standal – Sæbø": 50, "Hellesylt – Geiranger": 65,
+                "Holandsvika – Engen": 15, "Engen – Holandsvika": 15, "Bodø – Stamsund": 235, "Risøyhamn – Finnsnes": 370}
 
 
 def clean_quay(n):
-    n = re.sub(r"\s+(ferjekai|ferjekaia|fergekai|ferjeleie|kai|båtkai|hurtigbåtkai)$", "", n.strip(), flags=re.I)
+    n = re.sub(r"\s+(ferjekai|ferjekaia|fergekai|ferjeleie|kai|båtkai|hurtigbåtkai|hurtigbåtterminal|kystrutekai|brygge)$", "", n.strip(), flags=re.I)
     n = re.sub(r",.*$", "", n).strip()
     return QUAY_NAMES.get(n, n)
 
@@ -292,15 +318,26 @@ def ferries_for(t):
         while j + 1 < n and et[j + 1] == G.FERRY:
             j += 1
         p0, p1 = i, j + 1
-        ex = next((e for e in t.explicit if p0 <= e["a"] <= p1), None)
+        # two boats one after the other (a change at a quay, no road between) are one run of ferry edges, and two crossings
+        exs = [e for e in t.explicit if p0 <= e["a"] <= p1]
+        for ex in (exs or [None]):
+            out += _crossing(t, i, p0, p1, ex)
+        i = j + 1
+    return out
+
+
+def _crossing(t, i, p0, p1, ex):
+    out = []
+    if True:
         if ex:
-            a = (t.lat[ex["a"]], t.lon[ex["a"]]); b = (t.lat[ex["b"]], t.lon[ex["b"]])
+            p0, p1 = ex["a"], ex["b"]
+            a = (t.lat[p0], t.lon[p0]); b = (t.lat[p1], t.lon[p1])
             x, y = [q.strip() for q in ex["name"].split(" – ")] if ex["name"] else ("", "")
         else:
             a = (t.lat[p0], t.lon[p0]); b = (t.lat[p1], t.lon[p1])
             pts = t.raw["points"]
             x, y = pts[t.leg[i]], pts[min(t.leg[i] + 1, len(pts) - 1)]
-        L = sum(t.elen[q] for q in range(i, j + 1))
+        L = sum(t.elen[q] for q in range(p0, p1))
         bus = (x, y) == ("Lærdalsøyri", "Sogndal")
         qa, qb = entur_quay(*a), entur_quay(*b)
         if ex:
@@ -312,7 +349,7 @@ def ferries_for(t):
         d = {"n": name, "km": km_of(t, t.cum[p0]), "len": round(L / 1000, 1), "a": [round(a[0], 5), round(a[1], 5)], "b": [round(b[0], 5), round(b[1], 5)]}
         if bus:
             d["bus"] = 1
-        if qa and qb and not bus:
+        if qa and qb and not bus and name not in NO_TIMETABLE:
             d["ea"], d["eb"] = qa["id"], qb["id"]
             d["qa"], d["qb"] = qa["name"], qb["name"]
             # how long the crossing takes: from the timetable (app_entur.py durations), else a figure written down by hand
@@ -322,7 +359,6 @@ def ferries_for(t):
         if "min" not in d and name in CROSSING_MIN:
             d["min"] = CROSSING_MIN[name]
         out.append(d)
-        i = j + 1
     return out
 
 
@@ -455,18 +491,48 @@ def stage_list(prefix, raws, graws, lm_for):
     return out
 
 
+def alt_groups(mainL):
+    """The stretches of the default route that the list of alternatives is ordered by: each from the stage after one town to the stage that ends in the next."""
+    ends = [o["to"] for o in mainL]
+    cut = [("Oslo to Lindesnes", "Lindesnes fyr"), ("Lindesnes to Bergen", "Bergen"), ("Bergen to Trondheim", "Trondheim"), ("Trondheim to Bodø", "Bodø"), ("Lofoten to Nordkapp", "Nordkapp")]
+    out, first = [], 1
+    for name, town in cut:
+        last = ends.index(town) + 1
+        out.append({"name": name, "first": first, "last": last}); first = last + 1
+    return out
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    mainL = stage_list("m", st, gr["main"], lambda i, raw: LANDMARKS.get(i + 1, []))
-    ba = names.index(GRAVEL_BLOCK["first"]) + 1; bb = names.index(GRAVEL_BLOCK["last"]) + 1
-    blockL = stage_list("gb", gr["block"], None, lambda i, raw: VLANDMARKS.get(raw["name"], []))
+    lm_for = lambda i, raw: landmarks_for(raw["name"])
+    mainL = stage_list("m", st, gr["main"], lm_for)
+    blockL = stage_list("gb", gr["block"], None, lm_for)
+    vnames = {v["id"]: [s["name"] for s in vr[v["id"]]] for v in VARIANTS}
+
+    def run(v):
+        """where an alternative (or the gravel days) sits: stage numbers in the default route, or in the alternative it is an option of"""
+        base = vnames[v["of"]] if v.get("of") else names
+        return base.index(v["first"]) + 1, base.index(v["last"]) + 1
+    ba, bb = run(GRAVEL_BLOCK)
     variants = []
     for v in VARIANTS:
         S = vr[v["id"]]
-        L = stage_list(v["id"] + "-", S, gr["variants"][v["id"]],
-                       lambda i, raw: VLANDMARKS.get(raw["name"]) or (LANDMARKS.get(names.index(raw["name"]) + 1, []) if raw["name"] in names else []))
-        variants.append({"id": v["id"], "title": v["title"], "blurb": v["blurb"], "notes": v.get("notes", []),
-                         "first": names.index(v["first"]) + 1, "last": names.index(v["last"]) + 1, "stages": L})
+        L = stage_list(v["id"] + "-", S, gr["variants"][v["id"]], lm_for)
+        a, b = run(v)
+        o = {"id": v["id"], "title": v["title"], "blurb": v["blurb"], "notes": v.get("notes", []), "first": a, "last": b, "stages": L}
+        if v.get("of"):
+            o["of"] = v["of"]
+        if v.get("kind"):
+            o["kind"] = v["kind"]            # "side": a side trip that comes back to where it left; "fallback": for when a boat does not sail
+        if v.get("town"):
+            o["town"] = v["town"]            # the town a side trip leaves from and comes back to
+        variants.append(o)
+        # an alternative has to end where the stages it replaces end, or the route would have a gap
+        base = next(x["stages"] for x in variants if x["id"] == v["of"]) if v.get("of") else mainL
+        if L[-1]["to"] != base[b - 1]["to"]:
+            print(f'WARNING: {v["id"]} ends in {L[-1]["to"]}, but the stages it replaces end in {base[b - 1]["to"]}')
+        if L[0]["from"] != base[a - 1]["from"] and not L[0].get("ferries"):
+            print(f'NOTE: {v["id"]} starts in {L[0]["from"]}, the stages it replaces start in {base[a - 1]["from"]}')
     b_end = next(i for i, s in enumerate(st, 1) if s["name"].endswith("Trondheim"))
     found = {}
     for o in mainL + blockL + [o for v in variants for o in v["stages"]]:
@@ -504,8 +570,9 @@ def main():
         "parts": [{"first": 1, "last": 5, "name": "Oslo to Lindesnes"}, {"first": 6, "last": b_end, "name": "Lindesnes to Trondheim"},
                   {"first": b_end + 1, "last": len(st), "name": "Trondheim to Nordkapp"}],
         "main": mainL,
-        "gblock": {"first": ba, "last": bb, "stages": blockL},
+        "gblock": dict({"first": ba, "last": bb, "stages": blockL}, **({"of": GRAVEL_BLOCK["of"]} if GRAVEL_BLOCK.get("of") else {})),
         "variants": variants,
+        "altGroups": alt_groups(mainL),
         "gravelNotes": GRAVEL_NOTES,
         "notes": STAGE_NOTES, "restDefault": REST_AFTER, "startDefault": START_DATE,
         "season": {"road": ROAD_SEASON, "ferry": FERRY_SEASON}, "ferryNotes": FERRY_NOTES,

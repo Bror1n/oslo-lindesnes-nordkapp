@@ -2,10 +2,10 @@
 // shops, campsites and other places along the chosen route. Towns and sights of alternatives that are switched off
 // are found too, so that a question like "when are we in Bergen" always has an answer.
 import { A } from './app.js';
-import { D, P, stagePois, FERRY } from './data.js';
+import { D, P, stagePois, FERRY, startName } from './data.js';
 import { S } from './state.js';
 import { ONE } from './icons.js';
-import { dShort, addDays, farText } from './fmt.js';
+import { dShort, addDays, farText, legName } from './fmt.js';
 
 // "Tromsø" is found by "tromso", "Ålesund" by "alesund"
 export const fold = s => String(s == null ? '' : s).toLowerCase().replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/đ/g, 'd')
@@ -30,11 +30,16 @@ function build() {
       const f0 = st.ferries.find(f => f.km < 0.05);
       add('town', st.from, `Stage ${it.n} starts here on ${dShort(it.date)}${b > 0 ? `, after the ${f0 && f0.bus ? 'bus' : 'boat'} from ${A.seq[i - 1].st.to}` : ''}`, { i, km: 0, ll: [st.lat[b], st.lon[b]] }); towns.add(st.from);
     }
+    // a stage named by the town it leaves by boat starts riding at the quay across the water: that place is found too
+    else if (startName(st) !== st.from && !towns.has(startName(st))) {
+      let b = 0; while (b < st.n - 2 && st.et[b] === FERRY) b++;
+      add('town', startName(st), `The riding of stage ${it.n} starts here on ${dShort(it.date)}, after the boat from ${st.from}`, { i, km: 0, ll: [st.lat[b], st.lon[b]] }); towns.add(startName(st));
+    }
     const rest = restAfter.get(it), lastRest = rest ? rest[rest.length - 1] : null;
     const end = i === A.seq.length - 1 ? `The finish, ${dShort(it.date)}`
       : `Stage ${it.n} ends here on ${dShort(it.date)}` + (rest ? (rest.length === 1 ? `, rest day ${dShort(rest[0])}` : `, ${rest.length} rest days to ${dShort(lastRest)}`) : '') + `. Stage ${it.n + 1} leaves ${dShort(addDays(lastRest || it.date, 1))}`;
     add('town', st.to, end, { i, km: st.km, ll: [st.lat[last], st.lon[last]] }); towns.add(st.to);
-    if (st.via) add('stage', st.via, `Stage ${it.n}, ${st.from} – ${st.to}, ${dShort(it.date)}`, { i, km: st.km / 2, fit: true });
+    if (st.via) add('stage', st.via, `Stage ${it.n}, ${legName(st)}, ${dShort(it.date)}`, { i, km: st.km / 2, fit: true });
   });
   A.seq.forEach((it, i) => {
     const st = it.st;
@@ -51,6 +56,20 @@ function build() {
         { i, km: p.km, ll: [p.p[0], p.p[1]], poi: p, cat: p.cat });
     }
   });
+  // what the stretch passes that an alternative, switched on, has taken the place of ("when are we in Bergen?"): it comes
+  // before the alternatives that are off, because a town of the default route is first of all that
+  for (const v of D.variants) {
+    if (!S.variants.includes(v.id)) continue;
+    const parent = v.of ? D.variants.find(x => x.id === v.of) : null;
+    const sub = `On ${parent ? `“${parent.title}”` : 'the default route'}, where “${v.title}” is switched on instead`;
+    for (const s0 of (parent ? parent.stages : D.main).slice(v.first - 1, v.last)) {
+      const st = S.gravel && s0.g ? s0.g : s0, last = st.n - 1;
+      for (const [name, ll] of [[st.from, [st.lat[0], st.lon[0]]], [st.to, [st.lat[last], st.lon[last]]], ...st.lm.map(l => [l.n, l.ll])]) {
+        if (!name || towns.has(name) || names.has(name)) continue;
+        names.add(name); add('alt', name, sub, { variant: v.id, off: true, ll });
+      }
+    }
+  }
   // what only the alternatives pass, when they are switched off
   for (const v of D.variants) {
     if (S.variants.includes(v.id)) continue;

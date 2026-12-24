@@ -1,5 +1,5 @@
 // The road book of a stage: everything along the way, ordered by distance.
-import { D, stagePois, gravelBetween, posAt, FERRY } from './data.js';
+import { D, stagePois, gravelBetween, posAt, FERRY, startName } from './data.js';
 import { ONE, LABELS } from './icons.js';
 import { num, dWk, tunLen, seaText, mins, farText } from './fmt.js';
 import { hoursOn, openAt, osloClock, clock } from './hours.js';
@@ -81,10 +81,10 @@ export function buildBook(st, on, day) {
   const items = [];
   let b = 0; while (b < st.n - 2 && st.et[b] === FERRY) b++;
   // a stage that begins on a boat: the crossing comes first, then the quay where the riding starts
-  items.push({ km: 0, order: b > 0 ? 2.5 : 0, kind: 'end', t: st.from || st.name, x: `${num(st.ele[b])} m above sea level`, ll: [st.lat[b], st.lon[b]] });
+  items.push({ km: 0, order: b > 0 ? 2.5 : 0, kind: 'end', t: startName(st), x: `${num(st.ele[b])} m above sea level`, ll: [st.lat[b], st.lon[b]] });
   st.ferries.forEach(f => items.push({ km: f.km, order: 2, kind: 'ferry', t: f.n, x: ferryText(f), ll: f.a, ferry: f }));
   st.tunnels.forEach(t => items.push({ km: t.km, order: 3, kind: 'tunnel', t: t.n, ll: t.ll,
-    x: `Tunnel, ${tunLen(t.len)}${t.sea ? ', ' + seaText(t) : ''}${t.own ? ', with its own lane for bikes' : ''}${t.lit === true ? ', lit' : t.lit === false ? ', not lit' : ''}${t.ban ? '. Tagged as closed to bikes, check it' : ''}` }));
+    x: `Tunnel, ${tunLen(t.len)}${t.sea ? ', ' + seaText(t) : ''}${t.own ? ', with its own lane for bikes' : ''}${t.lit === true ? ', lit' : t.lit === false ? ', not lit' : ''}${t.note ? '. ' + t.note : t.ban ? '. Tagged as closed to bikes, check it' : ''}`, warn: !!t.note }));
   (st.walk || []).forEach(w => items.push({ km: w.km, order: 3, kind: 'walk', t: `Walk the bike for ${w.len} m`,
     x: w.k === 'steps' ? 'Steps' : 'Cycling is not allowed on this short stretch' }));
   st.climbs.forEach(c => items.push({ km: c[0], order: 4, kind: 'climb', t: `Climb of ${num(c[2])} m`, x: `${(c[1] - c[0]).toFixed(1)} km at ${c[3]} % on average, steepest kilometre ${c[4]} %`, toKm: c[1] }));

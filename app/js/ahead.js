@@ -140,7 +140,7 @@ export function aheadText(o, now = Date.now()) {
     case 'shelter': return `Shelter in ${d}${o.named ? ` (${o.t})` : ''}`;
     case 'hut': return `Cabin in ${d} (${o.t})`;
     case 'ferry': return `${o.bus ? 'Bus' : 'Ferry'} ${o.t} in ${d}${boats ? `. ${boats}` : ''}`;
-    case 'tunnel': return `${o.t} in ${d}, ${o.len >= 1000 ? (o.len / 1000).toFixed(1) + ' km' : o.len + ' m'} long${o.tunnel && o.tunnel.sea ? `, ${o.tunnel.sea} m down under the sea` : ''}`;
+    case 'tunnel': return `${o.t} in ${d}, ${o.len >= 1000 ? (o.len / 1000).toFixed(1) + ' km' : o.len + ' m'} long${o.tunnel && o.tunnel.note ? '. ' + o.tunnel.note : o.tunnel && o.tunnel.sea ? `, ${o.tunnel.sea} m down under the sea` : ''}`;
     case 'climb': return `${o.t} starts in ${d}`;
     case 'climbing': return o.t;
     case 'gravel': return o.here ? o.t : `${o.t} starts in ${d}`;

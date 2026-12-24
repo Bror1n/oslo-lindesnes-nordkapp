@@ -60,23 +60,37 @@ export async function loadPois() {
 }
 
 // The stages of the route as currently chosen. active = ids of the alternatives switched on.
+// An alternative replaces a run of stages of the default route. One with `of` is an option of another alternative:
+// it replaces stages of that one, and counts only while that one is on. The gravel days (D.gblock) are such an option
+// too, taken by gravel mode itself.
 export function sequence(active, gravel) {
-  const out = [];
   const B = D.gblock;
-  const act = D.variants.filter(v => active.includes(v.id));
-  const blockOK = gravel && !act.some(v => v.first <= B.last && B.first <= v.last);
   const eff = s => (gravel && s.g ? s.g : s);
-  let i = 1;
-  while (i <= D.main.length) {
-    const v = act.find(x => x.first === i);
-    // span: the share of the main stage numbers that this stage stands in for, so that a stage can be found again after the route changes
-    const group = (g, f) => g.stages.forEach((s, k) => { const len = g.last - g.first + 1, n = g.stages.length;
-      out.push(Object.assign(f(s), { main: g.first, span: [g.first + k * len / n, g.first + (k + 1) * len / n] })); });
-    if (v) { group(v, s => ({ st: eff(s), alt: v, gm: gravel && !!s.g })); i = v.last + 1; }
-    else if (blockOK && i === B.first) { group(B, s => ({ st: s, alt: null, gm: true })); i = B.last + 1; }
-    else { const s = D.main[i - 1]; out.push({ st: eff(s), alt: null, gm: gravel && !!s.g, main: i, span: [i, i + 1] }); i++; }
-  }
-  out.forEach((it, k) => { it.n = k + 1; it.part = D.parts.findIndex(p => it.main >= p.first && it.main <= p.last); });
+  // One list of stages (the default route, or an alternative) with what is switched on for it put in.
+  // lo..hi: the share of the default route's stage numbers that the list stands in for. Every stage gets its part of
+  // it (span), so that a stage can be found again after the route changes.
+  const expand = (stages, owner, alt, lo, hi) => {
+    const subs = D.variants.filter(v => (v.of || null) === owner && active.includes(v.id));
+    const block = gravel && (B.of || null) === owner && !subs.some(v => v.first <= B.last && B.first <= v.last) ? B : null;
+    const w = (hi - lo) / stages.length, at = k => lo + (k - 1) * w, out = [];
+    let i = 1;
+    while (i <= stages.length) {
+      const v = subs.find(x => x.first === i);
+      if (v) { out.push(...expand(v.stages, v.id, v, at(v.first), at(v.last + 1))); i = v.last + 1; }
+      else if (block && i === block.first) {
+        const a = at(block.first), step = (at(block.last + 1) - a) / block.stages.length;
+        block.stages.forEach((s, k) => out.push({ st: s, alt, gm: true, span: [a + k * step, a + (k + 1) * step] }));
+        i = block.last + 1;
+      } else { const s = stages[i - 1]; out.push({ st: eff(s), alt, gm: gravel && !!s.g, span: [at(i), at(i + 1)] }); i++; }
+    }
+    return out;
+  };
+  const out = expand(D.main, null, null, 1, D.main.length + 1);
+  out.forEach((it, k) => {
+    it.n = k + 1;
+    it.main = Math.max(1, Math.min(D.main.length, Math.floor(it.span[0] + 1e-9)));          // the stage of the default route it starts in
+    it.part = D.parts.findIndex(p => it.main >= p.first && it.main <= p.last);
+  });
   return out;
 }
 
@@ -90,10 +104,26 @@ export function totals(seq) {
   return t;
 }
 
-// Alternatives that share stages cannot be on together.
-export function overlaps(a, b) { return a.first <= b.last && b.first <= a.last; }
+// Alternatives that share stages cannot be on together. (An option of an alternative is measured in that alternative's
+// own stages, so it can only clash with another option of the same one.)
+export function overlaps(a, b) { return (a.of || null) === (b.of || null) && a.first <= b.last && b.first <= a.last; }
+// A choice of alternatives made consistent: only ones that exist, each once; an option brings the alternative it
+// belongs to; of two that replace the same stages the later one gives way; no option without its alternative.
+export function tidyVariants(ids) {
+  const find = id => D.variants.find(x => x.id === id);
+  let list = ids.filter((id, k) => find(id) && ids.indexOf(id) === k);
+  for (const id of list.slice()) { const p = find(id).of; if (p && find(p) && !list.includes(p)) list.splice(list.indexOf(id), 0, p); }
+  list = list.filter((id, k, all) => !all.slice(0, k).some(o => overlaps(find(o), find(id))));
+  return list.filter(id => !find(id).of || list.includes(find(id).of));
+}
 
 // ---------- questions about one stage ----------
+// The place where the riding of a stage starts. A stage that begins on a boat starts at the quay where the boat lands,
+// which is the second name of the crossing (stage "Lauvvik – Hjelmeland" starts riding at Oanes).
+export function startName(st) {
+  const f0 = st.ferries.find(f => f.km < 0.05), far = f0 ? f0.n.split(' – ')[1] : '';
+  return far || st.from || st.name;
+}
 function seg(st, km) {
   const c = st.cum;
   let lo = 0, hi = st.n - 1;

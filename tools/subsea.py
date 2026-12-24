@@ -7,7 +7,8 @@ Nordkapptunnelen: 6.9 km, 212 m below sea level; sources give 9 or 10 % for the 
 Nappstraumtunnelen: 1.8 km, 63 m below sea level, 8 %."""
 SUBSEA = {"Nordkapptunnelen": (212, 9, "9 to 10 %"), "Nappstraumtunnelen": (63, 8, "8 %")}
 # For the scripts that do not look up tunnels themselves: the stages these tunnels are on. app_build.py checks it.
-ON_STAGE = {"Repvåg – Nordkapp": ["Nordkapptunnelen"], "Moskenes – Leknes (Lofoten)": ["Nappstraumtunnelen"]}
+ON_STAGE = {"Repvåg – Nordkapp": ["Nordkapptunnelen"], "Moskenes – Leknes (Lofoten)": ["Nappstraumtunnelen"],
+            "Moskenes – Uttakleiv (Nusfjord)": ["Nappstraumtunnelen"], "Repvåg – Skipsfjorden": ["Nordkapptunnelen"]}
 
 
 def extra_up(stage_name):

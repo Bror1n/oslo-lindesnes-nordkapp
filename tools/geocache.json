@@ -1776,5 +1776,863 @@
   "quay": "NSR:StopPlace:58473",
   "quay_name": "Sydnes kai",
   "fixed": true
+ },
+ "Igerøy ferjekai": {
+  "lat": 65.6773,
+  "lon": 12.1308,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Gladstad, Vega": {
+  "lat": 65.6769,
+  "lon": 11.9619,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Vega verdensarvsenter": {
+  "lat": 65.7138,
+  "lon": 11.9143,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Vega Camping": {
+  "lat": 65.6436,
+  "lon": 11.9514,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Alstahaug kirke": {
+  "lat": 65.894,
+  "lon": 12.3979,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Søvik ferjekai": {
+  "lat": 65.9266,
+  "lon": 12.4356,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Herøy kirke": {
+  "lat": 65.9731,
+  "lon": 12.2783,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Åkviksundet": {
+  "lat": 66.0272,
+  "lon": 12.2971,
+  "fixed": true,
+  "src": "research check 2026-12-24"
+ },
+ "Sandnessjøen ferjekai": {
+  "lat": 66.0242,
+  "lon": 12.6418,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Stokkvågen ferjekai": {
+  "lat": 66.339,
+  "lon": 13.0034,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Lovund": {
+  "lat": 66.3688,
+  "lon": 12.3702,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Solavågen ferjekai": {
+  "lat": 62.414,
+  "lon": 6.3276,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Festøya ferjekai": {
+  "lat": 62.3749,
+  "lon": 6.3315,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Standal ferjekai": {
+  "lat": 62.2662,
+  "lon": 6.4232,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Sæbø ferjekai": {
+  "lat": 62.211,
+  "lon": 6.4758,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Lekneset ferjekai": {
+  "lat": 62.2059,
+  "lon": 6.5345,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Øye, Norangsdalen": {
+  "lat": 62.1931,
+  "lon": 6.6597,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Hellesylt ferjekai": {
+  "lat": 62.0874,
+  "lon": 6.8701,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Sinnes": {
+  "lat": 58.9153,
+  "lon": 6.8657,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Byrkjedal": {
+  "lat": 58.7815,
+  "lon": 6.3228,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Gilja": {
+  "lat": 58.808,
+  "lon": 6.247,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Dirdal": {
+  "lat": 58.8341,
+  "lon": 6.1811,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Oltedal": {
+  "lat": 58.8333,
+  "lon": 6.0552,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Høle": {
+  "lat": 58.895,
+  "lon": 6.0178,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Suleskardkrysset": {
+  "lat": 59.0042,
+  "lon": 6.9303,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Geiranger ferjekai": {
+  "lat": 62.1036,
+  "lon": 7.2027,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Herøy ferjekai": {
+  "lat": 65.9689,
+  "lon": 12.2868,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Bjørn ferjekai": {
+  "lat": 66.082,
+  "lon": 12.5857,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Farsund": {
+  "lat": 58.0948,
+  "lon": 6.8047,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Østhassel": {
+  "lat": 58.0818,
+  "lon": 6.65,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Borhaug": {
+  "lat": 58.1031,
+  "lon": 6.5791,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Lista fyr": {
+  "lat": 58.1094,
+  "lon": 6.5687,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Rudjord": {
+  "lat": 58.1543,
+  "lon": 6.6264,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Elle, Lista": {
+  "lat": 58.1749,
+  "lon": 6.6953,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Åpta": {
+  "lat": 58.1887,
+  "lon": 6.7987,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Guse, Kvinesdal": {
+  "lat": 58.2573,
+  "lon": 6.8763,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Liknes": {
+  "lat": 58.3122,
+  "lon": 6.9618,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Lovraeidet": {
+  "lat": 59.406,
+  "lon": 6.197,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Svandalsfossen": {
+  "lat": 59.6248,
+  "lon": 6.292,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Sauda": {
+  "lat": 59.6506,
+  "lon": 6.3542,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Allmannajuvet": {
+  "lat": 59.6562,
+  "lon": 6.4466,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Hellandsbygd": {
+  "lat": 59.6917,
+  "lon": 6.5118,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Saudafjellet": {
+  "lat": 59.7568,
+  "lon": 6.7086,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Horda": {
+  "lat": 59.8092,
+  "lon": 6.7723,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Røldalsfjellet": {
+  "lat": 59.8437,
+  "lon": 6.726,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Aga": {
+  "lat": 60.2995,
+  "lon": 6.6025,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Utne": {
+  "lat": 60.424,
+  "lon": 6.6217,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Herand": {
+  "lat": 60.3439,
+  "lon": 6.3803,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Jondal ferjekai": {
+  "lat": 60.2757,
+  "lon": 6.2514,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Tørvikbygd ferjekai": {
+  "lat": 60.301,
+  "lon": 6.1714,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Strandebarm": {
+  "lat": 60.2709,
+  "lon": 6.0116,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Mundheim": {
+  "lat": 60.1647,
+  "lon": 5.9076,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Holdhus": {
+  "lat": 60.2375,
+  "lon": 5.8332,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Eikelandsosen": {
+  "lat": 60.2411,
+  "lon": 5.7513,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Venjaneset ferjekai": {
+  "lat": 60.2055,
+  "lon": 5.5932,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Hatvik ferjekai": {
+  "lat": 60.2084,
+  "lon": 5.5367,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Skånevik ferjekai": {
+  "lat": 59.7333,
+  "lon": 5.933,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Matre ferjekai": {
+  "lat": 59.7953,
+  "lon": 5.9633,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Matrefjellet": {
+  "lat": 59.8924,
+  "lon": 6.0198,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Årsnes ferjekai": {
+  "lat": 60.0542,
+  "lon": 6.0198,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Gjermundshamn ferjekai": {
+  "lat": 60.0614,
+  "lon": 5.9201,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Lavik": {
+  "lat": 61.1048,
+  "lon": 5.508,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Vadheim": {
+  "lat": 61.2091,
+  "lon": 5.8253,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Nordeide kai": {
+  "lat": 61.1729,
+  "lon": 5.9854,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Balestrand kai": {
+  "lat": 61.2102,
+  "lon": 6.5377,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Dragsvik ferjekai": {
+  "lat": 61.2151,
+  "lon": 6.5649,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Vetlefjorden": {
+  "lat": 61.3041,
+  "lon": 6.5627,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Eldalsosen": {
+  "lat": 61.3393,
+  "lon": 6.1307,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Holsen": {
+  "lat": 61.4187,
+  "lon": 6.1543,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Moskog": {
+  "lat": 61.4415,
+  "lon": 5.9988,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Kjøde": {
+  "lat": 62.0036,
+  "lon": 5.4525,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Leikanger, Stad": {
+  "lat": 62.1196,
+  "lon": 5.3175,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Vestkapp": {
+  "lat": 62.1867,
+  "lon": 5.126,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Ervik": {
+  "lat": 62.166,
+  "lon": 5.1238,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Runde miljøsenter": {
+  "lat": 62.399,
+  "lon": 5.6603,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Goksøyr, Runde": {
+  "lat": 62.4042,
+  "lon": 5.6242,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Trondheim hurtigbåtterminal": {
+  "lat": 63.4381,
+  "lon": 10.3987,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Vanvikan kai": {
+  "lat": 63.5533,
+  "lon": 10.2222,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Leksvik": {
+  "lat": 63.6727,
+  "lon": 10.6232,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Mosvik": {
+  "lat": 63.8183,
+  "lon": 11.0051,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Skarnsundbrua": {
+  "lat": 63.8435,
+  "lon": 11.0766,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Straumen, Inderøy": {
+  "lat": 63.8716,
+  "lon": 11.2964,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Kolvereid": {
+  "lat": 64.8647,
+  "lon": 11.6027,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Gravvik": {
+  "lat": 64.9895,
+  "lon": 11.771,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Gutvik ferjekai": {
+  "lat": 65.0844,
+  "lon": 11.8288,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Skei, Leka": {
+  "lat": 65.0883,
+  "lon": 11.7379,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Husby, Leka": {
+  "lat": 65.0815,
+  "lon": 11.697,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Haug, Leka": {
+  "lat": 65.0572,
+  "lon": 11.6156,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Solsem, Leka": {
+  "lat": 65.0518,
+  "lon": 11.5529,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Stein, Leka": {
+  "lat": 65.0934,
+  "lon": 11.5882,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Leknes, Leka": {
+  "lat": 65.0941,
+  "lon": 11.7016,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Hålop": {
+  "lat": 65.0878,
+  "lon": 12.0242,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Braset": {
+  "lat": 66.7156,
+  "lon": 13.6711,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Holandsvika brygge": {
+  "lat": 66.7235,
+  "lon": 13.6741,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Engen brygge": {
+  "lat": 66.7099,
+  "lon": 13.7082,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Brestua": {
+  "lat": 66.7031,
+  "lon": 13.7336,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Nusfjordkrysset": {
+  "lat": 68.0723,
+  "lon": 13.3351,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Nusfjord": {
+  "lat": 68.0352,
+  "lon": 13.3479,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Haukland": {
+  "lat": 68.1999,
+  "lon": 13.5384,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Uttakleiv": {
+  "lat": 68.2121,
+  "lon": 13.5213,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Unstad": {
+  "lat": 68.2673,
+  "lon": 13.5876,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Bøstad": {
+  "lat": 68.2499,
+  "lon": 13.7652,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Eggum": {
+  "lat": 68.3081,
+  "lon": 13.6844,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Vestresand": {
+  "lat": 68.3096,
+  "lon": 13.8646,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Kvalnes, Vestvågøy": {
+  "lat": 68.3417,
+  "lon": 13.9733,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Limstrandstraumen": {
+  "lat": 68.2699,
+  "lon": 13.9733,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Grundstad": {
+  "lat": 68.2587,
+  "lon": 14.0416,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Grundstadveien": {
+  "lat": 68.2796,
+  "lon": 14.0718,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Sundklakkstraumen vest": {
+  "lat": 68.2696,
+  "lon": 14.1497,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Sundklakkstraumen øst": {
+  "lat": 68.2682,
+  "lon": 14.1596,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Hov, Gimsøya": {
+  "lat": 68.3398,
+  "lon": 14.1119,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Gimsøya øst": {
+  "lat": 68.3085,
+  "lon": 14.2519,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Frøskeland": {
+  "lat": 68.7586,
+  "lon": 15.1131,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Myre": {
+  "lat": 68.9149,
+  "lon": 15.0891,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Nyksund": {
+  "lat": 68.9952,
+  "lon": 15.0098,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Stø": {
+  "lat": 69.0188,
+  "lon": 15.124,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Alsvåg": {
+  "lat": 68.9018,
+  "lon": 15.28,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Skipsfjorden": {
+  "lat": 71.0267,
+  "lon": 25.8883,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Gjesværkrysset": {
+  "lat": 71.0393,
+  "lon": 25.7781,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Gjesvær": {
+  "lat": 71.0991,
+  "lon": 25.3771,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Stamsund kystrutekai": {
+  "lat": 68.121,
+  "lon": 13.8407,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Sigerfjord": {
+  "lat": 68.6469,
+  "lon": 15.5053,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Langvassbukt": {
+  "lat": 68.6176,
+  "lon": 15.7538,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Flesnes ferjekai": {
+  "lat": 68.6737,
+  "lon": 15.9155,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Revsnes ferjekai": {
+  "lat": 68.6788,
+  "lon": 16.0468,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Gåra": {
+  "lat": 68.7608,
+  "lon": 16.2433,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Kvæfjordeidet": {
+  "lat": 68.78,
+  "lon": 16.3458,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Harstad hurtigbåtkai": {
+  "lat": 68.8011,
+  "lon": 16.5467,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Finnsnes kai": {
+  "lat": 69.2289,
+  "lon": 17.9746,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Silsand": {
+  "lat": 69.245,
+  "lon": 17.9521,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Svanelvmoen": {
+  "lat": 69.2565,
+  "lon": 17.5892,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Straumsbotn": {
+  "lat": 69.3891,
+  "lon": 17.3986,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Dverberg": {
+  "lat": 69.1063,
+  "lon": 15.9639,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Risøyhamn kystrutekai": {
+  "lat": 68.9677,
+  "lon": 15.641,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Erfjord, Rv13": {
+  "lat": 59.343,
+  "lon": 6.2422,
+  "fixed": true,
+  "src": "research 2026-12-24"
+ },
+ "Fv520 ved E134": {
+  "lat": 59.8145,
+  "lon": 6.7562,
+  "fixed": true,
+  "src": "research check 2026-12-24"
+ },
+ "Storfjord, Vestvågøy": {
+  "lat": 68.1589,
+  "lon": 13.7522,
+  "fixed": true,
+  "src": "research check 2026-12-24"
+ },
+ "Fv86, Finnfjordbotn": {
+  "lat": 69.2427,
+  "lon": 17.7361,
+  "fixed": true,
+  "src": "research check 2026-12-24"
+ },
+ "Fv86, Svanelvdalen": {
+  "lat": 69.2646,
+  "lon": 17.6477,
+  "fixed": true,
+  "src": "research check 2026-12-24"
+ },
+ "E10, Limstranda": {
+  "lat": 68.2666,
+  "lon": 13.9779,
+  "fixed": true,
+  "src": "research check 2026-12-24"
+ },
+ "Åfarnes ferjekai": {
+  "lat": 62.6637,
+  "lon": 7.5046,
+  "fixed": true,
+  "src": "research check 2026-12-24"
+ },
+ "Sølsnes ferjekai": {
+  "lat": 62.6848,
+  "lon": 7.4643,
+  "fixed": true,
+  "src": "research check 2026-12-24"
+ },
+ "Oppskredtunnelen, Fv63": {
+  "lat": 62.1517,
+  "lon": 7.1837,
+  "fixed": true,
+  "src": "research check 2026-12-24"
  }
 }

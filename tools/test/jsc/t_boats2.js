@@ -8,7 +8,7 @@ const { boatDay, fittedClock, takeBoat, boatsText } = await import(J + 'boats.js
 const { departures } = await import(J + 'ferries.js');
 const { hm } = await import(J + 'fmt.js');
 await loadRoute();
-A.seq = sequence([], false); A.cal = calendar(A.seq);
+A.seq = sequence(['mountains'], false); A.cal = calendar(A.seq);          // the inland route: the stage numbers these tests were written with
 let fails = 0; const ok = (n, c, d) => { if (!c) { fails++; print('FAIL', n, d === undefined ? '' : JSON.stringify(d)); } };
 // a pretend timetable in Norwegian time on 15 July 2027; "+1 06:30" is a boat the next morning
 const at = t => { const next = t.startsWith('+1 '), [h, m] = t.replace('+1 ', '').split(':').map(Number); return new Date(Date.UTC(2027, 6, next ? 16 : 15, h - 2, m)); };
@@ -78,6 +78,11 @@ list = await departures(f, far(5));
 ok('offline, inside what was asked', list.kept > 0 && list.length === 8 && Math.abs(list.upTo - served[13]) < 1000, [list.length, list.upTo]);
 let err = null; try { await departures(f, far(2.2)); } catch (e) { err = e; }
 ok('offline, before what was asked: a hole, not a wrong boat', err && err.hole === true, err && err.message);
+// the fitting of a day asks from 45 minutes before the rider is there: kept times that begin within that are read from where they begin
+list = await departures(f, far(3.5), 45 * 60000);
+ok('offline, kept times that begin half an hour after the moment asked: given from where they begin', list.kept > 0 && Math.abs(list.from - far(4)) < 1000 && +list[0].dep === +served[4], [list.length, list.from - far(4)]);
+err = null; try { await departures(f, far(3), 45 * 60000); } catch (e) { err = e; }
+ok('offline, kept times that begin an hour after the moment asked: still a hole', err && err.hole === true, err && err.message);
 err = null; try { await departures(A.seq[23].st.ferries[0], far(3)); } catch (e) { err = e; }
 ok('offline, a crossing never asked', err && !err.hole, err && err.message);
 online = true;
@@ -85,6 +90,19 @@ await departures(f, far(1));                                               // an
 online = false;
 list = await departures(f, far(2.2));
 ok('the hole is filled by an earlier question', list.kept > 0 && +list[0].dep === +served[1], list.length);
+// times that were looked up days ahead stay on the phone
+online = true; served = [far(100), far(101), far(102)];
+await departures(f, far(99.5));
+online = false;
+list = await departures(f, far(100.5));
+ok('times read four days ahead are still there without a connection', list.kept > 0 && list.length === 2 && +list[0].dep === +served[1], list.length);
+// an empty answer leaves nothing behind: the timetable for that day may not be out yet
+online = true; served = [];
+const f2 = A.seq[23].st.ferries[1] || A.seq[23].st.ferries[0];
+await departures(f2, far(200));
+online = false;
+err = null; try { await departures(f2, far(201)); } catch (e) { err = e; }
+ok('an empty answer is not kept as "no boats"', err && !err.hole, err && err.message);
 globalThis.fetch = realFetch;
 
 // 6. the boats of a crossing as words, read at a given moment

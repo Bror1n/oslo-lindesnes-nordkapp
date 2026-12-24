@@ -1,14 +1,14 @@
 # Oslo – Lindesnes – Nordkapp by bike
 
-A 39-stage, 3,594 km cycling route through Norway, with landmarks, detours and backup cabins.
+A 43-stage, 3,892 km cycling route along the coast of Norway, with landmarks, detours and backup cabins.
 
 - **App:** [app/](app/), live at https://bror1n.github.io/oslo-lindesnes-nordkapp/, which is the site's front page. Installs on a phone and works offline. Elevation profiles, a road book per stage (shops with opening hours for the day you pass, water, campsites, cabins, tunnels, ferries, long climbs and descents), dates and daylight, weather with head- and tailwind and official warnings, ferry departures fitted into the day, GPS progress with what comes next, measuring, GPX and calendar export.
 - **Bike and gear:** [gear/](gear/), live at https://bror1n.github.io/oslo-lindesnes-nordkapp/gear/. A 3D model of the bike with its parts and bags, a packing plan and a checklist. Also installs and works offline. Most weights and volumes are estimates.
 - **Map:** the earlier single-file map, [kart.html](kart.html), live at https://bror1n.github.io/oslo-lindesnes-nordkapp/kart.html.
 - **Plan:** [RUTE.md](RUTE.md)
 - **GPX:** [oslo-lindesnes-nordkapp.gpx](oslo-lindesnes-nordkapp.gpx) and one file per stage in [stages/](stages/)
-- **Gravel mode:** a switch that moves the route onto gravel roads where that makes sense, 430 km of gravel instead of 251 km. It combines with the alternatives, which each have a gravel version. GPX in [variants/gravel.gpx](variants/gravel.gpx)
-- **Alternatives:** five selectable variants (the whole coast to Trondheim, Lysefjord, Nigardsbreen, Geiranger and the Atlantic Road, Havøysund), switchable on the map, GPX in [variants/](variants/)
+- **Gravel mode:** a switch that moves the route onto gravel roads where that makes sense, 184 km of gravel instead of 97 km. It combines with the alternatives. GPX in [variants/gravel.gpx](variants/gravel.gpx)
+- **Alternatives:** 18 optional routes, switched on in the app: Over the mountains (with three options of its own); Farsund and Lista; Lysefjord and Lysevegen; Sauda, Røldal and the Hardangerfjord; Rosendal and the Hardangerfjord; Sognefjord, Balestrand and Gaularfjellet; Vestkapp and Stadlandet; Runde, the bird island; Hjørundfjord, Geiranger and Trollstigen; The north shore of Trondheimsfjorden; Leka and the coast road by Gravvik; Vega, Herøy and Dønna; Lovund, the puffin island; Engabreen: the boat to Svartisen; Lofoten's outer side; Nyksund and Stø; Gjesvær and the bird cliffs; Havøysund. And three for when a boat does not sail: Bodø–Moskenes: the coastal ship to Stamsund; Andenes–Gryllefjord: by Harstad, from Sortland; Andenes–Gryllefjord: the coastal ship, from Andenes. GPX in [variants/](variants/)
 
 ## Using the app
 
@@ -20,7 +20,7 @@ Open https://bror1n.github.io/oslo-lindesnes-nordkapp/ on the phone. It takes yo
 - **On tour** the app opens on the stage of the day, or on the rest day, with the morning's questions in a few lines. With "Find me on the route" on it shows what is left today, what comes next, and rain in the next hour and a half.
 - **Before the trip** the Plan tab checks the dates against road and ferry seasons and Sundays, lists what to arrange with dates that follow the plan, and takes the flight date to show the days to spare.
 - **Your notes, dates and ridden stages** are stored on the device only. Back them up from the Tools tab. A backup does not hold the saved maps: those are saved again on a new phone.
-- **A link carries the route choices**, for example `app/#v=coast&g=1&s=12` for the coast alternative in gravel mode, stage 12. "Copy a link to this plan" in Tools adds the start date and the rest days. On an iPhone a tapped link opens in the browser, not in the app on the Home Screen: paste it into the Tools tab of the app instead.
+- **A link carries the route choices**, for example `app/#v=mountains,geiranger&g=1&s=12` for the mountain alternative with its Geiranger option, in gravel mode, stage 12. "Copy a link to this plan" in Tools adds the start date and the rest days. On an iPhone a tapped link opens in the browser, not in the app on the Home Screen: paste it into the Tools tab of the app instead.
 
 ## Rebuilding
 
